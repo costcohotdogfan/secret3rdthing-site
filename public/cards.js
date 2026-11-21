@@ -27,6 +27,6 @@ window.THIRD_DOMAIN = "SECRET3RDTHING.CO";
 
 // Payoff button under the final card.
 window.THIRD_PLAY = {
-  label: "Play Level 1 of Operation Little St. Nick — pay what you can",
-  href: "play/",
+  label: "Play Level 1 of Wolfepstein 3D — pay what you can",
+  href: "/play/",
 };

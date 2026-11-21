@@ -27,8 +27,17 @@
   transition: top 0.6s cubic-bezier(0.6, 0, 0.2, 1), left 0.6s cubic-bezier(0.6, 0, 0.2, 1),
     width 0.6s cubic-bezier(0.6, 0, 0.2, 1), height 0.6s cubic-bezier(0.6, 0, 0.2, 1);
 }
+#third.hidden {
+  display: none;
+}
+#third-close {
+  display: none;
+}
+#third.min #third-close {
+  display: inline-block;
+}
 #third.min {
-  --w: min(300px, 62vw);
+  --w: min(290px, 58vw);
   --h: calc(var(--w) * 0.75 + 30px);
   width: var(--w);
   height: var(--h);

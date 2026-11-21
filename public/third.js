@@ -131,12 +131,25 @@
   };
 
   // ---------- window ----------
-  let win, stage, btnMin, btnSnd;
+  let win, stage, btnMin, btnSnd, btnClose;
+  let hidden = false;
+  function cfg() {
+    return Object.assign({ startMinimized: false, startHidden: false, autoBoot: false }, window.THIRD_CONFIG || {});
+  }
   function minimize() {
     minimized = true;
+    hidden = false;
+    win.classList.remove("hidden");
     win.classList.add("min");
     btnMin.textContent = "[ ]";
     btnMin.setAttribute("aria-label", "Restore THIRD.EXE");
+  }
+  function hide() {
+    RUN++;
+    mode = "rest";
+    minimized = true;
+    hidden = true;
+    win.classList.add("min", "hidden");
   }
   const SKIP_KEY = "third.skip";
   function skipSaved() { try { return localStorage.getItem(SKIP_KEY) === "1"; } catch (e) { return false; } }
@@ -151,10 +164,18 @@
   }
   function restore() {
     minimized = false;
-    win.classList.remove("min");
+    hidden = false;
+    win.classList.remove("hidden", "min");
     btnMin.textContent = "_";
     btnMin.setAttribute("aria-label", "Minimize THIRD.EXE");
   }
+  function openFullscreen() {
+    restore();
+    if (mode === "rest") show();
+  }
+  T.openFullscreen = openFullscreen;
+  T.minimize = minimize;
+  T.hide = hide;
 
   async function glitch(ctx) {
     if (reduced) return;
@@ -199,33 +220,60 @@
     stage = document.getElementById("third-stage");
     btnMin = document.getElementById("third-min");
     btnSnd = document.getElementById("third-snd");
+    btnClose = document.getElementById("third-close");
     const btnSkip = document.getElementById("third-skip");
     const nag = document.getElementById("third-nag");
+    if (!win || !stage) return;
 
+    const c = cfg();
     T.terminalRest(stage, (window.THIRD_CARDS || [])[0] || { a: "A", b: "B" });
 
     // While minimized, any tap restores (and replays if idle) and nothing inside reacts.
     win.addEventListener("click", (e) => {
-      if (minimized) { e.stopPropagation(); e.preventDefault(); restore(); if (mode === "rest") show(); }
+      if (e.target && e.target.closest && e.target.closest("#third-close")) return;
+      if (minimized) { e.stopPropagation(); e.preventDefault(); openFullscreen(); }
     }, true);
-    btnSkip.addEventListener("click", (e) => { e.stopPropagation(); skip(); });
-    nag.addEventListener("click", (e) => e.stopPropagation());
-    nag.addEventListener("change", () => saveSkip(nag.checked));
-    if (skipSaved()) { nag.checked = true; minimize(); }
-    stage.addEventListener("click", () => { if (mode === "rest") show(); });
-    btnMin.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (minimized) restore(); else minimize();
-    });
-    btnSnd.addEventListener("click", (e) => {
-      e.stopPropagation();
-      userMuted = !userMuted;
-      btnSnd.textContent = userMuted ? "SOUND: OFF" : "SOUND: ON";
-      btnSnd.setAttribute("aria-pressed", String(userMuted));
-    });
+    if (btnClose) {
+      btnClose.addEventListener("click", (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        hide();
+      });
+    }
+    if (btnSkip) btnSkip.addEventListener("click", (e) => { e.stopPropagation(); skip(); });
+    if (nag) {
+      nag.addEventListener("click", (e) => e.stopPropagation());
+      nag.addEventListener("change", () => saveSkip(nag.checked));
+    }
+
+    if (c.startHidden) {
+      hide();
+    } else if (c.startMinimized || skipSaved()) {
+      if (nag && skipSaved()) nag.checked = true;
+      minimize();
+    } else if (c.autoBoot) {
+      show();
+    }
+
+    stage.addEventListener("click", () => { if (mode === "rest" && !minimized) show(); });
+    if (btnMin) {
+      btnMin.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (minimized) openFullscreen(); else minimize();
+      });
+    }
+    if (btnSnd) {
+      btnSnd.addEventListener("click", (e) => {
+        e.stopPropagation();
+        userMuted = !userMuted;
+        btnSnd.textContent = userMuted ? "SOUND: OFF" : "SOUND: ON";
+        btnSnd.setAttribute("aria-pressed", String(userMuted));
+      });
+    }
     document.addEventListener("keydown", (e) => {
-      if (e.target === btnMin || e.target === btnSnd || e.target === btnSkip || e.target === nag) return;
-      if (e.key === "Escape") { if (minimized) restore(); else minimize(); return; }
+      if (hidden) return;
+      if (e.target === btnMin || e.target === btnSnd || e.target === btnSkip || e.target === nag || e.target === btnClose) return;
+      if (e.key === "Escape" && !minimized) { minimize(); return; }
       if (mode === "rest" && !minimized) show();
     });
   };

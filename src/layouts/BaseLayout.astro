@@ -1,0 +1,137 @@
+---
+import '../styles/global.css';
+import { SITE } from '../data/site';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CommandPalette from '../components/CommandPalette.astro';
+import StationIdModal from '../components/StationIdModal.astro';
+import ThirdExeHost from '../components/ThirdExeHost.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  pageId?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+  showThirdDocked?: boolean;
+}
+
+const {
+  title,
+  description,
+  path = '/',
+  pageId = 'home',
+  jsonLd,
+  showThirdDocked = false,
+} = Astro.props;
+
+const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+const canonicalUrl = `${SITE.url}${normalizedPath}`;
+
+const organizationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE.title,
+  url: SITE.url,
+  logo: `${SITE.url}/brand/s3t-mark.png`,
+  email: SITE.email,
+  description: SITE.tagline,
+};
+
+const schemas = [
+  organizationSchema,
+  ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : []),
+];
+---
+
+<!DOCTYPE html>
+<html lang="en" data-crt="on">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonicalUrl} />
+  <meta name="theme-color" content="#050705" />
+
+  <meta property="og:site_name" content={SITE.title} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={canonicalUrl} />
+  <meta property="og:image" content={SITE.ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={SITE.ogImageAlt} />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={SITE.ogImage} />
+  <meta name="twitter:image:alt" content={SITE.ogImageAlt} />
+
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Oswald:wght@500;600;700&family=Space+Grotesk:wght@500;700&family=VT323&display=swap"
+  />
+  <link rel="stylesheet" href="/third.css" />
+
+  {schemas.map((schema) => (
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  ))}
+
+  {SITE.analytics.plausibleDomain && SITE.analytics.plausibleSrc && (
+    <script defer data-domain={SITE.analytics.plausibleDomain} src={SITE.analytics.plausibleSrc}></script>
+  )}
+
+  <script is:inline>
+    (function () {
+      try {
+        if (localStorage.getItem('s3t.crt') === 'off') {
+          document.documentElement.setAttribute('data-crt', 'off');
+        }
+        var p = new URLSearchParams(window.location.search);
+        if (p.get('mode') === 'boss' && window.location.pathname.indexOf('/hire') === 0) {
+          document.documentElement.setAttribute('data-theme', 'boss');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body data-page={pageId} class={showThirdDocked ? 'has-third-docked' : ''}>
+  <div class="s3-crt-overlay" aria-hidden="true"></div>
+
+  <Header pageId={pageId} />
+
+  <main class="s3-main">
+    <slot />
+  </main>
+
+  <Footer />
+
+  <CommandPalette />
+  <StationIdModal />
+  <ThirdExeHost docked={showThirdDocked} />
+
+  <div id="s3-toast" class="s3-toast" role="status" aria-live="polite"></div>
+
+  <script is:inline>
+    window.S3T = window.S3T || {};
+    window.S3T.toast = function (message) {
+      var el = document.getElementById('s3-toast');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.add('is-visible');
+      clearTimeout(window.S3T._toastTimer);
+      window.S3T._toastTimer = setTimeout(function () {
+        el.classList.remove('is-visible');
+      }, 2800);
+    };
+  </script>
+</body>
+</html>

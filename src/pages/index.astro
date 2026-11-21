@@ -1,0 +1,306 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BroadcastPlayer from '../components/BroadcastPlayer.astro';
+import TvGuideWidget from '../components/TvGuideWidget.astro';
+import { HERO_CHANNELS, SITE, STATION_ID } from '../data/site';
+import { FLAGSHIP_GAME } from '../data/games';
+import { SKETCHES } from '../data/sketches';
+import { VAULT_DROPS } from '../data/vault';
+import { HIRE_DATA } from '../data/hire';
+import { STORE_DROPS } from '../data/store';
+
+const homeSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.title,
+  url: SITE.url,
+  description: SITE.tagline,
+};
+---
+
+<BaseLayout
+  title="Secret 3rd Thing — Games, AI Sketch Comedy, Vault & Creative Studio"
+  description={SITE.tagline}
+  path="/"
+  pageId="home"
+  jsonLd={homeSchema}
+  showThirdDocked={true}
+>
+  <div class="s3-container">
+    <!-- HERO HEADER -->
+    <section class="s3-hero-head">
+      <div class="s3-hero-copy">
+        <p class="s3-kicker">
+          <img src={STATION_ID.markUrl} alt="" width="18" height="18" class="s3-kicker-mark" />
+          CH. 03 BROADCAST DECK // {SITE.manifesto.toUpperCase()}
+        </p>
+        <h1 class="s3-h1">AI SKETCH COMEDY, GAMES &amp; UNFAIR CREATIVE WEAPONS.</h1>
+        <p class="s3-lead">
+          Two-person game studio and creative lab building <strong>Wolfepstein 3D</strong>,
+          weird AI comedy shorts, free internet tools, and high-converting ads &amp; SEO for brands tired of Option A and Option B.
+        </p>
+      </div>
+      <div class="s3-hero-quick">
+        <button type="button" class="s3-btn s3-btn--amber" data-play-station-id>&#9654; PLAY STATION ID</button>
+        <button type="button" class="s3-btn s3-btn--primary" data-boot-third>BOOT THIRD.EXE</button>
+        <a href="/hire/" class="s3-btn">HIRE THE STUDIO</a>
+      </div>
+    </section>
+
+    <!-- HERO 3-CHANNEL LIVE-SWITCHING THEATER -->
+    <div class="s3-hero-player-wrap">
+      <BroadcastPlayer id="hero-theater" channels={HERO_CHANNELS} />
+    </div>
+
+    <!-- BENTO STUDIO SHOWCASE -->
+    <section class="s3-section" aria-labelledby="bento-heading">
+      <div class="s3-section-head">
+        <div>
+          <p class="s3-kicker">ALL CHANNELS // STUDIO DIRECTORY</p>
+          <h2 id="bento-heading" class="s3-h2">FIVE DOORS OFF THE LINE</h2>
+        </div>
+        <span class="s3-badge s3-badge--live">LIVE-READY SLOTS</span>
+      </div>
+
+      <div class="s3-bento">
+        <!-- DOOR 01: PLAY -->
+        <article class="s3-card s3-card--interactive s3-bento-wide s3-bento-play">
+          <div class="s3-bento-top">
+            <span class="s3-badge s3-badge--amber">{FLAGSHIP_GAME.status}</span>
+            <span class="s3-mono s3-bento-num">01 // GAMES</span>
+          </div>
+          <h3 class="s3-h2">{FLAGSHIP_GAME.title}</h3>
+          <p class="s3-lead">{FLAGSHIP_GAME.logline} {FLAGSHIP_GAME.priceLabel}.</p>
+          <div class="s3-bento-meta">
+            <span>TRAILER STAGE ARMED</span>
+            <span>LEVEL 1</span>
+            <span>PAY WHAT YOU CAN</span>
+          </div>
+          <div class="s3-bento-actions">
+            <a href="/play/" class="s3-btn s3-btn--primary">OPEN GAME DOSSIER</a>
+            <a href="/play/#alerts" class="s3-btn">LEVEL 2 ALERTS</a>
+          </div>
+        </article>
+
+        <!-- DOOR 02: WATCH -->
+        <article class="s3-card s3-card--interactive">
+          <div class="s3-bento-top">
+            <span class="s3-badge s3-badge--red">SKETCH TV</span>
+            <span class="s3-mono s3-bento-num">02 // WATCH</span>
+          </div>
+          <h3 class="s3-h3">AI Sketch Comedy &amp; Fake Ads</h3>
+          <p class="s3-bento-copy">
+            Browse 16:9 sketches and 9:16 shorts with instant channel-surf shuffle. Includes Kaiju Files, Filthy John McTaggart &amp; new weekly drops.
+          </p>
+          <ul class="s3-mini-list">
+            {SKETCHES.slice(0, 3).map((s) => (
+              <li>
+                <span class="s3-mono s3-amber">{s.channelCode}</span>
+                <span>{s.title}</span>
+              </li>
+            ))}
+          </ul>
+          <a href="/watch/" class="s3-btn s3-btn--sm">TUNE INTO WATCH &#8594;</a>
+        </article>
+
+        <!-- DOOR 03: THE VAULT -->
+        <article class="s3-card s3-card--interactive">
+          <div class="s3-bento-top">
+            <span class="s3-badge s3-badge--cyan">1 LIVE · 2 IN LAB · 1 SECRET</span>
+            <span class="s3-mono s3-bento-num">03 // VAULT</span>
+          </div>
+          <h3 class="s3-h3">Apps &amp; Secret Free Things</h3>
+          <p class="s3-bento-copy">
+            Home for tools and toys we build in the lab — starting with our live Card Maker, Luke’s AI Usage Meter, ShotChecker &amp; hidden Signal #333.
+          </p>
+          <ul class="s3-mini-list">
+            {VAULT_DROPS.slice(0, 3).map((d) => (
+              <li>
+                <span class="s3-mono s3-green">{d.status}</span>
+                <span>{d.title}</span>
+              </li>
+            ))}
+          </ul>
+          <a href="/vault/" class="s3-btn s3-btn--sm">ENTER THE VAULT &#8594;</a>
+        </article>
+
+        <!-- DOOR 04: HIRE US -->
+        <article class="s3-card s3-card--interactive s3-bento-wide s3-bento-hire">
+          <div class="s3-bento-top">
+            <span class="s3-badge s3-badge--live">BOOKING NOW</span>
+            <span class="s3-mono s3-bento-num">04 // HIRE US</span>
+          </div>
+          <h3 class="s3-h2">MARKETING, AI ADS &amp; SEO THAT DON’T SMELL LIKE STOCK TEMPLATES</h3>
+          <p class="s3-lead">
+            Hire the makers behind the studio for {HIRE_DATA.pillars[0].featuredOffer?.name}, interactive launch stunts, and technical SEO + AI search engines. Includes a 1-click Boss-Safe light-mode deck.
+          </p>
+          <div class="s3-bento-actions">
+            <a href="/hire/" class="s3-btn s3-btn--primary">SEE AGENCY OFFER</a>
+            <a href="/hire/?mode=boss" class="s3-btn">OPEN BOSS-SAFE DECK</a>
+            <a href={`mailto:${SITE.email}`} class="s3-btn">{SITE.email}</a>
+          </div>
+        </article>
+
+        <!-- DOOR 05: STORE -->
+        <article class="s3-card s3-card--interactive">
+          <div class="s3-bento-top">
+            <span class="s3-badge">{STORE_DROPS.length} DROPS QUEUED</span>
+            <span class="s3-mono s3-bento-num">05 // STORE</span>
+          </div>
+          <h3 class="s3-h3">The Commissary</h3>
+          <p class="s3-bento-copy">
+            Merch drops, Wolfepstein 3D supporter editions, and broadcast creator packs. Drop-ready storefront wired for instant checkout links.
+          </p>
+          <a href="/store/" class="s3-btn s3-btn--sm">VIEW DROPS &#8594;</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- WEEKLY TV GUIDE -->
+    <TvGuideWidget id="tv-guide" compact={true} />
+
+    <!-- COMMUNITY A & B LOOP -->
+    <section class="s3-section s3-card s3-ab-banner">
+      <div>
+        <p class="s3-kicker">COMMUNITY LOOP // THIRD.EXE + SKETCH TV</p>
+        <h2 class="s3-h2">GIVE US YOUR A AND B. WE’LL MAKE THE THIRD THING.</h2>
+        <p class="s3-lead">
+          Pitch two false options — or design a card in our free Vault Card Maker. The best pairs become live THIRD.EXE intro cards and comedy shorts, with credit.
+        </p>
+      </div>
+      <div class="s3-ab-actions">
+        <a href="/submit/" class="s3-btn s3-btn--primary">SUBMIT AN A &amp; B</a>
+        <a href="/vault/card-maker/" class="s3-btn">TRY CARD MAKER FREE</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .s3-hero-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px 28px;
+    margin-bottom: 22px;
+  }
+
+  .s3-hero-copy {
+    display: grid;
+    gap: 12px;
+    flex: 1 1 540px;
+  }
+
+  .s3-kicker-mark {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+  }
+
+  .s3-hero-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .s3-hero-player-wrap {
+    margin-bottom: 16px;
+  }
+
+  .s3-bento {
+    display: grid;
+    gap: 16px;
+  }
+
+  @media (min-width: 820px) {
+    .s3-bento {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .s3-bento-wide {
+      grid-column: span 2;
+    }
+  }
+
+  .s3-bento-play {
+    background: radial-gradient(circle at top right, rgba(255, 176, 0, 0.12), transparent 55%), var(--s3-surface);
+  }
+
+  .s3-bento-hire {
+    background: radial-gradient(circle at top right, rgba(51, 255, 51, 0.12), transparent 55%), var(--s3-surface);
+  }
+
+  .s3-bento-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .s3-bento-num {
+    font-size: 11px;
+    color: var(--s3-dim);
+  }
+
+  .s3-bento-copy {
+    margin: 8px 0 14px;
+    color: var(--s3-muted);
+    font-size: 0.94rem;
+  }
+
+  .s3-bento-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-block: 14px 18px;
+    font-family: var(--s3-font-mono);
+    font-size: 11px;
+    color: var(--s3-amber);
+  }
+
+  .s3-bento-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .s3-mini-list {
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 6px;
+    font-size: 0.88rem;
+  }
+
+  .s3-mini-list li {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    padding: 6px 10px;
+    border-radius: 4px;
+    background: var(--s3-surface-2);
+    border: 1px solid var(--s3-border);
+  }
+
+  .s3-amber { color: var(--s3-amber); font-weight: 700; font-size: 11px; }
+  .s3-green { color: var(--s3-green); font-weight: 700; font-size: 11px; }
+
+  .s3-ab-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px 28px;
+    border-color: var(--s3-cyan);
+    background: radial-gradient(circle at right center, rgba(0, 216, 255, 0.1), transparent 60%), var(--s3-surface);
+  }
+
+  .s3-ab-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+</style>

@@ -1,0 +1,276 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { STORE_CONFIG, STORE_DROPS } from '../../data/store';
+import { SITE, STATION_ID } from '../../data/site';
+
+const storeSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'OfferCatalog',
+  name: `${STORE_CONFIG.heading} — Secret 3rd Thing`,
+  url: `${SITE.url}/store/`,
+  itemListElement: STORE_DROPS.map((item, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    item: {
+      '@type': 'Product',
+      name: item.title,
+      sku: item.sku,
+      description: item.description,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title="Store — The Commissary | Secret 3rd Thing"
+  description="Limited merch drops, Wolfepstein 3D supporter editions, and creator packs from Secret 3rd Thing."
+  path="/store/"
+  pageId="store"
+  jsonLd={storeSchema}
+>
+  <div class="s3-container">
+    <section class="s3-store-head">
+      <div>
+        <p class="s3-kicker">CH. 03 SUPPLY // MERCH &amp; DIGITAL EDITIONS</p>
+        <h1 class="s3-h1">{STORE_CONFIG.heading}</h1>
+        <p class="s3-lead">{STORE_CONFIG.subheading}</p>
+      </div>
+      <a href="#drop-waitlist" class="s3-btn s3-btn--amber">JOIN DROP NOTIFICATIONS</a>
+    </section>
+
+    <div class="s3-grid-3">
+      {STORE_DROPS.map((drop) => (
+        <article class="s3-card s3-store-card">
+          <div class="s3-store-visual">
+            {drop.imageUrl ? (
+              <img src={drop.imageUrl} alt={drop.title} loading="lazy" />
+            ) : (
+              <div class="s3-store-placeholder">
+                <img src={STATION_ID.markUrl} alt="" width="76" height="76" class="s3-store-emblem" />
+                <span class="s3-mono s3-store-sku">{drop.sku} // {drop.type}</span>
+              </div>
+            )}
+            <span class="s3-badge s3-badge--amber s3-store-status">
+              {drop.checkoutUrl ? drop.status : 'COMING SOON'}
+            </span>
+          </div>
+
+          <div class="s3-store-body">
+            <div class="s3-store-price-row">
+              <span class="s3-mono s3-store-type">{drop.type}</span>
+              <span class="s3-mono s3-store-price">{drop.priceLabel}</span>
+            </div>
+            <h2 class="s3-h3">{drop.title}</h2>
+            <p class="s3-store-desc">{drop.description}</p>
+            <ul class="s3-store-includes">
+              {drop.includes.map((inc) => (
+                <li>{inc}</li>
+              ))}
+            </ul>
+            <div class="s3-store-cta">
+              {drop.checkoutUrl ? (
+                <a href={drop.checkoutUrl} target="_blank" rel="noopener noreferrer" class="s3-btn s3-btn--primary">
+                  BUY NOW &#8594;
+                </a>
+              ) : (
+                <a href="#drop-waitlist" class="s3-btn">
+                  NOTIFY ON DROP
+                </a>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <section
+      id="drop-waitlist"
+      class="s3-section s3-card s3-waitlist-card"
+      data-waitlist-endpoint={STORE_CONFIG.waitlistEndpoint}
+      data-fallback-email={STORE_CONFIG.fallbackEmail}
+    >
+      <div>
+        <p class="s3-kicker">DROP ALERT // ZERO SPAM</p>
+        <h2 class="s3-h2">GET PINGED WHEN DROP 001 OPENS</h2>
+        <p class="s3-lead">
+          First access to small-batch tees, supporter builds, and prompt packs. Direct email ping only when a drop actually goes live.
+        </p>
+      </div>
+
+      <form id="s3-store-waitlist" class="s3-waitlist-form">
+        <input
+          type="email"
+          name="email"
+          required
+          autocomplete="email"
+          placeholder="you@domain.com"
+          class="s3-input"
+        />
+        <button type="submit" class="s3-btn s3-btn--primary">JOIN WAITLIST</button>
+      </form>
+      <p id="s3-store-status" class="s3-mono s3-waitlist-status" aria-live="polite"></p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .s3-store-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px 24px;
+    margin-bottom: 24px;
+  }
+
+  .s3-store-card {
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .s3-store-visual {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: radial-gradient(circle at center, rgba(0, 216, 255, 0.12), transparent 65%), #040604;
+    border-bottom: 1px solid var(--s3-border);
+    display: grid;
+    place-items: center;
+  }
+
+  .s3-store-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .s3-store-placeholder {
+    display: grid;
+    place-items: center;
+    gap: 12px;
+    padding: 18px;
+    text-align: center;
+  }
+
+  .s3-store-emblem {
+    width: 76px !important;
+    height: 76px !important;
+    border-radius: 50%;
+    opacity: 0.9;
+  }
+
+  .s3-store-sku {
+    font-size: 11px;
+    color: var(--s3-cyan);
+    font-weight: 700;
+  }
+
+  .s3-store-status {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+  }
+
+  .s3-store-body {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+
+  .s3-store-price-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+  }
+
+  .s3-store-type { color: var(--s3-dim); }
+  .s3-store-price { color: var(--s3-green); font-weight: 700; }
+
+  .s3-store-desc {
+    margin: 0;
+    color: var(--s3-muted);
+    font-size: 0.92rem;
+  }
+
+  .s3-store-includes {
+    margin: 2px 0 8px;
+    padding-left: 18px;
+    color: var(--s3-muted);
+    font-size: 0.86rem;
+    display: grid;
+    gap: 4px;
+  }
+
+  .s3-store-cta {
+    margin-top: auto;
+    padding-top: 8px;
+  }
+
+  .s3-store-cta .s3-btn {
+    width: 100%;
+  }
+
+  .s3-waitlist-card {
+    display: grid;
+    gap: 16px;
+    border-color: var(--s3-amber);
+  }
+
+  .s3-waitlist-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    max-width: 560px;
+  }
+
+  .s3-waitlist-form .s3-input {
+    flex: 1 1 240px;
+  }
+
+  .s3-waitlist-status {
+    margin: 0;
+    font-size: 12px;
+    color: var(--s3-green);
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var card = document.querySelector('[data-waitlist-endpoint]');
+    var form = document.getElementById('s3-store-waitlist');
+    var status = document.getElementById('s3-store-status');
+    if (!card || !form || !status) return;
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var endpoint = (card.getAttribute('data-waitlist-endpoint') || '').trim();
+      var fallback = card.getAttribute('data-fallback-email') || 'hello@secret3rdthing.co';
+      var input = form.querySelector('input[name="email"]');
+      var email = input ? input.value.trim() : '';
+      if (!email) return;
+
+      if (endpoint) {
+        status.textContent = 'JOINING...';
+        fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ email: email, source: 'store-waitlist' }),
+        })
+          .then(function (r) {
+            if (!r.ok) throw new Error('fail');
+            form.reset();
+            status.textContent = 'LOCKED IN. YOU WILL HEAR FIRST WHEN DROP 001 LAUNCHES.';
+          })
+          .catch(function () {
+            window.location.href = 'mailto:' + fallback + '?subject=' + encodeURIComponent('Store Drop Waitlist') + '&body=' + encodeURIComponent('Add me to store drop notifications: ' + email);
+          });
+      } else {
+        window.location.href = 'mailto:' + fallback + '?subject=' + encodeURIComponent('Store Drop Waitlist') + '&body=' + encodeURIComponent('Add me to store drop notifications: ' + email);
+        status.textContent = 'OPENED EMAIL DRAFT TO ' + fallback.toUpperCase() + '.';
+      }
+    });
+  })();
+</script>

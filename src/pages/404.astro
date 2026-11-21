@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { STATION_ID } from '../data/site';
+---
+
+<BaseLayout
+  title="CH. 404 — Signal Lost | Secret 3rd Thing"
+  description="That channel is off the air. Tune back into Secret 3rd Thing."
+  path="/404.html"
+  pageId="404"
+>
+  <div class="s3-container">
+    <section class="s3-card s3-404">
+      <img src={STATION_ID.markUrl} alt="Secret 3rd Thing CMY Venn mark" width="120" height="120" class="s3-404-mark" />
+      <p class="s3-kicker">CH. 404 // OFF AIR</p>
+      <h1 class="s3-h1">SIGNAL LOST ON THIS FREQUENCY.</h1>
+      <p class="s3-lead">
+        Whatever was here moved channels or never existed. Pick another door or boot THIRD.EXE.
+      </p>
+      <div class="s3-404-actions">
+        <a href="/" class="s3-btn s3-btn--primary">RETURN TO HOME</a>
+        <a href="/watch/" class="s3-btn">WATCH SKETCH TV</a>
+        <a href="/play/" class="s3-btn">PLAY WOLFEPSTEIN 3D</a>
+        <a href="/vault/" class="s3-btn">THE VAULT</a>
+        <button type="button" class="s3-btn s3-btn--amber" data-boot-third>BOOT THIRD.EXE</button>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .s3-404 {
+    display: grid;
+    gap: 16px;
+    justify-items: center;
+    text-align: center;
+    padding: clamp(32px, 6vw, 64px);
+  }
+
+  .s3-404-mark {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+  }
+
+  .s3-404-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+</style>

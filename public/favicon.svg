@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <clipPath id="circleClip">
+      <circle cx="64" cy="64" r="60"/>
+    </clipPath>
+    <filter id="cyanGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <circle cx="64" cy="64" r="60" fill="#fbf8ef"/>
+  <g clip-path="url(#circleClip)" style="isolation:isolate">
+    <circle cx="64" cy="43" r="34" fill="#00d8ff" style="mix-blend-mode:multiply"/>
+    <circle cx="43" cy="77" r="34" fill="#ff0099" style="mix-blend-mode:multiply"/>
+    <circle cx="85" cy="77" r="34" fill="#ffee00" style="mix-blend-mode:multiply"/>
+  </g>
+  <g filter="url(#cyanGlow)">
+    <path d="M 44 64 Q 64 49 84 64 Q 64 79 44 64 Z" fill="none" stroke="#00e5ff" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="64" cy="64" r="9.5" fill="#00e5ff" stroke="#ffffff" stroke-width="2.5"/>
+  </g>
+</svg>

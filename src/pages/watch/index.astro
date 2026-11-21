@@ -1,0 +1,353 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BroadcastPlayer from '../../components/BroadcastPlayer.astro';
+import TvGuideWidget from '../../components/TvGuideWidget.astro';
+import { SKETCHES, SKETCH_CATEGORIES } from '../../data/sketches';
+import { SITE } from '../../data/site';
+
+const initialSketch = SKETCHES.find((s) => s.featured) || SKETCHES[0];
+
+const watchSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Watch — Secret 3rd Thing Sketch TV',
+  url: `${SITE.url}/watch/`,
+  description: 'AI sketch comedy, fake ads, game trailers, and vertical shorts from Secret 3rd Thing.',
+};
+---
+
+<BaseLayout
+  title="Watch — Sketch TV | Secret 3rd Thing"
+  description="AI sketch comedy, fake commercials, game trailers, and Channel 3 weekly broadcast drops."
+  path="/watch/"
+  pageId="watch"
+  jsonLd={watchSchema}
+>
+  <div class="s3-container" data-watch-page data-sketches={JSON.stringify(SKETCHES)}>
+    <section class="s3-watch-head">
+      <div>
+        <p class="s3-kicker">CH. 02 // SKETCH TV NETWORK</p>
+        <h1 class="s3-h1">WATCH SECRET 3RD THING</h1>
+        <p class="s3-lead">
+          16:9 AI sketch comedy, fake commercials, trailers, and 9:16 shorts. Click any tile below to tune it into the theater — or hit Channel Surf.
+        </p>
+      </div>
+      <div class="s3-watch-head-btns">
+        <button type="button" class="s3-btn s3-btn--amber" id="s3-channel-surf">
+          &#9889; CHANNEL SURF (RANDOM)
+        </button>
+        <a href="/submit/" class="s3-btn">PITCH AN A &amp; B</a>
+      </div>
+    </section>
+
+    <!-- FEATURED THEATER PLAYER -->
+    <BroadcastPlayer
+      id="watch-theater"
+      channelCode={initialSketch.channelCode}
+      badge={`${initialSketch.category} · ${initialSketch.aspect}`}
+      title={initialSketch.title}
+      description={initialSketch.tagline}
+      aspect={initialSketch.aspect}
+      initialSlot={{
+        sourceType: initialSketch.sourceType,
+        url: initialSketch.mediaUrl,
+        posterUrl: initialSketch.posterUrl,
+      }}
+      standbyHint="Paste your HLS (.m3u8), MP4, YouTube, or TikTok ID in src/data/sketches.ts to stream this cut."
+      ctaLabel="PLAY OFFICIAL STATION ID"
+      ctaHref="#station-id"
+      secondaryLabel="WEEKLY TV GUIDE"
+      secondaryHref="#watch-tv-guide"
+    />
+
+    <!-- FILTER BAR & EPISODE GRID -->
+    <section class="s3-section">
+      <div class="s3-section-head">
+        <div>
+          <p class="s3-kicker">PROGRAM ARCHIVE</p>
+          <h2 class="s3-h2">SELECT A CHANNEL</h2>
+        </div>
+        <div class="s3-watch-filters" role="tablist" aria-label="Filter sketches by category">
+          {SKETCH_CATEGORIES.map((cat, idx) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              class:list={['s3-filter-pill', { 'is-active': idx === 0 }]}
+              data-watch-filter={cat}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="s3-sketch-grid">
+        {SKETCHES.map((item) => (
+          <button
+            type="button"
+            id={item.id}
+            class="s3-sketch-card"
+            data-sketch-id={item.id}
+            data-sketch-cat={item.category}
+          >
+            <div class="s3-sketch-thumb">
+              <img
+                src={item.posterUrl || '/brand/s3t-titlecard-still.png'}
+                alt={`${item.title} broadcast card`}
+                loading="lazy"
+              />
+              <span class="s3-sketch-ch">{item.channelCode}</span>
+              <span class="s3-sketch-aspect">{item.aspect}</span>
+              <span class="s3-sketch-status">
+                {item.sourceType === 'standby' || !item.mediaUrl ? 'SLOT ARMED' : 'STREAM READY'}
+              </span>
+            </div>
+            <div class="s3-sketch-body">
+              <div class="s3-sketch-meta">
+                <span>{item.category}</span>
+                <span>{item.duration}</span>
+              </div>
+              <h3 class="s3-h3">{item.title}</h3>
+              <p class="s3-sketch-tag">{item.tagline}</p>
+            </div>
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <TvGuideWidget id="watch-tv-guide" />
+  </div>
+</BaseLayout>
+
+<style>
+  .s3-watch-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+    margin-bottom: 22px;
+  }
+
+  .s3-watch-head-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .s3-watch-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .s3-filter-pill {
+    min-height: 34px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--s3-border);
+    background: var(--s3-surface);
+    color: var(--s3-muted);
+    font-family: var(--s3-font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    cursor: pointer;
+  }
+
+  .s3-filter-pill.is-active,
+  .s3-filter-pill:hover {
+    border-color: var(--s3-green);
+    color: var(--s3-green);
+    background: rgba(51, 255, 51, 0.1);
+  }
+
+  .s3-sketch-grid {
+    display: grid;
+    gap: 16px;
+  }
+
+  @media (min-width: 680px) {
+    .s3-sketch-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1020px) {
+    .s3-sketch-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .s3-sketch-card {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    padding: 0;
+    border-radius: var(--s3-radius-lg);
+    border: 1px solid var(--s3-border);
+    background: var(--s3-surface);
+    color: var(--s3-text);
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.16s, transform 0.16s, box-shadow 0.16s;
+  }
+
+  .s3-sketch-card[hidden] {
+    display: none;
+  }
+
+  .s3-sketch-card:hover,
+  .s3-sketch-card.is-playing {
+    border-color: var(--s3-green);
+    box-shadow: 0 0 24px var(--s3-green-glow);
+    transform: translateY(-2px);
+  }
+
+  .s3-sketch-thumb {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #030503;
+    overflow: hidden;
+    border-bottom: 1px solid var(--s3-border);
+  }
+
+  .s3-sketch-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.85;
+  }
+
+  .s3-sketch-ch,
+  .s3-sketch-aspect,
+  .s3-sketch-status {
+    position: absolute;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(5, 7, 5, 0.86);
+    border: 1px solid rgba(51, 255, 51, 0.35);
+    font-family: var(--s3-font-mono);
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .s3-sketch-ch { top: 10px; left: 10px; color: var(--s3-amber); }
+  .s3-sketch-aspect { top: 10px; right: 10px; color: var(--s3-cyan); }
+  .s3-sketch-status { bottom: 10px; left: 10px; color: var(--s3-green); }
+
+  .s3-sketch-body {
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+  }
+
+  .s3-sketch-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--s3-font-mono);
+    font-size: 11px;
+    color: var(--s3-muted);
+  }
+
+  .s3-sketch-tag {
+    margin: 0;
+    color: var(--s3-muted);
+    font-size: 0.9rem;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var root = document.querySelector('[data-watch-page]');
+    var theater = document.getElementById('watch-theater');
+    if (!root || !theater) return;
+
+    var sketches = [];
+    try { sketches = JSON.parse(root.getAttribute('data-sketches') || '[]'); } catch (e) {}
+
+    // Wire Station ID link button inside theater CTA cleanly
+    var stationBtn = theater.querySelector('[data-meta-primary]');
+    if (stationBtn && stationBtn.getAttribute('href') === '#station-id') {
+      stationBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (window.S3T && window.S3T.playStationId) window.S3T.playStationId();
+      });
+    }
+
+    function loadSketch(sketch, scrollToPlayer) {
+      if (!sketch || !window.S3T || !window.S3T.mountMedia) return;
+      document.querySelectorAll('[data-sketch-id]').forEach(function (card) {
+        card.classList.toggle('is-playing', card.getAttribute('data-sketch-id') === sketch.id);
+      });
+      window.S3T.mountMedia(theater, {
+        channelCode: sketch.channelCode,
+        badge: sketch.category + ' · ' + sketch.aspect,
+        title: sketch.title,
+        description: sketch.tagline,
+        aspect: sketch.aspect,
+        sourceType: sketch.sourceType,
+        url: sketch.mediaUrl,
+        posterUrl: sketch.posterUrl,
+        standbyHint: 'Paste your HLS (.m3u8), MP4, YouTube, or TikTok ID for "' + sketch.title + '" in src/data/sketches.ts.',
+      });
+      if (history.replaceState) {
+        history.replaceState(null, '', '#' + sketch.id);
+      }
+      if (scrollToPlayer) {
+        theater.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    document.querySelectorAll('[data-sketch-id]').forEach(function (card) {
+      card.addEventListener('click', function () {
+        var id = card.getAttribute('data-sketch-id');
+        var found = sketches.find(function (s) { return s.id === id; });
+        if (found) loadSketch(found, true);
+      });
+    });
+
+    // Category filter pills
+    var filterBtns = document.querySelectorAll('[data-watch-filter]');
+    filterBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var cat = btn.getAttribute('data-watch-filter');
+        filterBtns.forEach(function (b) {
+          b.classList.remove('is-active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('is-active');
+        btn.setAttribute('aria-selected', 'true');
+        document.querySelectorAll('[data-sketch-cat]').forEach(function (card) {
+          if (cat === 'ALL' || card.getAttribute('data-sketch-cat') === cat) {
+            card.removeAttribute('hidden');
+          } else {
+            card.setAttribute('hidden', '');
+          }
+        });
+      });
+    });
+
+    // Channel surf button
+    var surfBtn = document.getElementById('s3-channel-surf');
+    if (surfBtn && sketches.length) {
+      surfBtn.addEventListener('click', function () {
+        var currentHash = window.location.hash.replace('#', '');
+        var pool = sketches.filter(function (s) { return s.id !== currentHash; });
+        var pick = (pool.length ? pool : sketches)[Math.floor(Math.random() * (pool.length ? pool.length : sketches.length))];
+        loadSketch(pick, true);
+        if (window.S3T && window.S3T.toast) {
+          window.S3T.toast('TUNED TO ' + pick.channelCode + ': ' + pick.title);
+        }
+      });
+    }
+
+    // Load hash sketch on entry if present
+    if (window.location.hash) {
+      var hashId = window.location.hash.replace('#', '');
+      var match = sketches.find(function (s) { return s.id === hashId; });
+      if (match) loadSketch(match, false);
+    }
+  })();
+</script>
