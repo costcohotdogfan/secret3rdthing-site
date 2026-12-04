@@ -1,0 +1,398 @@
+---
+import type { TrailerMediaKind, TrailerSourceType } from '../data/launch';
+
+interface Props {
+  kind: TrailerMediaKind;
+  label: string;
+  sourceType: TrailerSourceType;
+  url: string;
+  posterUrl: string;
+  title: string;
+}
+
+const { kind, label, sourceType, url, posterUrl, title } = Astro.props;
+const isNativeVideo = sourceType === 'mp4' || sourceType === 'hls';
+---
+
+<div
+  class="stage"
+  data-trailer-stage
+  data-media-kind={kind}
+  data-source-type={sourceType}
+  data-url={url}
+  data-poster={posterUrl}
+  data-title={title}
+>
+  <div class="stage-bezel">
+    <div class="stage-aperture">
+      <div class="stage-mount" data-stage-mount>
+        {sourceType === 'mp4' && (
+          <video
+            class="stage-video"
+            src={url}
+            poster={posterUrl}
+            muted
+            loop
+            playsinline
+            preload="auto"
+            aria-label={`${title} ${label.toLowerCase()}`}
+            data-stage-video
+          ></video>
+        )}
+      </div>
+    </div>
+
+    <div class="stage-bar">
+      <span class="stage-label">{label}</span>
+
+      {isNativeVideo && (
+        <div class="stage-controls">
+          <button
+            type="button"
+            class="stage-btn stage-btn--toggle"
+            data-stage-toggle
+            aria-pressed="false"
+            aria-label={`Pause ${label.toLowerCase()} preview`}
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              data-icon-pause
+            >
+              <line x1="8" y1="5" x2="8" y2="19" />
+              <line x1="16" y1="5" x2="16" y2="19" />
+            </svg>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              data-icon-play
+              hidden
+            >
+              <polygon points="6 4 20 12 6 20 6 4" />
+            </svg>
+            <span data-toggle-label>Pause</span>
+          </button>
+
+          <button
+            type="button"
+            class="stage-btn"
+            data-stage-sound
+            aria-label={`Play ${title} ${label.toLowerCase()} with sound`}
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.85"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <span data-sound-label>Restart with sound</span>
+          </button>
+        </div>
+      )}
+    </div>
+  </div>
+</div>
+
+<style>
+  .stage-bezel {
+    background: var(--frame-bg);
+    border: 1px solid var(--frame-border);
+    border-radius: var(--radius);
+    padding: 8px;
+  }
+
+  .stage-aperture {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000000;
+    box-shadow: inset 0 0 0 1px #090909;
+    overflow: hidden;
+  }
+
+  @media (max-width: 599px) {
+    .stage[data-media-kind="ident"] .stage-aperture {
+      aspect-ratio: 1 / 1;
+    }
+  }
+
+  .stage-mount {
+    width: 100%;
+    height: 100%;
+  }
+
+  .stage-mount :global(video),
+  .stage-mount :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #000000;
+    object-fit: contain;
+  }
+
+  .stage-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    min-height: 48px;
+    padding: 8px 4px 0;
+  }
+
+  .stage-label {
+    font-size: 13px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .stage-controls {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stage-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.25;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.14s var(--ease-out), background-color 0.14s var(--ease-out);
+  }
+
+  .stage-btn:hover {
+    border-color: var(--ink);
+    background: #201F1D;
+  }
+
+  .stage-btn[hidden] {
+    display: none;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    function extractYoutubeId(input) {
+      if (!input) return '';
+      if (/^[a-zA-Z0-9_-]{11}$/.test(input)) return input;
+      var m = input.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : input;
+    }
+
+    function extractVimeoId(input) {
+      if (!input) return '';
+      if (/^\d+$/.test(input)) return input;
+      var m = input.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+      return m ? m[1] : input;
+    }
+
+    function ensureHls(cb) {
+      if (window.Hls) {
+        cb(window.Hls);
+        return;
+      }
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
+      s.onload = function () {
+        cb(window.Hls);
+      };
+      document.head.appendChild(s);
+    }
+
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.querySelectorAll('[data-trailer-stage]').forEach(function (stage) {
+      var type = stage.getAttribute('data-source-type') || 'mp4';
+      var url = (stage.getAttribute('data-url') || '').trim();
+      var poster = stage.getAttribute('data-poster') || '';
+      var title = stage.getAttribute('data-title') || 'Game';
+      var mount = stage.querySelector('[data-stage-mount]');
+      var toggleBtn = stage.querySelector('[data-stage-toggle]');
+      var toggleLabel = stage.querySelector('[data-toggle-label]');
+      var pauseIcon = stage.querySelector('[data-icon-pause]');
+      var playIcon = stage.querySelector('[data-icon-play]');
+      var soundBtn = stage.querySelector('[data-stage-sound]');
+      var soundLabel = stage.querySelector('[data-sound-label]');
+
+      if (!mount || !url) return;
+
+      function setToggleState(paused) {
+        if (!toggleBtn || !toggleLabel) return;
+        toggleBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+        toggleLabel.textContent = paused ? 'Play' : 'Pause';
+        if (pauseIcon) pauseIcon.toggleAttribute('hidden', paused);
+        if (playIcon) playIcon.toggleAttribute('hidden', !paused);
+      }
+
+      function attachVideoControls(video) {
+        var isUnlocked = false;
+
+        function showPosterFallback() {
+          video.pause();
+          if (toggleBtn) toggleBtn.setAttribute('hidden', '');
+          if (soundLabel) soundLabel.textContent = 'Play with sound';
+        }
+
+        function unlockWithSound() {
+          isUnlocked = true;
+          video.currentTime = 0;
+          video.muted = false;
+          video.loop = false;
+          video.controls = true;
+          if (toggleBtn) toggleBtn.setAttribute('hidden', '');
+          if (soundLabel) soundLabel.textContent = 'Restart';
+          var playAttempt = video.play();
+          if (playAttempt && playAttempt.catch) {
+            playAttempt.catch(function () {
+              if (soundLabel) soundLabel.textContent = 'Play with sound';
+            });
+          }
+        }
+
+        if (reducedMotion) {
+          showPosterFallback();
+        } else {
+          video.muted = true;
+          var p = video.play();
+          if (p && p.catch) {
+            p.catch(function () {
+              if (!isUnlocked) {
+                showPosterFallback();
+              }
+            });
+          }
+        }
+
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', function () {
+            if (isUnlocked) return;
+            if (video.paused) {
+              var res = video.play();
+              setToggleState(false);
+              if (res && res.catch) {
+                res.catch(function () {
+                  setToggleState(true);
+                });
+              }
+            } else {
+              video.pause();
+              setToggleState(true);
+            }
+          });
+        }
+
+        if (soundBtn) {
+          soundBtn.addEventListener('click', unlockWithSound);
+        }
+
+        video.addEventListener('click', function () {
+          if (!isUnlocked) {
+            unlockWithSound();
+          }
+        });
+      }
+
+      if (type === 'mp4') {
+        var existing = mount.querySelector('[data-stage-video]');
+        if (existing) attachVideoControls(existing);
+        return;
+      }
+
+      if (type === 'hls') {
+        var video = document.createElement('video');
+        video.className = 'stage-video';
+        video.muted = true;
+        video.loop = true;
+        video.playsInline = true;
+        video.preload = 'auto';
+        video.poster = poster;
+        video.setAttribute('aria-label', title + ' trailer');
+        mount.replaceChildren(video);
+
+        if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = url;
+          attachVideoControls(video);
+        } else {
+          ensureHls(function (Hls) {
+            if (Hls && Hls.isSupported()) {
+              var hls = new Hls();
+              hls.loadSource(url);
+              hls.attachMedia(video);
+              hls.on(Hls.Events.MANIFEST_PARSED, function () {
+                attachVideoControls(video);
+              });
+            }
+          });
+        }
+        return;
+      }
+
+      if (type === 'youtube') {
+        var ytId = extractYoutubeId(url);
+        var auto = reducedMotion ? '0' : '1';
+        var ytFrame = document.createElement('iframe');
+        ytFrame.src =
+          'https://www.youtube-nocookie.com/embed/' +
+          encodeURIComponent(ytId) +
+          '?autoplay=' + auto +
+          '&mute=1&playsinline=1&rel=0&modestbranding=1&loop=1&playlist=' +
+          encodeURIComponent(ytId);
+        ytFrame.title = title + ' trailer';
+        ytFrame.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+        ytFrame.allowFullscreen = true;
+        mount.replaceChildren(ytFrame);
+        return;
+      }
+
+      if (type === 'vimeo') {
+        var vmId = extractVimeoId(url);
+        var vmAuto = reducedMotion ? '0' : '1';
+        var vmFrame = document.createElement('iframe');
+        vmFrame.src =
+          'https://player.vimeo.com/video/' +
+          encodeURIComponent(vmId) +
+          '?autoplay=' + vmAuto +
+          '&muted=1&playsinline=1&loop=1&title=0&byline=0&portrait=0&dnt=1';
+        vmFrame.title = title + ' trailer';
+        vmFrame.allow = 'autoplay; fullscreen; picture-in-picture';
+        vmFrame.allowFullscreen = true;
+        mount.replaceChildren(vmFrame);
+      }
+    });
+  })();
+</script>

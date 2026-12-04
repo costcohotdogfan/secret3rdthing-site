@@ -1,53 +1,81 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { STATION_ID } from '../data/site';
+import { STUDIO } from '../data/launch';
 ---
 
 <BaseLayout
-  title="CH. 404 — Signal Lost | Secret 3rd Thing"
-  description="That channel is off the air. Tune back into Secret 3rd Thing."
+  title={`Page not found | ${STUDIO.name}`}
+  description="This page does not exist or moved."
   path="/404.html"
-  pageId="404"
+  noindex={true}
 >
-  <div class="s3-container">
-    <section class="s3-card s3-404">
-      <img src={STATION_ID.markUrl} alt="Secret 3rd Thing CMY Venn mark" width="120" height="120" class="s3-404-mark" />
-      <p class="s3-kicker">CH. 404 // OFF AIR</p>
-      <h1 class="s3-h1">SIGNAL LOST ON THIS FREQUENCY.</h1>
-      <p class="s3-lead">
-        Whatever was here moved channels or never existed. Pick another door or boot THIRD.EXE.
-      </p>
-      <div class="s3-404-actions">
-        <a href="/" class="s3-btn s3-btn--primary">RETURN TO HOME</a>
-        <a href="/watch/" class="s3-btn">WATCH SKETCH TV</a>
-        <a href="/play/" class="s3-btn">PLAY WOLFEPSTEIN 3D</a>
-        <a href="/vault/" class="s3-btn">THE VAULT</a>
-        <button type="button" class="s3-btn s3-btn--amber" data-boot-third>BOOT THIRD.EXE</button>
-      </div>
-    </section>
-  </div>
+  <main class="nf">
+    <div class="nf-box">
+      <img src={STUDIO.markUrl} alt={STUDIO.name} width="56" height="56" class="nf-mark" />
+      <h1 class="nf-title">Page not found</h1>
+      <p class="nf-copy">This page does not exist or moved.</p>
+      <a href="/" class="nf-btn">Back to trailer</a>
+    </div>
+  </main>
 </BaseLayout>
 
 <style>
-  .s3-404 {
+  .nf {
+    min-height: 100dvh;
     display: grid;
-    gap: 16px;
-    justify-items: center;
+    place-items: center;
+    padding: 24px;
     text-align: center;
-    padding: clamp(32px, 6vw, 64px);
   }
 
-  .s3-404-mark {
-    width: 120px;
-    height: 120px;
+  .nf-box {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    max-width: 360px;
+  }
+
+  .nf-mark {
+    width: 56px;
+    height: 56px;
     border-radius: 50%;
   }
 
-  .s3-404-actions {
-    display: flex;
-    flex-wrap: wrap;
+  .nf-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 2.25rem;
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+  }
+
+  .nf-copy {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  .nf-btn {
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    gap: 10px;
-    margin-top: 8px;
+    height: 44px;
+    padding: 0 20px;
+    margin-top: 4px;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 14px;
+    line-height: 1.25;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.28);
+    transition: background-color 0.14s var(--ease-out);
+  }
+
+  .nf-btn:hover {
+    background: var(--accent-hover);
   }
 </style>

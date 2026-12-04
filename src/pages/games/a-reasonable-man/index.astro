@@ -1,0 +1,500 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import EarlyAccessForm from '../../../components/EarlyAccessForm.astro';
+import {
+  GAMES_LIVE,
+  LINKS,
+  REASONABLE_MAN_FAQ,
+  SIGNUP,
+  STUDIO,
+} from '../../../data/launch';
+
+const itchUrl = LINKS.itchUrl.trim();
+const patreonUrl = LINKS.patreonUrl.trim();
+const pagePath = '/games/a-reasonable-man/';
+const pageTitle = 'A Reasonable Man — Bureaucracy Simulator & Spreadsheet RPG | Secret 3rd Thing';
+const pageDescription =
+  'Run Lot 14B in Alder Bend, battle CalcPro 98 spreadsheets, municipal desk clerks, and $35 decorum fines in A Reasonable Man by Secret 3rd Thing.';
+
+const gameSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoGame',
+  name: 'A Reasonable Man',
+  genre: ['Simulation', 'RPG', 'Puzzle', 'Comedy'],
+  gamePlatform: 'Web browser',
+  applicationCategory: 'Game',
+  playMode: 'SinglePlayer',
+  description: pageDescription,
+  url: `${STUDIO.url}${pagePath}`,
+  image: `${STUDIO.url}/media/reasonable-man-preview.png`,
+  author: {
+    '@type': 'Organization',
+    name: STUDIO.name,
+    url: STUDIO.url,
+  },
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+    description: 'Act 1 browser prototype dropping soon',
+    ...(itchUrl ? { url: itchUrl } : {}),
+  },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: REASONABLE_MAN_FAQ.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: STUDIO.name, item: `${STUDIO.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'A Reasonable Man', item: `${STUDIO.url}${pagePath}` },
+  ],
+};
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  path={pagePath}
+  ogImage={`${STUDIO.url}/media/reasonable-man-preview.png`}
+  ogImageAlt="A Reasonable Man municipal permit desk and CalcPro 98 spreadsheet interface"
+  jsonLd={[gameSchema, faqSchema, breadcrumbSchema]}
+>
+  <div class="shell">
+    <header class="topbar">
+      <a href="/" class="brand">
+        <img src={STUDIO.markUrl} alt="" width="28" height="28" class="brand-mark" />
+        <span class="brand-name">{STUDIO.name}</span>
+      </a>
+      <nav class="topnav" aria-label="Game navigation">
+        <a href="/games/wolfepstein-3d/">Wolfepstein 3D</a>
+        <a href="/#support">Studio Pass</a>
+      </nav>
+    </header>
+
+    <main class="main">
+      <nav class="crumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span>A Reasonable Man</span>
+      </nav>
+
+      <section class="intro-head">
+        <div>
+          <p class="eyebrow">Bureaucracy Simulator &amp; Spreadsheet RPG · Act 1 Prototype</p>
+          <h1 class="title">A Reasonable Man</h1>
+          <p class="lead">
+            You run a small auto body shop (<em>Lot 14B</em>) in Alder Bend, Marrow County. All you need is one 22-foot commercial sewer hookup approved. You will never get it approved.
+          </p>
+        </div>
+        <div class="intro-actions">
+          {itchUrl && (
+            <a
+              href={itchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="cta-primary"
+              onclick="window.S3T_ATTRIBUTION?.trackItchClick('reasonable_man_page')"
+            >
+              Follow on itch.io
+            </a>
+          )}
+          {patreonUrl && (
+            <a
+              href={patreonUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="cta-secondary"
+              onclick="window.S3T_ATTRIBUTION?.trackPatreonClick('reasonable_man_page')"
+            >
+              Back on Patreon ($5/mo)
+            </a>
+          )}
+        </div>
+      </section>
+
+      <section class="preview-bezel" aria-label="A Reasonable Man Act 1 screenshot preview">
+        <div class="preview-media">
+          <img
+            src="/media/reasonable-man-preview.png"
+            alt="A Reasonable Man municipal parcel map, Sanitation window counter, and CalcPro 98 tracking spreadsheet"
+          />
+        </div>
+        <div class="preview-bar">
+          <span><strong>Act 1 Prototype · Dropping Soon</strong> — Click municipal parcels, juggle opening hours, and track stamps in CalcPro 98.</span>
+          <a href="#early-access">Get drop alert ↓</a>
+        </div>
+      </section>
+
+      <section class="band two-col" id="early-access" aria-labelledby="how-heading">
+        <div>
+          <h2 id="how-heading">How Act 1 Plays</h2>
+          <ul class="clean-list">
+            <li><strong>Watch window hours:</strong> Each municipal office opens and closes on a tight schedule (Sanitation closes at 11:45 AM sharp).</li>
+            <li><strong>Use CalcPro 98:</strong> Your right-hand spreadsheet tracks rejected permits, missing prerequisite stamps, and non-refundable filing fees.</li>
+            <li><strong>Choose your words (Keys 1–4):</strong> Polite questions reveal where the next stamp lives; profanity options earn a <strong>$35 Municipal Decorum Citation (Ord. 4-F)</strong> and get you kicked out for the day.</li>
+          </ul>
+        </div>
+
+        <div class="form-box">
+          <h3 class="form-title">Get Notified When Act 1 &amp; Acts 2–3 Drop</h3>
+          <EarlyAccessForm
+            label={SIGNUP.label}
+            buttonLabel={SIGNUP.buttonLabel}
+            note="Updates on A Reasonable Man and Wolfepstein 3D browser builds."
+            provider={SIGNUP.provider}
+            endpoint={SIGNUP.endpoint}
+            web3formsKey={SIGNUP.web3formsKey}
+            userGroup="A Reasonable Man Updates"
+            fallbackEmail={SIGNUP.fallbackEmail}
+            gameTitle="A Reasonable Man"
+            itchUrl={itchUrl}
+            patreonUrl={patreonUrl}
+            gamesLive={GAMES_LIVE}
+          />
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">Frequently Asked Questions</h2>
+        <div class="faq-grid">
+          {REASONABLE_MAN_FAQ.map((item) => (
+            <article class="faq-card">
+              <h3>{item.question}</h3>
+              <p>{item.answer}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="band crosslink" aria-label="Also from Secret 3rd Thing">
+        <div>
+          <p class="eyebrow">Flagship Release · Secret 3rd Thing</p>
+          <h2>Explore Wolfepstein 3D (Level 1 Vertical Slice)</h2>
+          <p>Our retro 3D stealth-action satire — sneak past guards in a gift box before fighting a superyacht boss in first person.</p>
+        </div>
+        <a href="/games/wolfepstein-3d/" class="cta-primary">
+          Check Out Wolfepstein 3D →
+        </a>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>&copy; {new Date().getFullYear()} {STUDIO.name}</span>
+      <div class="foot-links">
+        <a href="/">Home</a>
+        <a href="/games/wolfepstein-3d/">Wolfepstein 3D</a>
+        <a href="/privacy/">Privacy</a>
+        <a href={`mailto:${STUDIO.email}`}>{STUDIO.email}</a>
+      </div>
+    </footer>
+  </div>
+</BaseLayout>
+
+<style>
+  .shell {
+    min-height: 100dvh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    width: min(1056px, 100%);
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 18px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+  }
+
+  .brand-name {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .topnav {
+    display: inline-flex;
+    gap: 16px;
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+
+  .topnav a {
+    text-decoration: none;
+  }
+
+  .topnav a:hover {
+    color: var(--ink);
+  }
+
+  .main {
+    display: grid;
+    gap: 24px;
+    padding-bottom: 48px;
+    align-content: start;
+  }
+
+  .crumb {
+    display: flex;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .crumb a {
+    text-decoration: none;
+  }
+
+  .intro-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+  }
+
+  .eyebrow {
+    margin: 0 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 400;
+    line-height: 1.05;
+  }
+
+  .lead {
+    margin: 8px 0 0;
+    max-width: 58ch;
+    color: var(--ink-muted);
+    line-height: 1.48;
+  }
+
+  .intro-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .cta-primary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .cta-primary:hover {
+    background: var(--accent-hover);
+  }
+
+  .cta-secondary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .cta-secondary:hover {
+    border-color: var(--ink);
+  }
+
+  .preview-bezel {
+    background: var(--frame-bg);
+    border: 1px solid var(--frame-border);
+    border-radius: var(--radius);
+    padding: 8px;
+    display: grid;
+    gap: 8px;
+  }
+
+  .preview-media {
+    aspect-ratio: 16 / 10;
+    background: #000;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .preview-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .preview-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding: 4px 4px 2px;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .preview-bar strong {
+    color: var(--ink);
+  }
+
+  .preview-bar a {
+    color: var(--accent);
+  }
+
+  .band {
+    border-top: 1px solid var(--border);
+    padding-top: 28px;
+    display: grid;
+    gap: 16px;
+  }
+
+  .two-col {
+    display: grid;
+    gap: 24px;
+  }
+
+  @media (min-width: 760px) {
+    .two-col {
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
+      align-items: start;
+      gap: 28px 36px;
+    }
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 400;
+  }
+
+  .form-title {
+    margin: 0 0 10px;
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  .clean-list {
+    margin: 12px 0 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 8px;
+    color: var(--ink-muted);
+    line-height: 1.5;
+  }
+
+  .clean-list strong {
+    color: var(--ink);
+  }
+
+  .faq-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  @media (max-width: 899px) {
+    .faq-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .faq-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 16px;
+  }
+
+  .faq-card h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  .faq-card p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.48;
+    color: var(--ink-muted);
+  }
+
+  .crosslink {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .crosslink p {
+    margin: 6px 0 0;
+    color: var(--ink-muted);
+  }
+
+  .foot {
+    border-top: 1px solid var(--border);
+    padding-block: 16px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .foot-links {
+    display: inline-flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .foot-links a {
+    text-decoration: none;
+  }
+</style>

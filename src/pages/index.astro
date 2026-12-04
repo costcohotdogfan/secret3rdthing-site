@@ -1,306 +1,598 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import BroadcastPlayer from '../components/BroadcastPlayer.astro';
-import TvGuideWidget from '../components/TvGuideWidget.astro';
-import { HERO_CHANNELS, SITE, STATION_ID } from '../data/site';
-import { FLAGSHIP_GAME } from '../data/games';
-import { SKETCHES } from '../data/sketches';
-import { VAULT_DROPS } from '../data/vault';
-import { HIRE_DATA } from '../data/hire';
-import { STORE_DROPS } from '../data/store';
+import TrailerStage from '../components/TrailerStage.astro';
+import EarlyAccessForm from '../components/EarlyAccessForm.astro';
+import {
+  GAME,
+  GAMES_LIVE,
+  LINKS,
+  PATREON_TIERS,
+  SIGNUP,
+  STUDIO,
+  STUDIO_SLATE,
+  TRAILER,
+} from '../data/launch';
 
-const homeSchema = {
+const itchUrl = LINKS.itchUrl.trim();
+const patreonUrl = LINKS.patreonUrl.trim();
+const steamUrl = LINKS.steamUrl.trim();
+
+const studioSchema = {
   '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: SITE.title,
-  url: SITE.url,
-  description: SITE.tagline,
+  '@type': 'Organization',
+  name: STUDIO.name,
+  url: STUDIO.url,
+  email: STUDIO.email,
+  logo: `${STUDIO.url}${STUDIO.markUrl}`,
+  description: STUDIO.tagline,
+};
+
+const gameSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoGame',
+  name: GAME.title,
+  genre: GAME.genre,
+  gamePlatform: 'Web browser, PC',
+  applicationCategory: 'Game',
+  description: GAME.summary,
+  url: `${STUDIO.url}/games/wolfepstein-3d/`,
+  image: STUDIO.ogImage,
+  author: {
+    '@type': 'Organization',
+    name: STUDIO.name,
+    url: STUDIO.url,
+  },
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+    description: 'Pay what you can on itch.io',
+    ...(itchUrl ? { url: itchUrl } : {}),
+  },
+};
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: `${STUDIO.name} Indie Games`,
+  itemListElement: STUDIO_SLATE.map((item, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: item.title,
+    url: `${STUDIO.url}${item.pagePath}`,
+  })),
 };
 ---
 
 <BaseLayout
-  title="Secret 3rd Thing — Games, AI Sketch Comedy, Vault & Creative Studio"
-  description={SITE.tagline}
+  title={GAME.pageTitle}
+  description={GAME.pageDescription}
   path="/"
-  pageId="home"
-  jsonLd={homeSchema}
-  showThirdDocked={true}
+  jsonLd={[studioSchema, gameSchema, itemListSchema]}
 >
-  <div class="s3-container">
-    <!-- HERO HEADER -->
-    <section class="s3-hero-head">
-      <div class="s3-hero-copy">
-        <p class="s3-kicker">
-          <img src={STATION_ID.markUrl} alt="" width="18" height="18" class="s3-kicker-mark" />
-          CH. 03 BROADCAST DECK // {SITE.manifesto.toUpperCase()}
-        </p>
-        <h1 class="s3-h1">AI SKETCH COMEDY, GAMES &amp; UNFAIR CREATIVE WEAPONS.</h1>
-        <p class="s3-lead">
-          Two-person game studio and creative lab building <strong>Wolfepstein 3D</strong>,
-          weird AI comedy shorts, free internet tools, and high-converting ads &amp; SEO for brands tired of Option A and Option B.
-        </p>
-      </div>
-      <div class="s3-hero-quick">
-        <button type="button" class="s3-btn s3-btn--amber" data-play-station-id>&#9654; PLAY STATION ID</button>
-        <button type="button" class="s3-btn s3-btn--primary" data-boot-third>BOOT THIRD.EXE</button>
-        <a href="/hire/" class="s3-btn">HIRE THE STUDIO</a>
-      </div>
-    </section>
+  <div class="shell">
+    <header class="topbar">
+      <a href="/" class="brand">
+        <img src={STUDIO.markUrl} alt="" width="28" height="28" class="brand-mark" />
+        <span class="brand-name">{STUDIO.name}</span>
+      </a>
+      <nav class="topnav" aria-label="Primary navigation">
+        <a href="/games/wolfepstein-3d/">Wolfepstein 3D</a>
+        <a href="/games/a-reasonable-man/">A Reasonable Man</a>
+        <a href="#support">Studio Pass</a>
+        {itchUrl && (
+          <a
+            href={itchUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="topnav-cta"
+            onclick="window.S3T_ATTRIBUTION?.trackItchClick('header')"
+          >
+            {GAMES_LIVE ? 'Play Level 1' : 'Follow on itch.io'}
+          </a>
+        )}
+      </nav>
+    </header>
 
-    <!-- HERO 3-CHANNEL LIVE-SWITCHING THEATER -->
-    <div class="s3-hero-player-wrap">
-      <BroadcastPlayer id="hero-theater" channels={HERO_CHANNELS} />
-    </div>
+    <main class="stage-main">
+      <TrailerStage
+        kind={TRAILER.kind}
+        label={TRAILER.label}
+        sourceType={TRAILER.sourceType}
+        url={TRAILER.url}
+        posterUrl={TRAILER.posterUrl}
+        title={GAME.title}
+      />
 
-    <!-- BENTO STUDIO SHOWCASE -->
-    <section class="s3-section" aria-labelledby="bento-heading">
-      <div class="s3-section-head">
-        <div>
-          <p class="s3-kicker">ALL CHANNELS // STUDIO DIRECTORY</p>
-          <h2 id="bento-heading" class="s3-h2">FIVE DOORS OFF THE LINE</h2>
+      <section class="details" id="early-access" aria-label="Game overview and early access">
+        <div class="title-col">
+          <p class="eyebrow">{GAME.genre} · {GAME.pricingNote}</p>
+          <h1 class="game-title">{GAME.title}</h1>
+          <p class="game-summary">{GAME.summary}</p>
+
+          <div class="action-row">
+            {itchUrl && (
+              <a
+                href={itchUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cta-primary"
+                onclick="window.S3T_ATTRIBUTION?.trackItchClick('hero')"
+              >
+                {GAMES_LIVE ? 'Play Level 1 — Pay What You Can' : 'Follow on itch.io'}
+              </a>
+            )}
+            {patreonUrl && (
+              <a
+                href={patreonUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cta-secondary"
+                onclick="window.S3T_ATTRIBUTION?.trackPatreonClick('hero')"
+              >
+                Back on Patreon ($5/mo)
+              </a>
+            )}
+            {steamUrl && (
+              <a
+                href={steamUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cta-secondary"
+              >
+                Wishlist on Steam
+              </a>
+            )}
+            <a href="/games/wolfepstein-3d/" class="cta-secondary">
+              Explore Wolfepstein 3D
+            </a>
+          </div>
         </div>
-        <span class="s3-badge s3-badge--live">LIVE-READY SLOTS</span>
+
+        <div class="signup-col">
+          <EarlyAccessForm
+            label={SIGNUP.label}
+            buttonLabel={SIGNUP.buttonLabel}
+            note={SIGNUP.note}
+            provider={SIGNUP.provider}
+            endpoint={SIGNUP.endpoint}
+            web3formsKey={SIGNUP.web3formsKey}
+            userGroup={SIGNUP.userGroup}
+            fallbackEmail={SIGNUP.fallbackEmail}
+            gameTitle={GAME.title}
+            itchUrl={itchUrl}
+            patreonUrl={patreonUrl}
+            gamesLive={GAMES_LIVE}
+          />
+        </div>
+      </section>
+
+      <section class="band" id="games" aria-labelledby="games-heading">
+        <div class="band-head">
+          <h2 id="games-heading" class="band-title">Games in Active Production</h2>
+          <p class="band-sub">{STUDIO.tagline} One Studio Pass covers early builds across our slate.</p>
+        </div>
+        <div class="slate-grid">
+          {STUDIO_SLATE.map((item) => (
+            <article class="slate-card">
+              <a href={item.pagePath} class="slate-media">
+                <img src={item.imageUrl} alt={item.imageAlt} loading="lazy" />
+              </a>
+              <div class="slate-body">
+                <span class="slate-badge">{item.badge}</span>
+                <h3 class="slate-title">
+                  <a href={item.pagePath}>{item.title}</a>
+                </h3>
+                <p class="slate-desc">{item.description}</p>
+                <a href={item.pagePath} class="slate-link">{item.actionLabel}</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="band" id="support" aria-labelledby="support-heading">
+        <div class="band-head">
+          <div>
+            <h2 id="support-heading" class="band-title">Patreon Game Studio Pass</h2>
+            <p class="band-sub">Back Secret 3rd Thing directly — unlock early builds across both titles and get on the Naughty List.</p>
+          </div>
+          {patreonUrl ? (
+            <a
+              href={patreonUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="cta-primary"
+              onclick="window.S3T_ATTRIBUTION?.trackPatreonClick('support_section')"
+            >
+              Join on Patreon
+            </a>
+          ) : (
+            <a href="#ea-email" class="cta-secondary">
+              Get Notified on Launch
+            </a>
+          )}
+        </div>
+        <div class="tier-grid">
+          {PATREON_TIERS.map((tier) => (
+            <article class:list={['tier-card', { 'tier-card--highlight': tier.highlight }]}>
+              <div class="tier-top">
+                <h3 class="tier-name">{tier.name}</h3>
+                <span class="tier-price">{tier.price}</span>
+              </div>
+              <ul class="tier-perks">
+                {tier.perks.map((perk) => (
+                  <li>{perk}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>&copy; {new Date().getFullYear()} {STUDIO.name}</span>
+      <div class="foot-links">
+        <a href="/games/wolfepstein-3d/">Wolfepstein 3D</a>
+        <a href="/games/a-reasonable-man/">A Reasonable Man</a>
+        <a href="#support">Studio Pass</a>
+        <a href="/privacy/">Privacy</a>
+        <a href={`mailto:${STUDIO.email}`} class="foot-email">{STUDIO.email}</a>
       </div>
-
-      <div class="s3-bento">
-        <!-- DOOR 01: PLAY -->
-        <article class="s3-card s3-card--interactive s3-bento-wide s3-bento-play">
-          <div class="s3-bento-top">
-            <span class="s3-badge s3-badge--amber">{FLAGSHIP_GAME.status}</span>
-            <span class="s3-mono s3-bento-num">01 // GAMES</span>
-          </div>
-          <h3 class="s3-h2">{FLAGSHIP_GAME.title}</h3>
-          <p class="s3-lead">{FLAGSHIP_GAME.logline} {FLAGSHIP_GAME.priceLabel}.</p>
-          <div class="s3-bento-meta">
-            <span>TRAILER STAGE ARMED</span>
-            <span>LEVEL 1</span>
-            <span>PAY WHAT YOU CAN</span>
-          </div>
-          <div class="s3-bento-actions">
-            <a href="/play/" class="s3-btn s3-btn--primary">OPEN GAME DOSSIER</a>
-            <a href="/play/#alerts" class="s3-btn">LEVEL 2 ALERTS</a>
-          </div>
-        </article>
-
-        <!-- DOOR 02: WATCH -->
-        <article class="s3-card s3-card--interactive">
-          <div class="s3-bento-top">
-            <span class="s3-badge s3-badge--red">SKETCH TV</span>
-            <span class="s3-mono s3-bento-num">02 // WATCH</span>
-          </div>
-          <h3 class="s3-h3">AI Sketch Comedy &amp; Fake Ads</h3>
-          <p class="s3-bento-copy">
-            Browse 16:9 sketches and 9:16 shorts with instant channel-surf shuffle. Includes Kaiju Files, Filthy John McTaggart &amp; new weekly drops.
-          </p>
-          <ul class="s3-mini-list">
-            {SKETCHES.slice(0, 3).map((s) => (
-              <li>
-                <span class="s3-mono s3-amber">{s.channelCode}</span>
-                <span>{s.title}</span>
-              </li>
-            ))}
-          </ul>
-          <a href="/watch/" class="s3-btn s3-btn--sm">TUNE INTO WATCH &#8594;</a>
-        </article>
-
-        <!-- DOOR 03: THE VAULT -->
-        <article class="s3-card s3-card--interactive">
-          <div class="s3-bento-top">
-            <span class="s3-badge s3-badge--cyan">1 LIVE · 2 IN LAB · 1 SECRET</span>
-            <span class="s3-mono s3-bento-num">03 // VAULT</span>
-          </div>
-          <h3 class="s3-h3">Apps &amp; Secret Free Things</h3>
-          <p class="s3-bento-copy">
-            Home for tools and toys we build in the lab — starting with our live Card Maker, Luke’s AI Usage Meter, ShotChecker &amp; hidden Signal #333.
-          </p>
-          <ul class="s3-mini-list">
-            {VAULT_DROPS.slice(0, 3).map((d) => (
-              <li>
-                <span class="s3-mono s3-green">{d.status}</span>
-                <span>{d.title}</span>
-              </li>
-            ))}
-          </ul>
-          <a href="/vault/" class="s3-btn s3-btn--sm">ENTER THE VAULT &#8594;</a>
-        </article>
-
-        <!-- DOOR 04: HIRE US -->
-        <article class="s3-card s3-card--interactive s3-bento-wide s3-bento-hire">
-          <div class="s3-bento-top">
-            <span class="s3-badge s3-badge--live">BOOKING NOW</span>
-            <span class="s3-mono s3-bento-num">04 // HIRE US</span>
-          </div>
-          <h3 class="s3-h2">MARKETING, AI ADS &amp; SEO THAT DON’T SMELL LIKE STOCK TEMPLATES</h3>
-          <p class="s3-lead">
-            Hire the makers behind the studio for {HIRE_DATA.pillars[0].featuredOffer?.name}, interactive launch stunts, and technical SEO + AI search engines. Includes a 1-click Boss-Safe light-mode deck.
-          </p>
-          <div class="s3-bento-actions">
-            <a href="/hire/" class="s3-btn s3-btn--primary">SEE AGENCY OFFER</a>
-            <a href="/hire/?mode=boss" class="s3-btn">OPEN BOSS-SAFE DECK</a>
-            <a href={`mailto:${SITE.email}`} class="s3-btn">{SITE.email}</a>
-          </div>
-        </article>
-
-        <!-- DOOR 05: STORE -->
-        <article class="s3-card s3-card--interactive">
-          <div class="s3-bento-top">
-            <span class="s3-badge">{STORE_DROPS.length} DROPS QUEUED</span>
-            <span class="s3-mono s3-bento-num">05 // STORE</span>
-          </div>
-          <h3 class="s3-h3">The Commissary</h3>
-          <p class="s3-bento-copy">
-            Merch drops, Wolfepstein 3D supporter editions, and broadcast creator packs. Drop-ready storefront wired for instant checkout links.
-          </p>
-          <a href="/store/" class="s3-btn s3-btn--sm">VIEW DROPS &#8594;</a>
-        </article>
-      </div>
-    </section>
-
-    <!-- WEEKLY TV GUIDE -->
-    <TvGuideWidget id="tv-guide" compact={true} />
-
-    <!-- COMMUNITY A & B LOOP -->
-    <section class="s3-section s3-card s3-ab-banner">
-      <div>
-        <p class="s3-kicker">COMMUNITY LOOP // THIRD.EXE + SKETCH TV</p>
-        <h2 class="s3-h2">GIVE US YOUR A AND B. WE’LL MAKE THE THIRD THING.</h2>
-        <p class="s3-lead">
-          Pitch two false options — or design a card in our free Vault Card Maker. The best pairs become live THIRD.EXE intro cards and comedy shorts, with credit.
-        </p>
-      </div>
-      <div class="s3-ab-actions">
-        <a href="/submit/" class="s3-btn s3-btn--primary">SUBMIT AN A &amp; B</a>
-        <a href="/vault/card-maker/" class="s3-btn">TRY CARD MAKER FREE</a>
-      </div>
-    </section>
+    </footer>
   </div>
 </BaseLayout>
 
 <style>
-  .s3-hero-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 18px 28px;
-    margin-bottom: 22px;
-  }
-
-  .s3-hero-copy {
+  .shell {
+    min-height: 100dvh;
     display: grid;
-    gap: 12px;
-    flex: 1 1 540px;
+    grid-template-rows: auto 1fr auto;
+    width: min(1056px, 100%);
+    margin-inline: auto;
+    padding-inline: 20px;
   }
 
-  .s3-kicker-mark {
-    width: 18px;
-    height: 18px;
+  @media (max-width: 599px) {
+    .shell {
+      padding-inline: 16px;
+    }
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 18px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
+    flex-shrink: 0;
   }
 
-  .s3-hero-quick {
+  .brand-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .topnav {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+
+  .topnav a {
+    text-decoration: none;
+    transition: color 0.14s var(--ease-out);
+  }
+
+  .topnav a:hover {
+    color: var(--ink);
+  }
+
+  .topnav-cta {
+    padding: 6px 11px;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: var(--bg) !important;
+    font-weight: 600;
+  }
+
+  .stage-main {
+    display: grid;
+    align-content: start;
+    gap: 32px;
+    padding-block: 8px 44px;
+  }
+
+  .details {
+    display: grid;
+    gap: 20px;
+  }
+
+  @media (min-width: 760px) {
+    .details {
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
+      align-items: start;
+      gap: 24px 36px;
+    }
+  }
+
+  .eyebrow {
+    margin: 0 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .game-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4.5vw, 3.5rem);
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+
+  .game-summary {
+    margin: 10px 0 0;
+    color: var(--ink-muted);
+    font-size: 16px;
+    line-height: 1.48;
+    max-width: 44ch;
+  }
+
+  .action-row {
+    margin-top: 16px;
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 10px;
   }
 
-  .s3-hero-player-wrap {
-    margin-bottom: 16px;
+  .cta-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.28);
+    transition: background-color 0.14s var(--ease-out);
   }
 
-  .s3-bento {
+  .cta-primary:hover {
+    background: var(--accent-hover);
+  }
+
+  .cta-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.14s var(--ease-out);
+  }
+
+  .cta-secondary:hover {
+    border-color: var(--ink);
+  }
+
+  .band {
+    border-top: 1px solid var(--border);
+    padding-top: 28px;
     display: grid;
     gap: 16px;
   }
 
-  @media (min-width: 820px) {
-    .s3-bento {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    .s3-bento-wide {
-      grid-column: span 2;
-    }
-  }
-
-  .s3-bento-play {
-    background: radial-gradient(circle at top right, rgba(255, 176, 0, 0.12), transparent 55%), var(--s3-surface);
-  }
-
-  .s3-bento-hire {
-    background: radial-gradient(circle at top right, rgba(51, 255, 51, 0.12), transparent 55%), var(--s3-surface);
-  }
-
-  .s3-bento-top {
+  .band-head {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 12px;
+    gap: 12px 20px;
   }
 
-  .s3-bento-num {
+  .band-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  .band-sub {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+
+  .slate-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .slate-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+
+  .slate-media {
+    display: block;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .slate-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .slate-body {
+    padding: 16px;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+
+  .slate-badge {
     font-size: 11px;
-    color: var(--s3-dim);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--accent);
   }
 
-  .s3-bento-copy {
-    margin: 8px 0 14px;
-    color: var(--s3-muted);
-    font-size: 0.94rem;
+  .slate-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
   }
 
-  .s3-bento-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 14px;
-    margin-block: 14px 18px;
-    font-family: var(--s3-font-mono);
-    font-size: 11px;
-    color: var(--s3-amber);
+  .slate-title a {
+    text-decoration: none;
   }
 
-  .s3-bento-actions {
-    display: flex;
-    flex-wrap: wrap;
+  .slate-title a:hover {
+    text-decoration: underline;
+  }
+
+  .slate-desc {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink-muted);
+  }
+
+  .slate-link {
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .tier-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .tier-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 16px;
+    display: grid;
     gap: 10px;
-    margin-top: 14px;
+    align-content: start;
   }
 
-  .s3-mini-list {
-    margin: 0 0 16px;
-    padding: 0;
-    list-style: none;
+  .tier-card--highlight {
+    border-color: var(--accent);
+  }
+
+  .tier-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .tier-name {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .tier-price {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .tier-perks {
+    margin: 0;
+    padding-left: 18px;
     display: grid;
     gap: 6px;
-    font-size: 0.88rem;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink-muted);
   }
 
-  .s3-mini-list li {
-    display: flex;
-    gap: 10px;
-    align-items: baseline;
-    padding: 6px 10px;
-    border-radius: 4px;
-    background: var(--s3-surface-2);
-    border: 1px solid var(--s3-border);
+  @media (max-width: 759px) {
+    .slate-grid,
+    .tier-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
-  .s3-amber { color: var(--s3-amber); font-weight: 700; font-size: 11px; }
-  .s3-green { color: var(--s3-green); font-weight: 700; font-size: 11px; }
-
-  .s3-ab-banner {
+  .foot {
+    border-top: 1px solid var(--border);
+    padding-block: 16px;
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
     justify-content: space-between;
-    gap: 18px 28px;
-    border-color: var(--s3-cyan);
-    background: radial-gradient(circle at right center, rgba(0, 216, 255, 0.1), transparent 60%), var(--s3-surface);
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    font-size: 13px;
+    color: var(--ink-muted);
   }
 
-  .s3-ab-actions {
-    display: flex;
+  .foot-links {
+    display: inline-flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 14px;
+  }
+
+  .foot-links a {
+    text-decoration: none;
+    transition: color 0.14s var(--ease-out);
+  }
+
+  .foot-links a:hover {
+    color: var(--ink);
   }
 </style>

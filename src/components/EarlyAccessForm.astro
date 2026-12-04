@@ -1,0 +1,551 @@
+---
+import type { SignupProvider } from '../data/launch';
+
+interface Props {
+  label: string;
+  buttonLabel: string;
+  note: string;
+  provider: SignupProvider;
+  endpoint: string;
+  web3formsKey: string;
+  userGroup: string;
+  fallbackEmail: string;
+  gameTitle: string;
+  itchUrl?: string;
+  patreonUrl?: string;
+  gamesLive?: boolean;
+}
+
+const {
+  label,
+  buttonLabel,
+  note,
+  provider,
+  endpoint,
+  web3formsKey,
+  userGroup,
+  fallbackEmail,
+  gameTitle,
+  itchUrl = '',
+  patreonUrl = '',
+  gamesLive = false,
+} = Astro.props;
+---
+
+<form
+  class="ea-form"
+  novalidate
+  data-ea-form
+  data-provider={provider}
+  data-endpoint={endpoint}
+  data-web3forms-key={web3formsKey}
+  data-user-group={userGroup}
+  data-fallback-email={fallbackEmail}
+  data-game-title={gameTitle}
+  data-itch-url={itchUrl}
+  data-patreon-url={patreonUrl}
+  data-games-live={gamesLive ? 'true' : 'false'}
+>
+  <label for="ea-email" class="ea-label">{label}</label>
+  <input
+    type="text"
+    name="_gotcha"
+    class="ea-hp"
+    tabindex="-1"
+    autocomplete="off"
+    aria-hidden="true"
+  />
+
+  <div class="ea-row">
+    <input
+      id="ea-email"
+      name="email"
+      type="email"
+      inputmode="email"
+      autocomplete="email"
+      required
+      placeholder="you@example.com"
+      aria-describedby="ea-note ea-status"
+      class="ea-input"
+    />
+    <button type="submit" class="ea-submit" data-ea-submit>{buttonLabel}</button>
+  </div>
+
+  <p id="ea-note" class="ea-note">{note}</p>
+  <div id="ea-status" class="ea-status" role="status" aria-live="polite" data-ea-status></div>
+</form>
+
+<style>
+  .ea-form {
+    container-type: inline-size;
+    position: relative;
+    display: grid;
+    gap: 0;
+  }
+
+  .ea-label {
+    display: block;
+    margin: 0 0 6px;
+    font-size: 13px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .ea-hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ea-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 156px;
+    gap: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    transition: border-color 0.14s var(--ease-out);
+  }
+
+  .ea-row:has(.ea-input[aria-invalid="true"]) {
+    border-color: var(--error);
+  }
+
+  .ea-input {
+    width: 100%;
+    height: 52px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    caret-color: var(--focus);
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .ea-input::placeholder {
+    color: var(--ink-muted);
+  }
+
+  .ea-input:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .ea-input:focus-visible,
+  .ea-submit:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .ea-submit {
+    width: 156px;
+    height: 52px;
+    padding: 0 12px;
+    border: 0;
+    border-left: 1px solid var(--border-strong);
+    border-radius: 0 1px 1px 0;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 14px;
+    line-height: 1.25;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.28);
+    transition: background-color 0.14s var(--ease-out), box-shadow 0.08s var(--ease-out), opacity 0.14s var(--ease-out);
+  }
+
+  .ea-submit:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+
+  .ea-submit:active:not(:disabled) {
+    box-shadow: inset 0 0 0 rgba(0, 0, 0, 0);
+  }
+
+  .ea-submit:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  @container (max-width: 359px) {
+    .ea-row {
+      grid-template-columns: 1fr;
+      gap: 8px;
+      border: 0;
+      background: transparent;
+    }
+
+    .ea-input {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .ea-input[aria-invalid="true"] {
+      border-color: var(--error);
+    }
+
+    .ea-submit {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+    }
+  }
+
+  .ea-note {
+    margin: 8px 0 0;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+
+  .ea-status {
+    margin-top: 8px;
+    min-height: 22px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+
+  .ea-status[data-state="error"] {
+    color: var(--error);
+  }
+
+  .ea-status[data-state="success"] {
+    color: var(--success);
+  }
+
+  .ea-status :global(.ea-bridge) {
+    width: 100%;
+    margin-top: 4px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    font-size: 13px;
+  }
+
+  .ea-status :global(.ea-bridge-cta) {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .ea-status :global(.ea-bridge-link) {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .ea-status :global(.ea-draft-link) {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .ea-status :global(.ea-address) {
+    color: var(--ink);
+    user-select: all;
+  }
+
+  .ea-status :global(.ea-copy-btn) {
+    padding: 4px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.25;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.14s var(--ease-out);
+  }
+
+  .ea-status :global(.ea-copy-btn:hover) {
+    border-color: var(--ink);
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    document.querySelectorAll('[data-ea-form]').forEach(function (form) {
+      var input = form.querySelector('input[name="email"]');
+      var honeypot = form.querySelector('input[name="_gotcha"]');
+      var submitBtn = form.querySelector('[data-ea-submit]');
+      var statusEl = form.querySelector('[data-ea-status]');
+      if (!input || !submitBtn || !statusEl) return;
+
+      var originalLabel = submitBtn.textContent || 'Get build alerts';
+      var lastConfirmedEmail = '';
+
+      function clearStatus() {
+        statusEl.removeAttribute('data-state');
+        statusEl.replaceChildren();
+      }
+
+      function setStatus(state, text, extraNodes) {
+        statusEl.setAttribute('data-state', state);
+        statusEl.replaceChildren(document.createTextNode(text));
+        if (extraNodes) {
+          extraNodes.forEach(function (node) {
+            statusEl.appendChild(node);
+          });
+        }
+      }
+
+      function buildSupportBridge(itchUrl, patreonUrl, isLive) {
+        if (!itchUrl && !patreonUrl) return null;
+        var wrap = document.createElement('div');
+        wrap.className = 'ea-bridge';
+
+        var label = document.createElement('span');
+        label.textContent = isLive ? 'Play or back now:' : 'While builds prep for drop:';
+        wrap.appendChild(label);
+
+        if (itchUrl) {
+          var itchLink = document.createElement('a');
+          itchLink.href = itchUrl;
+          itchLink.target = '_blank';
+          itchLink.rel = 'noopener noreferrer';
+          itchLink.className = 'ea-bridge-cta';
+          itchLink.textContent = isLive ? 'Play Level 1 (itch.io)' : 'Follow on itch.io';
+          itchLink.addEventListener('click', function () {
+            if (window.S3T_ATTRIBUTION) window.S3T_ATTRIBUTION.trackItchClick('post_signup_bridge');
+          });
+          wrap.appendChild(itchLink);
+        }
+
+        if (patreonUrl) {
+          var patreonLink = document.createElement('a');
+          patreonLink.href = patreonUrl;
+          patreonLink.target = '_blank';
+          patreonLink.rel = 'noopener noreferrer';
+          patreonLink.className = 'ea-bridge-link';
+          patreonLink.textContent = 'Back on Patreon →';
+          patreonLink.addEventListener('click', function () {
+            if (window.S3T_ATTRIBUTION) window.S3T_ATTRIBUTION.trackPatreonClick('post_signup_bridge');
+          });
+          wrap.appendChild(patreonLink);
+        }
+
+        return wrap;
+      }
+
+      input.addEventListener('input', function () {
+        if (input.hasAttribute('aria-invalid')) {
+          input.removeAttribute('aria-invalid');
+        }
+        if (statusEl.getAttribute('data-state') === 'error') {
+          clearStatus();
+        }
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        if (honeypot && honeypot.value.trim() !== '') {
+          return;
+        }
+
+        var email = input.value.trim();
+        if (!email) {
+          input.setAttribute('aria-invalid', 'true');
+          input.focus();
+          setStatus('error', 'Enter your email address.');
+          return;
+        }
+
+        if (!EMAIL_RE.test(email)) {
+          input.setAttribute('aria-invalid', 'true');
+          input.focus();
+          setStatus('error', 'Check the email address.');
+          return;
+        }
+
+        var itchUrl = (form.getAttribute('data-itch-url') || '').trim();
+        var patreonUrl = (form.getAttribute('data-patreon-url') || '').trim();
+        var isLive = form.getAttribute('data-games-live') === 'true';
+
+        if (lastConfirmedEmail && lastConfirmedEmail.toLowerCase() === email.toLowerCase()) {
+          var repeatBridge = buildSupportBridge(itchUrl, patreonUrl, isLive);
+          setStatus(
+            'success',
+            'You’re on the list. We’ll send Level 1 & Level 2 build drops directly.',
+            repeatBridge ? [repeatBridge] : undefined
+          );
+          return;
+        }
+
+        var provider = form.getAttribute('data-provider') || 'loops';
+        var endpoint = (form.getAttribute('data-endpoint') || '').trim();
+        var web3formsKey = (form.getAttribute('data-web3forms-key') || '').trim();
+        var userGroup = (form.getAttribute('data-user-group') || '').trim();
+        var fallbackEmail = (form.getAttribute('data-fallback-email') || 'hello@secret3rdthing.co').trim();
+        var gameTitle = form.getAttribute('data-game-title') || 'Wolfepstein 3D';
+
+        if (!endpoint && !web3formsKey) {
+          var subject = encodeURIComponent(gameTitle + ' build alerts');
+          var body = encodeURIComponent('Please send me Level 1 and Level 2 build links.\n\nEmail: ' + email);
+
+          var draftLink = document.createElement('a');
+          draftLink.href = 'mailto:' + fallbackEmail + '?subject=' + subject + '&body=' + body;
+          draftLink.className = 'ea-draft-link';
+          draftLink.textContent = 'Open email draft';
+
+          var addressEl = document.createElement('span');
+          addressEl.className = 'ea-address';
+          addressEl.textContent = fallbackEmail;
+
+          var copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'ea-copy-btn';
+          copyBtn.textContent = 'Copy';
+          copyBtn.addEventListener('click', function () {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(fallbackEmail).then(function () {
+                copyBtn.textContent = 'Copied';
+              }).catch(function () {});
+            }
+          });
+
+          setStatus('info', 'Send the draft to request early access.', [draftLink, addressEl, copyBtn]);
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.setAttribute('aria-busy', 'true');
+        submitBtn.textContent = 'Sending…';
+        clearStatus();
+
+        var targetUrl = web3formsKey ? 'https://api.web3forms.com/submit' : endpoint;
+        var isLoops = !web3formsKey && (provider === 'loops' || endpoint.indexOf('app.loops.so') !== -1);
+        var utms = window.S3T_ATTRIBUTION ? window.S3T_ATTRIBUTION.getUtms() : {};
+        var attributionSource = utms.utm_content
+          ? 'secret3rdthing.co|' + utms.utm_content
+          : utms.utm_source
+          ? 'secret3rdthing.co|' + utms.utm_source
+          : 'secret3rdthing.co';
+        var fetchOpts;
+
+        if (web3formsKey || provider === 'web3forms') {
+          fetchOpts = {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({
+              access_key: web3formsKey,
+              email: email,
+              subject: gameTitle + ' build alerts',
+            }),
+          };
+        } else if (isLoops) {
+          var params = new URLSearchParams({
+            email: email,
+            source: attributionSource,
+          });
+          if (userGroup) params.set('userGroup', userGroup);
+          fetchOpts = {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded',
+              Accept: 'application/json',
+            },
+            body: params.toString(),
+          };
+        } else if (provider === 'form') {
+          var fd = new FormData();
+          fd.append('email', email);
+          fetchOpts = {
+            method: 'POST',
+            headers: { Accept: 'application/json' },
+            body: fd,
+          };
+        } else {
+          fetchOpts = {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({
+              email: email,
+              source: attributionSource,
+              game: gameTitle,
+            }),
+          };
+        }
+
+        fetch(targetUrl, fetchOpts)
+          .then(function (res) {
+            return res.json().catch(function () { return null; }).then(function (data) {
+              var hasExplicitFailure =
+                data && (
+                  data.success === false ||
+                  data.ok === false ||
+                  (Array.isArray(data.errors) && data.errors.length > 0)
+                );
+              var requiresSuccessTrue = Boolean(web3formsKey) || provider === 'web3forms' || isLoops;
+              var missingRequiredTrue = requiresSuccessTrue && (!data || data.success !== true);
+
+              if (!res.ok || hasExplicitFailure || missingRequiredTrue) {
+                var errMsg = (data && typeof data.message === 'string' && data.message) || 'Request failed';
+                throw new Error(errMsg);
+              }
+              return data;
+            });
+          })
+          .then(function () {
+            lastConfirmedEmail = email;
+            form.reset();
+            input.removeAttribute('aria-invalid');
+            submitBtn.disabled = false;
+            submitBtn.removeAttribute('aria-busy');
+            submitBtn.textContent = originalLabel;
+            if (window.S3T_ATTRIBUTION) {
+              window.S3T_ATTRIBUTION.trackEmailSignupSuccess(window.location.pathname);
+            }
+            var bridge = buildSupportBridge(itchUrl, patreonUrl, isLive);
+            setStatus(
+              'success',
+              'You’re on the list. We’ll email Level 1 & Level 2 drops directly.',
+              bridge ? [bridge] : undefined
+            );
+          })
+          .catch(function () {
+            submitBtn.disabled = false;
+            submitBtn.removeAttribute('aria-busy');
+            submitBtn.textContent = originalLabel;
+
+            var mailLink = document.createElement('a');
+            mailLink.href = 'mailto:' + fallbackEmail + '?subject=' + encodeURIComponent(gameTitle + ' build alerts');
+            mailLink.textContent = fallbackEmail;
+            setStatus('error', 'Could not submit right now. Try again, or email ', [mailLink]);
+          });
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,579 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import TrailerStage from '../../../components/TrailerStage.astro';
+import EarlyAccessForm from '../../../components/EarlyAccessForm.astro';
+import {
+  GAME,
+  GAMES_LIVE,
+  LINKS,
+  SIGNUP,
+  STUDIO,
+  TRAILER,
+  WOLFEPSTEIN_FAQ,
+  WOLFEPSTEIN_SHOTS,
+} from '../../../data/launch';
+
+const itchUrl = LINKS.itchUrl.trim();
+const patreonUrl = LINKS.patreonUrl.trim();
+const steamUrl = LINKS.steamUrl.trim();
+
+const pagePath = '/games/wolfepstein-3d/';
+const pageTitle = 'Wolfepstein 3D — Retro 3D Stealth-Action & Boomer Shooter Browser Game | Secret 3rd Thing';
+const pageDescription =
+  'Sneak overhead in a gift box, pack a silenced .22, and survive a first-person yacht boss finale in Wolfepstein 3D. Level 1 Pay What You Can by Secret 3rd Thing.';
+
+const gameSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoGame',
+  name: GAME.title,
+  genre: ['Stealth', 'First-Person Shooter', 'Retro 3D Action', 'Satire'],
+  gamePlatform: ['Web browser', 'PC'],
+  applicationCategory: 'Game',
+  playMode: 'SinglePlayer',
+  description: pageDescription,
+  url: `${STUDIO.url}${pagePath}`,
+  image: `${STUDIO.url}/media/w3d-shot-pier.jpg`,
+  author: {
+    '@type': 'Organization',
+    name: STUDIO.name,
+    url: STUDIO.url,
+  },
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+    description: 'Pay what you can on itch.io',
+    ...(itchUrl ? { url: itchUrl } : {}),
+  },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: WOLFEPSTEIN_FAQ.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: STUDIO.name, item: `${STUDIO.url}/` },
+    { '@type': 'ListItem', position: 2, name: GAME.title, item: `${STUDIO.url}${pagePath}` },
+  ],
+};
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  path={pagePath}
+  ogImage={`${STUDIO.url}/media/w3d-shot-pier.jpg`}
+  ogImageAlt="Wolfepstein 3D night pier stealth gameplay screenshot — Secret 3rd Thing"
+  jsonLd={[gameSchema, faqSchema, breadcrumbSchema]}
+>
+  <div class="shell">
+    <header class="topbar">
+      <a href="/" class="brand">
+        <img src={STUDIO.markUrl} alt="" width="28" height="28" class="brand-mark" />
+        <span class="brand-name">{STUDIO.name}</span>
+      </a>
+      <nav class="topnav" aria-label="Game navigation">
+        <a href="/games/a-reasonable-man/">A Reasonable Man</a>
+        <a href="/#support">Studio Pass</a>
+      </nav>
+    </header>
+
+    <main class="main">
+      <nav class="crumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span>Wolfepstein 3D</span>
+      </nav>
+
+      <TrailerStage
+        kind={TRAILER.kind}
+        label={TRAILER.label}
+        sourceType={TRAILER.sourceType}
+        url={TRAILER.url}
+        posterUrl={TRAILER.posterUrl}
+        title={GAME.title}
+      />
+
+      <section class="hero-grid" id="early-access" aria-label="Game details and build alerts">
+        <div>
+          <p class="eyebrow">Retro 3D Stealth-Action &amp; Boomer Shooter · Pay What You Can</p>
+          <h1 class="title">Wolfepstein 3D</h1>
+          <p class="lead">
+            Santa is an exhausted civil servant (N. Kringle, GS-14). The Naughty List came back from Washington mostly redacted — and he has to check it twice on the fictional island compound of Little St. Nick.
+          </p>
+
+          <div class="cta-row">
+            {itchUrl && (
+              <a
+                href={itchUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cta-primary"
+                onclick="window.S3T_ATTRIBUTION?.trackItchClick('wolfepstein_page')"
+              >
+                {GAMES_LIVE ? 'Play Level 1 — Pay What You Can' : 'Follow on itch.io'}
+              </a>
+            )}
+            {patreonUrl && (
+              <a
+                href={patreonUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cta-secondary"
+                onclick="window.S3T_ATTRIBUTION?.trackPatreonClick('wolfepstein_page')"
+              >
+                Back on Patreon ($5/mo)
+              </a>
+            )}
+            {steamUrl && (
+              <a href={steamUrl} target="_blank" rel="noopener noreferrer" class="cta-secondary">
+                Wishlist on Steam
+              </a>
+            )}
+          </div>
+        </div>
+
+        <div class="form-box">
+          <EarlyAccessForm
+            label={SIGNUP.label}
+            buttonLabel={SIGNUP.buttonLabel}
+            note={SIGNUP.note}
+            provider={SIGNUP.provider}
+            endpoint={SIGNUP.endpoint}
+            web3formsKey={SIGNUP.web3formsKey}
+            userGroup={SIGNUP.userGroup}
+            fallbackEmail={SIGNUP.fallbackEmail}
+            gameTitle={GAME.title}
+            itchUrl={itchUrl}
+            patreonUrl={patreonUrl}
+            gamesLive={GAMES_LIVE}
+          />
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="shots-heading">
+        <div class="shots-head">
+          <h2 id="shots-heading">Level 1 In-Game Screenshots</h2>
+          <p class="shots-note">Real captures from the Level 1 vertical slice (The Docks &amp; The Yacht).</p>
+        </div>
+        <div class="shots-grid">
+          {WOLFEPSTEIN_SHOTS.map((shot) => (
+            <figure class="shot-card">
+              <img src={shot.src} alt={shot.alt} loading="lazy" />
+              <figcaption>{shot.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section class="band two-col" aria-labelledby="loop-heading">
+        <div>
+          <h2 id="loop-heading">Two-Phase Gameplay: Stealth Into First-Person Finale</h2>
+          <p>
+            Every floor starts in overhead 3D stealth (<strong>NICE Mode</strong>). Slip past dockhands, guard dogs, and patrols inside a cardboard gift box (<code>Z</code>), lure guards with jingles (<code>J</code>) or coal (<code>W</code>), pack a silenced <code>.22</code>, and inspect Evidence cards. Harming any guard whose name is still redacted fails the Naughty List check.
+          </p>
+          <p>
+            Once you fight onto the superyacht sun deck, the camera locks into first-person boomer-shooter mode (<strong>NAUGHTY Mode</strong>) against <strong>The Yachtmaster</strong> — dodging helicopter strafing runs and batting back present grenades.
+          </p>
+
+          <h3>Level 1–4 Campaign Roadmap</h3>
+          <ul class="clean-list">
+            <li><strong>Level 1 — The Docks &amp; The Yacht:</strong> Vertical slice complete (Customs Shed puzzle rooms, pier, depot, Yachtmaster finale).</li>
+            <li><strong>Level 2 — The Guest Wing:</strong> In development (blackout sneaking, taser &amp; net-gun guards, The Counsel &amp; The Disruptor).</li>
+            <li><strong>Level 3 — The Party Rooms:</strong> Planned (The Red &amp; Blue Candidates, The Donor).</li>
+            <li><strong>Level 4 — The Temple Bunker:</strong> Planned (The Second Check twist &amp; Baron Wolfepstein finale).</li>
+          </ul>
+        </div>
+
+        <div class="media-card">
+          <img
+            src="/media/wolfepstein-still-yacht.jpg"
+            alt="Wolfepstein 3D Level 1 superyacht boss encounter"
+            loading="lazy"
+          />
+          <div class="media-caption">
+            <strong>Controls Snapshot:</strong> Arrows move · <code>Shift</code> run · <code>Z</code> gift box · <code>Space</code> interact/save · <code>C</code> Elfcom radio · <code>W A S D</code> + mouse in first-person boss fight.
+          </div>
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">Frequently Asked Questions</h2>
+        <div class="faq-grid">
+          {WOLFEPSTEIN_FAQ.map((item) => (
+            <article class="faq-card">
+              <h3>{item.question}</h3>
+              <p>{item.answer}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="band crosslink" aria-label="Second game in active production">
+        <div>
+          <p class="eyebrow">Also in Production · Secret 3rd Thing</p>
+          <h2>Preview A Reasonable Man (Act 1 Prototype)</h2>
+          <p>Our second satire game: a municipal bureaucracy &amp; CalcPro 98 spreadsheet RPG set in Alder Bend, Marrow County.</p>
+        </div>
+        <a href="/games/a-reasonable-man/" class="cta-primary">
+          Preview A Reasonable Man →
+        </a>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>&copy; {new Date().getFullYear()} {STUDIO.name}</span>
+      <div class="foot-links">
+        <a href="/">Home</a>
+        <a href="/games/a-reasonable-man/">A Reasonable Man</a>
+        <a href="/privacy/">Privacy</a>
+        <a href={`mailto:${STUDIO.email}`}>{STUDIO.email}</a>
+      </div>
+    </footer>
+  </div>
+</BaseLayout>
+
+<style>
+  .shell {
+    min-height: 100dvh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    width: min(1056px, 100%);
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 18px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+  }
+
+  .brand-name {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .topnav {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+
+  .topnav a {
+    text-decoration: none;
+  }
+
+  .topnav a:hover {
+    color: var(--ink);
+  }
+
+  .main {
+    display: grid;
+    gap: 28px;
+    padding-bottom: 48px;
+    align-content: start;
+  }
+
+  .crumb {
+    display: flex;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .crumb a {
+    text-decoration: none;
+  }
+
+  .hero-grid {
+    display: grid;
+    gap: 24px;
+  }
+
+  @media (min-width: 760px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
+      align-items: start;
+      gap: 28px 36px;
+    }
+  }
+
+  .eyebrow {
+    margin: 0 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
+    font-weight: 400;
+    line-height: 1.04;
+  }
+
+  .lead {
+    margin: 12px 0 0;
+    color: var(--ink-muted);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .cta-row {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .cta-primary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .cta-primary:hover {
+    background: var(--accent-hover);
+  }
+
+  .cta-secondary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .cta-secondary:hover {
+    border-color: var(--ink);
+  }
+
+  .band {
+    border-top: 1px solid var(--border);
+    padding-top: 28px;
+    display: grid;
+    gap: 16px;
+  }
+
+  .shots-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px 16px;
+  }
+
+  .shots-note {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+
+  .shots-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  @media (max-width: 759px) {
+    .shots-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .shot-card {
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .shot-card img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .shot-card figcaption {
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+    border-top: 1px solid var(--border);
+  }
+
+  .two-col {
+    display: grid;
+    gap: 24px;
+  }
+
+  @media (min-width: 760px) {
+    .two-col {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      align-items: start;
+    }
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 400;
+  }
+
+  h3 {
+    margin: 16px 0 8px;
+    font-size: 16px;
+  }
+
+  p {
+    margin: 8px 0 0;
+    color: var(--ink-muted);
+    line-height: 1.55;
+  }
+
+  strong {
+    color: var(--ink);
+  }
+
+  code {
+    color: var(--accent);
+  }
+
+  .clean-list {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 6px;
+    color: var(--ink-muted);
+    line-height: 1.45;
+  }
+
+  .media-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .media-card img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .media-caption {
+    padding: 14px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink-muted);
+    border-top: 1px solid var(--border);
+  }
+
+  .faq-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  @media (max-width: 759px) {
+    .faq-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .faq-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 16px;
+  }
+
+  .faq-card h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  .faq-card p {
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .crosslink {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .foot {
+    border-top: 1px solid var(--border);
+    padding-block: 16px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .foot-links {
+    display: inline-flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .foot-links a {
+    text-decoration: none;
+  }
+</style>
