@@ -20,7 +20,7 @@ export const STUDIO = {
   markUrl: '/brand/s3t-mark.png',
   ogImage: 'https://secret3rdthing.co/media/wolfepstein-poster.jpg',
   ogImageAlt: 'Wolfepstein 3D cold open preview frame — Secret 3rd Thing',
-  tagline: 'Artificial Intelligence and Anarchist Intentions.',
+  tagline: 'Artificial Intelligence. Anarchist Intentions.',
 } as const;
 
 export const GAME = {
