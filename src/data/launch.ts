@@ -20,7 +20,7 @@ export const STUDIO = {
   markUrl: '/brand/s3t-mark.png',
   ogImage: 'https://secret3rdthing.co/media/wolfepstein-poster.jpg',
   ogImageAlt: 'Wolfepstein 3D cold open preview frame — Secret 3rd Thing',
-  tagline: 'Two-person indie game studio.',
+  tagline: 'Artificial Intelligence and Anarchist Intentions.',
 } as const;
 
 export const GAME = {
@@ -232,7 +232,7 @@ export const PATREON_TIERS: PatreonTier[] = [
     name: 'Early Access Operative',
     price: '$5 / mo',
     perks: [
-      'Playable WIP builds for Wolfepstein 3D (Levels 2–4) & A Reasonable Man',
+      'Early access to work-in-progress builds for Wolfepstein 3D (Levels 1–4) & A Reasonable Man',
       'Direct studio devlogs & balance updates',
       'Supporter polls on upcoming features',
     ],
