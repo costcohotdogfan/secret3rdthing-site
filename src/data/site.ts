@@ -63,6 +63,39 @@ export const NAV_LINKS = [
   { id: 'hire', label: 'HIRE', href: '/hire/', note: 'Marketing · Ads · SEO' },
 ] as const;
 
+/**
+ * /subscribe/
+ * listEndpoint — paste a Buttondown, Loops, or Formspree URL. A non-empty
+ *   value POSTs { email, source: 'subscribe' }. Blank opens a mailto draft
+ *   to fallbackEmail.
+ * patreonUrl — paste a Patreon page URL to show the support button. Blank hides it.
+ */
+export const SUBSCRIBE = {
+  listEndpoint: '',
+  fallbackEmail: 'hello@secret3rdthing.co',
+  patreonUrl: '',
+  path: '/subscribe/',
+  kicker: 'CH. 03 // EMAIL LIST',
+  headline: 'SUBSCRIBE',
+  invite: 'Join the Secret 3rd Thing email list.',
+  linkLabel: 'Subscribe — Email list',
+  pageTitle: 'Subscribe | Secret 3rd Thing',
+  pageDescription: 'Join the Secret 3rd Thing email list.',
+  emailLabel: 'EMAIL ADDRESS',
+  emailPlaceholder: 'you@domain.com',
+  submitLabel: 'JOIN THE LIST',
+  mailtoSubject: 'Secret 3rd Thing email list',
+  mailtoBody: 'Please add me to the Secret 3rd Thing email list.\n\nEmail: {email}',
+  statusSending: 'SENDING...',
+  statusSuccess: 'YOU ARE ON THE LIST.',
+  statusOpened: 'OPENED EMAIL DRAFT TO {email}.',
+  statusFailed: 'POST FAILED — OPENING EMAIL CLIENT AS BACKUP.',
+  patreonKicker: 'SUPPORT',
+  patreonHeading: 'SUPPORT ON PATREON',
+  patreonNote: 'Support Secret 3rd Thing on Patreon.',
+  patreonButton: 'Support on Patreon',
+};
+
 export const SOCIAL_LINKS = [
   // Paste full profile URLs as channels launch; blank entries stay hidden until populated.
   { label: 'YouTube', href: '' },
