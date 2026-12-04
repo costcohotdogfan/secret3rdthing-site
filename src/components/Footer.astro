@@ -1,5 +1,5 @@
 ---
-import { NAV_LINKS, SITE, SOCIAL_LINKS, STATION_ID } from '../data/site';
+import { NAV_LINKS, SITE, SOCIAL_LINKS, STATION_ID, SUBSCRIBE } from '../data/site';
 
 const activeSocials = SOCIAL_LINKS.filter((s) => s.href);
 ---
@@ -29,6 +29,7 @@ const activeSocials = SOCIAL_LINKS.filter((s) => s.href);
           <li><a href={item.href}>{item.label} — {item.note}</a></li>
         ))}
         <li><a href="/submit/">A &amp; B — Give us two options</a></li>
+        <li><a href={SUBSCRIBE.path}>{SUBSCRIBE.linkLabel}</a></li>
       </ul>
     </div>
 

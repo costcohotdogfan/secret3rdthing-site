@@ -1,7 +1,7 @@
 ---
 import { SKETCHES } from '../data/sketches';
 import { VAULT_DROPS } from '../data/vault';
-import { SITE } from '../data/site';
+import { SITE, SUBSCRIBE } from '../data/site';
 
 const paletteItems = [
   { group: 'PAGES', label: 'Home — Broadcast Deck', keywords: 'home index ch03 trailer', href: '/' },
@@ -12,6 +12,7 @@ const paletteItems = [
   { group: 'PAGES', label: 'Hire Us — Marketing, AI Ads & SEO', keywords: 'hire agency marketing ads seo', href: '/hire/' },
   { group: 'PAGES', label: 'Hire Us — Boss-Safe Executive Mode', keywords: 'boss safe corporate light mode pdf', href: '/hire/?mode=boss' },
   { group: 'PAGES', label: 'Give Us Your A & B', keywords: 'submit prompt binary cards', href: '/submit/' },
+  { group: 'PAGES', label: SUBSCRIBE.linkLabel, keywords: 'subscribe email list newsletter join alerts', href: SUBSCRIBE.path },
   ...VAULT_DROPS.filter((d) => !d.secret).map((d) => ({
     group: 'VAULT',
     label: `${d.number}: ${d.title}`,
