@@ -23,7 +23,7 @@ const WAVES = [
   { wave: 2, name: "PODCAST HOUR", duration: 30, maxActive: 3, spawnGap: 1.5, speedMul: 1.0, wind: 4 },
   { wave: 3, name: "RUNAWAY CARTS", duration: 32, maxActive: 3, spawnGap: 1.35, speedMul: 1.12, wind: -6 },
   { wave: 4, name: "TYCOON AUDIT", duration: 34, maxActive: 4, spawnGap: 1.15, speedMul: 1.24, wind: 9 },
-  { wave: 5, name: "FULL MEME SHIFT", duration: 36, maxActive: 4, spawnGap: 1.0, speedMul: 1.38, wind: -12 },
+  { wave: 5, name: "FINAL BOSS: THE COAL KING", duration: 38, maxActive: 4, spawnGap: 1.0, speedMul: 1.38, wind: -12 },
 ];
 
 function clamp(v, lo, hi) {
@@ -541,21 +541,26 @@ class SmooveOffGame {
   _spawnTarget(forceLane = null, forceCharId = null, opts = {}) {
     const pool = CHARACTERS.filter((c) => opts.ignoreRoster || this.enabledRoster.has(c.id));
     if (pool.length === 0) return null;
+    const wave = this._getCurrentWave();
+    const nonBossPool = pool.filter((c) => !c.isBoss);
+    const pickPool = !forceCharId && wave.wave < 5 && nonBossPool.length > 0 ? nonBossPool : pool;
     const forced = forceCharId ? pool.find((c) => c.id === forceCharId) : null;
-    const char = forced || pool[Math.floor(Math.random() * pool.length)];
+    const char = forced || pickPool[Math.floor(Math.random() * pickPool.length)];
     const laneKey =
       forceLane && LANES[forceLane] && (opts.strictLane || char.lanes.includes(forceLane))
         ? forceLane
         : char.lanes[Math.floor(Math.random() * char.lanes.length)];
     const lane = LANES[laneKey];
     const meta = this.assets.meta.characters[char.id];
+    const spr = this.assets.sprites[char.id] || {};
 
-    const w = meta.fullW * lane.scale;
-    const h = meta.fullH * lane.scale;
+    const bossMul = char.isBoss ? 1.15 : 1.0;
+    const w = meta.fullW * lane.scale * bossMul;
+    const h = meta.fullH * lane.scale * bossMul;
     const fromLeft = opts.dir ? opts.dir > 0 : Math.random() < 0.5;
     const x = typeof opts.x === "number" ? clamp(opts.x, lane.xMin, lane.xMax) : fromLeft ? lane.xMin : lane.xMax;
-    const wave = this._getCurrentWave();
     const speed = lane.speed * char.speedMul * wave.speedMul * (fromLeft ? 1 : -1);
+    const layer = char.hasHeadPop && spr.head && spr.wig ? 3 : char.hasWig && spr.wig ? 2 : 1;
 
     const t = {
       uid: Math.random().toString(36).slice(2, 8),
@@ -569,9 +574,8 @@ class SmooveOffGame {
       h,
       vx: speed,
       phase: Math.random() * Math.PI * 2,
-      // layer 2 = hat on top of wig, 1 = single top layer (hat, or wig after the hat is gone), 0 = bare
-      // (falls back to a single layer if the wig sprite failed to load)
-      layer: char.hasWig && this.assets.sprites[char.id]?.wig ? 2 : 1,
+      // layer 3 = boss crown, 2 = outer hat (or boss wig), 1 = top layer (hat / wig / boss head), 0 = stripped/headless
+      layer,
       hatOff: false,
       bootyPrimed: false,
       primedAtBeat: -99,
@@ -582,22 +586,30 @@ class SmooveOffGame {
       fleeDir: 0,
       offAge: 0,
       age: 0,
-      life: laneKey.startsWith("fg_") ? 7.5 : 12.0,
+      life: char.isBoss ? 22.0 : laneKey.startsWith("fg_") ? 7.5 : 12.0,
     };
     this.targets.push(t);
     return t;
   }
 
-  // The headgear box currently on top: the wig once a 2-layer character has lost his hat.
+  // The headgear (or Final Boss whole head) currently on top.
   _getTopBox(t) {
-    if (t.layer === 1 && t.char.hasWig && t.meta.wig && this.assets.sprites[t.char.id]?.wig) return t.meta.wig;
+    const spr = this.assets.sprites[t.char.id] || {};
+    if (t.char.hasHeadPop) {
+      if (t.layer === 3) return t.meta.hat;
+      if (t.layer === 2 && t.meta.wig && spr.wig) return t.meta.wig;
+      if (t.layer === 1 && t.meta.head && spr.head) return t.meta.head;
+      return t.meta.hat;
+    }
+    if (t.layer === 1 && t.char.hasWig && t.meta.wig && spr.wig) return t.meta.wig;
     return t.meta.hat;
   }
 
   _getHatRect(t) {
     const box = this._getTopBox(t);
     const isWig = box === t.meta.wig;
-    // Wigs are smaller than hats, so they get a little extra padding to stay fair.
+    const isHead = Boolean(t.char.hasHeadPop && box === t.meta.head);
+    // Wigs are smaller than hats, so they get extra padding to stay fair.
     const padX = (this.isTouchDevice ? t.w * 0.09 : t.w * 0.05) * (isWig ? 1.25 : 1);
     const padY = (this.isTouchDevice ? t.h * 0.04 : t.h * 0.025) * (isWig ? 1.25 : 1);
     const boxRx = t.vx < 0 ? 1 - box.rx - box.rw : box.rx;
@@ -609,32 +621,22 @@ class SmooveOffGame {
       w: box.rw * t.w + padX * 2,
       h: box.rh * t.h + padY * 2,
       isWig,
+      isHead,
     };
   }
 
   _getBootyRect(t) {
     const left = t.x - t.w * 0.5;
     const top = t.y - t.h;
-    if (t.char.isBigBooty) {
-      // Big Earl's protruding overalls rear sits behind him (left side of the right-facing sprite).
-      const padX = this.isTouchDevice ? t.w * 0.1 : t.w * 0.05;
-      const padY = this.isTouchDevice ? t.h * 0.03 : t.h * 0.015;
-      const rx = 0.01;
-      const rw = 0.47;
-      const boxRx = t.vx < 0 ? 1 - rx - rw : rx;
-      return {
-        x: left + boxRx * t.w - padX,
-        y: top + t.h * 0.44 - padY,
-        w: rw * t.w + padX * 2,
-        h: t.h * 0.4 + padY * 2,
-      };
-    }
-    const padX = this.isTouchDevice ? t.w * 0.1 : t.w * 0.06;
+    const bb = t.meta.bootyBox || { rx: 0.01, ry: 0.46, rw: 0.42, rh: 0.29 };
+    const padX = this.isTouchDevice ? t.w * 0.09 : t.w * 0.045;
+    const padY = this.isTouchDevice ? t.h * 0.03 : t.h * 0.015;
+    const boxRx = t.vx < 0 ? 1 - bb.rx - bb.rw : bb.rx;
     return {
-      x: left + t.w * 0.14 - padX,
-      y: top + t.h * 0.46,
-      w: t.w * 0.72 + padX * 2,
-      h: t.h * 0.32,
+      x: left + boxRx * t.w - padX,
+      y: top + bb.ry * t.h - padY,
+      w: bb.rw * t.w + padX * 2,
+      h: bb.rh * t.h + padY * 2,
     };
   }
 
@@ -788,9 +790,38 @@ class SmooveOffGame {
     this.hatsKnocked += 1;
     this.bestCombo = Math.max(this.bestCombo, this.combo);
 
-    // ---- Layer 2: hat pops off, the wig underneath stays on (second on-beat shot needed) ----
+    // ---- Layer 3 (Final Boss): Golden Crown pops off, powdered wig stays on ----
+    if (t.layer === 3) {
+      const pts = Math.round(t.char.points * 0.55 * (isBootyCombo ? 2 : this.combo));
+      if (isBootyCombo) this.bootyHeadCombos += 1;
+      this.score += pts;
+      this.combo = Math.min(8, this.combo + 1);
+      this.bestCombo = Math.max(this.bestCombo, this.combo);
+
+      t.layer = 2;
+      t.hatOff = false;
+      t.bootyPrimed = false;
+      t.primedAtBeat = -99;
+      t.panicked = 1.6;
+      t.stunTimer = 0.45;
+      t.life = Math.max(t.life, t.age + 12);
+
+      this.sound.playHatToWigShout(this.combo);
+      this._launchHeadgear(spr.hat, t.meta.hat, hb, wx, t);
+      this.slowMoTimer = Math.max(this.slowMoTimer, 0.22);
+      this._spawnSparks(wx, wy, 24, "#ffd54a");
+
+      const line = "CROWN OFF! NOW THE WIG!";
+      this.bubbles.push({ x: t.x, y: t.y - t.h * 1.06, text: line, pts: `+${pts}`, good: true, life: 1.4 });
+      this.historyEmoji.push(t.char.emoji);
+      this._showCallout(`${line}  +${pts}`, false);
+      return;
+    }
+
+    // ---- Layer 2: outer hat pops off (leaving wig), OR Boss wig pops off (exposing whole head!) ----
     if (t.layer === 2) {
-      const pts = Math.round(t.char.points * 0.65 * (isBootyCombo ? 2 : this.combo));
+      const isBossWig = Boolean(t.char.hasHeadPop && spr.wig);
+      const pts = Math.round(t.char.points * (isBossWig ? 0.75 : 0.65) * (isBootyCombo ? 2 : this.combo));
       if (isBootyCombo) this.bootyHeadCombos += 1;
       this.score += pts;
       this.combo = Math.min(8, this.combo + 1);
@@ -800,24 +831,25 @@ class SmooveOffGame {
       t.hatOff = false;
       t.bootyPrimed = false;
       t.primedAtBeat = -99;
-      t.panicked = 1.6;
-      t.stunTimer = 0.45; // brief jolt, then he keeps running, worried, with only the wig left
-      t.life = Math.max(t.life, t.age + 5);
+      t.panicked = 2.0;
+      t.stunTimer = 0.45; // brief jolt, then keeps moving worried
+      t.life = Math.max(t.life, t.age + (isBossWig ? 12 : 5));
 
       this.sound.playHatToWigShout(this.combo);
-      this._launchHeadgear(spr.hat, t.meta.hat, hb, wx, t);
-      this.slowMoTimer = Math.max(this.slowMoTimer, 0.18);
-      this._spawnSparks(wx, wy, 20, "#ffd54a");
+      this._launchHeadgear(isBossWig ? spr.wig : spr.hat, isBossWig ? t.meta.wig : t.meta.hat, hb, wx, t);
+      this.slowMoTimer = Math.max(this.slowMoTimer, 0.20);
+      this._spawnSparks(wx, wy, 22, "#ffd54a");
 
-      const line = "HAT OFF! NOW THE WIG!";
-      this.bubbles.push({ x: t.x, y: t.y - t.h * 1.06, text: line, pts: `+${pts}`, good: true, life: 1.35 });
+      const line = isBossWig ? "WIG OFF! SHOOT HIS HEAD SMOOVE OFF!!" : "HAT OFF! NOW THE WIG!";
+      this.bubbles.push({ x: t.x, y: t.y - t.h * 1.06, text: line, pts: `+${pts}`, good: true, life: 1.4 });
       this.historyEmoji.push(t.char.emoji);
       this._showCallout(`${line}  +${pts}`, false);
       return;
     }
 
-    // ---- Final top layer: a single-layer hat, or the wig after a 2-layer hat ----
-    const isWigFinal = Boolean(t.char.hasWig && t.layer === 1 && spr.wig);
+    // ---- Final top layer: single hat, wig after hat, OR Final Boss's entire cartoon bobblehead! ----
+    const isHeadFinal = Boolean(t.char.hasHeadPop && t.layer === 1 && spr.head);
+    const isWigFinal = Boolean(!isHeadFinal && t.char.hasWig && t.layer === 1 && spr.wig);
     let mul = this.combo;
     if (isBootyCombo) {
       mul *= 3;
@@ -825,12 +857,14 @@ class SmooveOffGame {
     }
     if (this.mode !== "free" && beat.isPerfect) mul = Math.round(mul * 1.5);
 
-    const pts = t.char.points * mul * (isWigFinal ? 2 : 1);
+    const pts = t.char.points * mul * (isHeadFinal ? 3 : isWigFinal ? 2 : 1);
     this.score += pts;
-    this.combo = Math.min(8, this.combo + (isBootyCombo ? 2 : 1));
+    this.combo = Math.min(8, this.combo + (isBootyCombo || isHeadFinal ? 2 : 1));
     this.bestCombo = Math.max(this.bestCombo, this.combo);
 
-    if (isBootyCombo) {
+    if (isHeadFinal) {
+      this.sound.playBossHeadOff();
+    } else if (isBootyCombo) {
       this.sound.playBootyComboChorus();
     } else if (isWigFinal) {
       this.sound.playWigDoublePop(this.combo);
@@ -838,7 +872,9 @@ class SmooveOffGame {
       this.sound.playSmooveShout(this.combo);
     }
 
-    if (isWigFinal) {
+    if (isHeadFinal) {
+      this._launchHeadgear(spr.head, t.meta.head, hb, wx, t, 2.8);
+    } else if (isWigFinal) {
       this._launchHeadgear(spr.wig || spr.hat, spr.wig ? t.meta.wig : t.meta.hat, hb, wx, t);
     } else {
       this._launchHeadgear(spr.hat, t.meta.hat, hb, wx, t);
@@ -851,14 +887,20 @@ class SmooveOffGame {
     t.panicked = 1;
     t.offAge = 0;
     t.fleeDir = wx < t.x ? 1 : -1;
-    t.stunTimer = 2.0;
+    t.stunTimer = isHeadFinal ? 2.4 : 2.0;
     t.vx = (t.fleeDir || 1) * Math.abs(t.vx || t.lane.speed) * 1.55;
 
-    this.slowMoTimer = isBootyCombo ? 0.52 : isWigFinal ? 0.45 : 0.36;
-    this._spawnSparks(wx, wy, isBootyCombo || isWigFinal ? 40 : 24, "#ffd54a");
+    this.slowMoTimer = isHeadFinal ? 0.62 : isBootyCombo ? 0.52 : isWigFinal ? 0.45 : 0.36;
+    if (isHeadFinal) {
+      this._spawnSparks(wx, wy, 36, "#ffd54a");
+      this._spawnSparks(wx, wy, 20, "#fff2a8");
+    } else {
+      this._spawnSparks(wx, wy, isBootyCombo || isWigFinal ? 40 : 24, "#ffd54a");
+    }
 
     let line;
-    if (isWigFinal) line = isBootyCombo ? "BOOTY → WIG! SMOOVE OFF!!" : "WIG SMOOVE OFF!!";
+    if (isHeadFinal) line = isBootyCombo ? "BOOTY → HEAD SMOOVE OFF!!" : "HEAD SMOOVE OFF!!";
+    else if (isWigFinal) line = isBootyCombo ? "BOOTY → WIG! SMOOVE OFF!!" : "WIG SMOOVE OFF!!";
     else if (isBootyCombo) line = "BOOTY → TOP! SMOOVE OFF!!";
     else line = t.char.linesHit[Math.floor(Math.random() * t.char.linesHit.length)];
     this.bubbles.push({
@@ -867,9 +909,11 @@ class SmooveOffGame {
       text: line,
       pts: `+${pts}`,
       good: true,
-      life: 1.45,
+      life: 1.5,
     });
-    this.historyEmoji.push(isBootyCombo ? `🍑${t.char.emoji}` : isWigFinal ? `${t.char.emoji}💇` : t.char.emoji);
+    this.historyEmoji.push(
+      isHeadFinal ? `👑🤯` : isBootyCombo ? `🍑${t.char.emoji}` : isWigFinal ? `${t.char.emoji}💇` : t.char.emoji
+    );
     this._showCallout(`${line}  +${pts}`, false);
   }
 
@@ -1047,6 +1091,10 @@ class SmooveOffGame {
         }
       } else {
         this._showCallout(`LEVEL ${nw.wave}: ${nw.name}!`, false);
+      }
+      if (nw.wave >= 5 && (nw.wave === 5 || (nw.wave - 5) % 3 === 0) && this.enabledRoster.has("boss")) {
+        const bossAlive = this.targets.some((t) => t.char.isBoss && !t.hatOff);
+        if (!bossAlive) this._spawnTarget("trestle", "boss");
       }
     }
 
@@ -1229,6 +1277,56 @@ class SmooveOffGame {
     wc.restore();
   }
 
+  _drawHeadlessSpring(wc, t, timeSec) {
+    // Looney-Tunes brass coil spring & dizzy stars popping out of The Coal King's empty collar.
+    const u = t.lane.scale;
+    const headBox = t.meta.head;
+    const neckX = -t.w * 0.5 + 0.54 * t.w;
+    const neckY = headBox
+      ? -t.h + (headBox.ry + headBox.rh) * t.h - 4 * u
+      : -t.h + 0.47 * t.h;
+    const boing = Math.sin(timeSec * 22) * Math.exp(-t.offAge * 0.65);
+    const springH = (56 + boing * 18) * u;
+    const tipX = neckX + Math.sin(timeSec * 16) * 10 * u * Math.max(0.35, 1 - t.offAge * 0.35);
+    const tipY = neckY - springH;
+
+    wc.save();
+    wc.lineCap = "round";
+    wc.lineJoin = "round";
+    wc.strokeStyle = "#f2c463";
+    wc.lineWidth = Math.max(2.5, 5.0 * u);
+    wc.beginPath();
+    wc.moveTo(neckX, neckY);
+    const coils = 5;
+    for (let i = 1; i <= coils; i++) {
+      const f = i / coils;
+      const sx = neckX + (tipX - neckX) * f + (i % 2 === 0 ? 1 : -1) * 14 * u;
+      const sy = neckY - springH * f;
+      wc.lineTo(sx, sy);
+    }
+    wc.lineTo(tipX, tipY);
+    wc.stroke();
+
+    wc.fillStyle = "#ffd84d";
+    wc.strokeStyle = "#140d08";
+    wc.lineWidth = Math.max(1.5, 2.5 * u);
+    wc.beginPath();
+    wc.arc(tipX, tipY, 8 * u, 0, Math.PI * 2);
+    wc.fill();
+    wc.stroke();
+
+    for (let s = 0; s < 4; s++) {
+      const ang = timeSec * 5.2 + (s * Math.PI) / 2;
+      const sx = tipX + Math.cos(ang) * 26 * u;
+      const sy = tipY - 8 * u + Math.sin(ang) * 9 * u;
+      wc.fillStyle = s % 2 === 0 ? "#ffe074" : "#9effb8";
+      wc.beginPath();
+      wc.arc(sx, sy, 4.2 * u, 0, Math.PI * 2);
+      wc.fill();
+    }
+    wc.restore();
+  }
+
   _drawBootyHint(wc, t, bty, beat, timeSec, hovering) {
     const cx = bty.x + bty.w * 0.5;
     const cy = bty.y + bty.h * 0.5;
@@ -1274,8 +1372,9 @@ class SmooveOffGame {
         ? Math.abs(Math.sin(t.phase * 1.6)) * t.lane.bob * 2.6
         : Math.abs(Math.sin(beat.phase * Math.PI)) * (t.lane.bob * 2.2);
       const danceTilt = t.hatOff ? -0.14 : (beat.barBeat % 2 === 0 ? 1 : -1) * Math.sin(beat.phase * Math.PI) * 0.065;
-      // Big Earl's hip shake hits on beats 2 & 4, decaying through the beat.
-      const hipShake = t.char.isBigBooty && !t.hatOff && beat.barBeat % 2 === 0 ? (1 - beat.phase) ** 2 : 0;
+      // Protruding rear hip shake hits on beats 2 & 4 for every character (stronger for Big Earl & Coal King).
+      const shakeWeight = t.char.id === "booty" || t.char.isBoss ? 1.0 : 0.65;
+      const hipShake = !t.hatOff && beat.barBeat % 2 === 0 ? ((1 - beat.phase) ** 2) * shakeWeight : 0;
       const popHop = Math.sin(t.bootyJump * Math.PI) * 26;
       const drawY = t.y - stompBounce - popHop;
       const spr = this.assets.sprites[t.char.id];
@@ -1304,17 +1403,29 @@ class SmooveOffGame {
 
       wc.translate(t.x, drawY);
       if (t.vx < 0) wc.scale(-1, 1);
-      wc.rotate(danceTilt * (t.char.isBigBooty ? 1.8 : 1));
+      wc.rotate(danceTilt * (t.char.id === "booty" || t.char.isBoss ? 1.7 : 1.15));
       if (hipShake > 0) {
-        // Jiggle + squash anchored at the feet so the whole heavyweight shakes on the backbeat.
-        wc.translate(Math.sin(timeSec * 38) * hipShake * t.w * 0.035, 0);
-        wc.scale(1 + hipShake * 0.07, 1 - hipShake * 0.05);
+        // Jiggle + squash anchored at the feet so the protruding rear shakes cleanly on the backbeat.
+        wc.translate(Math.sin(timeSec * 38) * hipShake * t.w * 0.032, 0);
+        wc.scale(1 + hipShake * 0.06, 1 - hipShake * 0.045);
       }
 
       const drawBox = (img, box) => {
         if (img && box) wc.drawImage(img, -t.w * 0.5 + box.rx * t.w, -t.h + box.ry * t.h, box.rw * t.w, box.rh * t.h);
       };
-      if (t.hatOff || t.layer === 0) {
+      if (t.char.hasHeadPop) {
+        drawBox(spr.body, t.meta.body);
+        if (t.layer >= 3 && !t.hatOff) {
+          wc.drawImage(spr.full, -t.w * 0.5, -t.h, t.w, t.h);
+        } else if (t.layer === 2) {
+          drawBox(spr.head, t.meta.head);
+          drawBox(spr.wig, t.meta.wig);
+        } else if (t.layer === 1) {
+          drawBox(spr.head, t.meta.head);
+        } else {
+          this._drawHeadlessSpring(wc, t, timeSec);
+        }
+      } else if (t.hatOff || t.layer === 0) {
         drawBox(spr.body, t.meta.body);
       } else if (t.layer === 1 && t.char.hasWig && spr.wig && t.meta.wig) {
         // Hat already gone: body + wig were cut with complementary alpha, so they composite seamlessly.
@@ -1329,14 +1440,40 @@ class SmooveOffGame {
         wc.arc(0, -t.h * 0.5, t.w * 0.45, 0, Math.PI * 2);
         wc.fill();
       }
-      if (t.hatOff || (t.char.hasWig && t.layer === 1) || t.bootyJump > 0.15) this._drawPanicFace(wc, t, timeSec);
+      const showPanic = t.char.hasHeadPop
+        ? !t.hatOff && (t.layer === 1 || t.bootyJump > 0.15)
+        : t.hatOff || (t.char.hasWig && t.layer === 1) || t.bootyJump > 0.15;
+      if (showPanic) this._drawPanicFace(wc, t, timeSec);
       wc.restore();
 
-      // "1 · BOOTY!" hint: always on Big Earl, and on any target whose rear the scope is hovering.
+      // "1 · BOOTY!" hint: always on Big Earl / Coal King, and on any character when scope sweeps near or over rear booty.
       if (!t.bootyPrimed && !t.hatOff) {
         const bty = this._getBootyRect(t);
         const hovering = aim && aim.wx >= bty.x && aim.wx <= bty.x + bty.w && aim.wy >= bty.y && aim.wy <= bty.y + bty.h;
-        if (t.char.isBigBooty || hovering) this._drawBootyHint(wc, t, bty, beat, timeSec, hovering);
+        const nearScope = aim && Math.hypot(aim.wx - (bty.x + bty.w * 0.5), aim.wy - (bty.y + bty.h * 0.5)) < 240;
+        if (t.char.id === "booty" || t.char.isBoss || hovering || nearScope) this._drawBootyHint(wc, t, bty, beat, timeSec, hovering);
+      }
+
+      // Exposed Boss Head finisher halo when only his giant bobblehead remains.
+      if (t.char.hasHeadPop && t.layer === 1 && !t.hatOff && !t.bootyPrimed) {
+        const hb = this._getHatRect(t);
+        const hcx = hb.x + hb.w * 0.5;
+        const hcy = hb.y + hb.h * 0.5 - popHop;
+        const ringR = Math.max(hb.w, hb.h) * (0.64 + beat.pulse * 0.16);
+        wc.save();
+        wc.strokeStyle = beat.inWindow ? "#7df79f" : "#ff6b57";
+        wc.lineWidth = 4.5;
+        wc.beginPath();
+        wc.arc(hcx, hcy, ringR, 0, Math.PI * 2);
+        wc.stroke();
+        wc.font = "900 22px 'Segoe UI', sans-serif";
+        wc.textAlign = "center";
+        wc.lineWidth = 5;
+        wc.strokeStyle = "#080b10";
+        wc.strokeText("SHOOT HEAD!", hcx, hcy - ringR - 10);
+        wc.fillStyle = "#ffe074";
+        wc.fillText("SHOOT HEAD!", hcx, hcy - ringR - 10);
+        wc.restore();
       }
 
       // Visual "2 · HIT HAT!" pulsing halo over Booty-primed target's headgear
@@ -1570,6 +1707,7 @@ class SmooveOffGame {
         uid: t.uid,
         layer: t.layer,
         isWig: hb.isWig,
+        isHead: hb.isHead,
         bootyPrimed: t.bootyPrimed,
         primedAtBeat: t.primedAtBeat,
         ...toClient(hb.x + hb.w * 0.5 - this.windPx, hb.y + hb.h * 0.5),
@@ -1597,7 +1735,9 @@ class SmooveOffGame {
           hatOff: t.hatOff,
           bootyPrimed: t.bootyPrimed,
           hasWig: Boolean(t.char.hasWig),
+          hasHeadPop: Boolean(t.char.hasHeadPop),
           isBigBooty: Boolean(t.char.isBigBooty),
+          bootyBox: t.meta.bootyBox,
         })),
       // Deterministic QA spawn near the centre of the lane (ignores roster; briefly holds other spawns).
       spawnSpecificTarget: (charId, lane = "trestle") => {
@@ -1605,7 +1745,15 @@ class SmooveOffGame {
         const t = this._spawnTarget(lane, charId, { ignoreRoster: true, strictLane: true, x: WORLD_W * 0.5, dir: 1 });
         if (!t) return null;
         this.spawnTimer = Math.max(this.spawnTimer, 4);
-        return { id: t.uid, charId: t.char.id, layer: t.layer, hasWig: Boolean(t.char.hasWig), isBigBooty: Boolean(t.char.isBigBooty), lane: t.laneKey };
+        return {
+          id: t.uid,
+          charId: t.char.id,
+          layer: t.layer,
+          hasWig: Boolean(t.char.hasWig),
+          hasHeadPop: Boolean(t.char.hasHeadPop),
+          isBigBooty: Boolean(t.char.isBigBooty),
+          lane: t.laneKey,
+        };
       },
       clearTargets: () => {
         this.targets = [];

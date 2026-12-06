@@ -1,8 +1,10 @@
 /**
- * Roster of original stylized 3D meme-landscape targets + asset preloader.
+ * Roster of original stylized 3D side-profile meme-landscape targets + asset preloader.
+ * Every character features a protruding rear cartoon booty (bootyBox) for Beat 1 Pop -> Beat 2 Hat/Wig/Head combos.
  *
- * hasWig     → 2-layer headgear: first on-beat hit pops the hat, second pops the wig underneath.
- * isBigBooty → oversized rear hitbox + on-beat hip shake (Beat 1 Booty → Beat 2 Hat showcase).
+ * hasWig     → 2-layer headgear (hat → wig).
+ * hasHeadPop → 3-layer Final Boss (Crown → Powdered Wig → Whole Cartoon Head Smoove Off!).
+ * isBigBooty → protruding rear booty hitbox + beat-synced hip shake on every target.
  */
 
 export const CHARACTERS = [
@@ -15,11 +17,12 @@ export const CHARACTERS = [
     speedMul: 0.92,
     lanes: ["ledge", "trestle", "fg_left", "fg_right"],
     hasWig: false,
-    isBigBooty: false,
+    hasHeadPop: false,
+    isBigBooty: true,
     emoji: "⛑️",
-    bio: "Three decades in Shaft 9, zero hazard pay. Loves standing right under loose coal seams.",
+    bio: "Three decades in Shaft 9, zero hazard pay. Packs a cast-iron pickaxe and two tons of denim caboose.",
     linesHit: ["CLEAN SMOOVE OFF!", "MY SAFETY RATING!", "HARD HAT ORBITAL!"],
-    linesDud: ["WATCH THE OVERALLS!", "HEY, THAT'S DENIM!", "AIM FOR THE DOME!"],
+    linesDud: ["WATCH THE OVERALLS!", "HEY, THAT'S DENIM!", "AIM FOR BOOTY OR DOME!"],
   },
   {
     id: "mullet",
@@ -30,11 +33,12 @@ export const CHARACTERS = [
     speedMul: 1.08,
     lanes: ["ledge", "trestle", "cart"],
     hasWig: true,
-    isBigBooty: false,
+    hasHeadPop: false,
+    isBigBooty: true,
     emoji: "🧢",
-    bio: "Recording acoustic coal-mine episodes straight to a foam mic. Hair reaches 4 feet above sea level.",
+    bio: "Recording acoustic coal-mine episodes with a double-wide rear bumper and hair reaching 4 feet above sea level.",
     linesHit: ["NOT THE MULLET!!", "BLOWN SMOOVE OFF!", "CANCELLED THE HAIRLINE!"],
-    linesDud: ["WATCH MY FLANNEL!", "THAT HIT THE MIC CORD!", "UP TOP, BROTHER!"],
+    linesDud: ["WATCH MY FLANNEL!", "THAT HIT THE MIC!", "AIM FOR BOOTY OR TOP!"],
   },
   {
     id: "intern",
@@ -45,9 +49,10 @@ export const CHARACTERS = [
     speedMul: 1.15,
     lanes: ["trestle", "ledge", "fg_right", "fg_left"],
     hasWig: false,
-    isBigBooty: false,
+    hasHeadPop: false,
+    isBigBooty: true,
     emoji: "🎧",
-    bio: "Paid in exposure and glowing screen time. Can't hear approaching minecarts through 90dB bass.",
+    bio: "Slouching forward over his phone so hard his cargo-pant caboose practically orbits Behind him.",
     linesHit: ["DISCONNECTED SMOOVE!", "MY SPONSORED HEADSET!", "UNPAIRED!!"],
     linesDud: ["DUDE, MY VEST!", "NOT THE PHONE!!", "AIM HIGHER BRO!"],
   },
@@ -60,9 +65,10 @@ export const CHARACTERS = [
     speedMul: 0.85,
     lanes: ["ledge", "fg_left", "fg_right", "trestle"],
     hasWig: false,
-    isBigBooty: false,
+    hasHeadPop: false,
+    isBigBooty: true,
     emoji: "🎩",
-    bio: "Hoarding every last lump of coal on the trestle. That towering silk top hat screams high-value target.",
+    bio: "Hoarding coal up front and a colossal Victorian bustle behind. Coattails kicked way up.",
     linesHit: ["MY EQUITY!!", "TOP HAT TO THE MOON!", "UNION WINS THIS ONE!"],
     linesDud: ["MY TAILCOAT!!", "DO YOU KNOW WHO I AM?!", "RUINED MY VELVET!"],
   },
@@ -75,9 +81,10 @@ export const CHARACTERS = [
     speedMul: 1.32,
     lanes: ["cart", "trestle", "ledge"],
     hasWig: false,
-    isBigBooty: false,
+    hasHeadPop: false,
+    isBigBooty: true,
     emoji: "🚨",
-    bio: "Rides steel minecarts at breakneck speed auditing hat heights with a blinking red roof light.",
+    bio: "Pressurized yellow hazmat suit inflates his rear like a weather balloon while riding runaway carts.",
     linesHit: ["CODE ZERO VIOLATION!", "SIREN DECOMMISSIONED!", "SMOOVE OFF THE RAILS!"],
     linesDud: ["STOP THE CART!!", "MY CLIPBOARD!!", "NOT REGULATED!"],
   },
@@ -90,26 +97,45 @@ export const CHARACTERS = [
     speedMul: 0.88,
     lanes: ["trestle", "ledge", "fg_left", "fg_right"],
     hasWig: false,
+    hasHeadPop: false,
     isBigBooty: true,
     emoji: "🤠",
-    bio: "Hauls two tons of coal a shift and twice that in the back of his overalls. Every stomp shakes the trestle.",
+    bio: "The original caboose heavyweight. Every stomp shakes the trestle and puts a huge target on his overalls.",
     linesHit: ["SMOOVE OFF THE STETSON!", "THAT'S A HEAVY LOAD!", "TRUNK POPPED CLEAN!"],
-    linesDud: ["WATCH THE DENIM!!", "EYES UP TOP, PARTNER!", "DON'T GRAZE THE CARGO!"],
+    linesDud: ["WATCH THE DENIM!!", "EYES ON BOOTY OR HAT!", "DON'T GRAZE THE CARGO!"],
   },
   {
     id: "wiggy",
     name: "Slick Rick",
     title: "Two-Layer Hairpiece Outlaw",
-    hatLabel: "Derby Top Hat + Pompadour Wig",
+    hatLabel: "Bowler Top Hat + Pompadour Wig",
     points: 200,
     speedMul: 0.96,
     lanes: ["trestle", "ledge", "cart", "fg_right"],
     hasWig: true,
-    isBigBooty: false,
+    hasHeadPop: false,
+    isBigBooty: true,
     emoji: "💈",
-    bio: "Keeps a derby on top of a pompadour on top of a secret. Takes two clean shots to see the truth.",
+    bio: "Bowler hat on top of an orange pompadour, pinstripe rear protruding out back. Takes two clean head shots!",
     linesHit: ["HAT AND RUG GONE!!", "POMPADOUR ORBITAL!", "EXPOSED THE DOME!"],
     linesDud: ["MIND THE PINSTRIPES!", "NOT THE BOLO TIE!", "AIM FOR THE TOPPER!"],
+  },
+  {
+    id: "boss",
+    name: "The Coal King",
+    title: "Final Boss · 3-Layer Head-Off",
+    hatLabel: "Gold Crown → Powdered Wig → Whole Head!",
+    points: 450,
+    speedMul: 0.72,
+    lanes: ["trestle", "ledge"],
+    hasWig: true,
+    hasHeadPop: true,
+    isBigBooty: true,
+    isBoss: true,
+    emoji: "👑",
+    bio: "Final Boss of Shaft 9. Pop his royal booty, knock off the crown, strip the wig, then shoot his whole cartoon head smoove off!",
+    linesHit: ["RIGHT OFF THE SHOULDERS!!", "HEAD SMOOVE OFF!!", "DE-CROWNED & DE-DOMED!!"],
+    linesDud: ["THAT'S ROYAL VELVET!!", "AIM HIGHER, PEASANT!", "MIND THE GOLD COAT!"],
   },
 ];
 
@@ -119,69 +145,64 @@ export const DEFAULT_META = {
   rifle: { w: 720, h: 445 },
   characters: {
     miner: {
-      fullW: 239,
-      fullH: 560,
-      splitFrac: 0.218,
-      hasWig: false,
-      hat: { w: 130, h: 128, rx: 0.0837, ry: 0.0, rw: 0.5439, rh: 0.2286 },
-      body: { w: 239, h: 443, rx: 0.0, ry: 0.2089, rw: 1.0, rh: 0.7911 },
-      faceAnchor: { rx: 0.16, ry: 0.2, rw: 0.44, rh: 0.14, eyeLx: 0.255, eyeRx: 0.42, eyeY: 0.246, mouthX: 0.32, mouthY: 0.308, scale: 0.72 },
+      fullW: 282, fullH: 560, splitFrac: 0.168, hasWig: false, hasHeadPop: false,
+      hat: { w: 180, h: 106, rx: 0.2234, ry: 0.0, rw: 0.6383, rh: 0.1893 },
+      body: { w: 282, h: 477, rx: 0.0, ry: 0.1482, rw: 1.0, rh: 0.8518 },
+      bootyBox: { rx: 0.01, ry: 0.46, rw: 0.39, rh: 0.30 },
+      faceAnchor: { rx: 0.44, ry: 0.15, rw: 0.34, rh: 0.14, eyeLx: 0.625, eyeRx: 0.645, eyeY: 0.198, mouthX: 0.67, mouthY: 0.266, scale: 0.62, profile: true },
     },
     mullet: {
-      fullW: 247,
-      fullH: 560,
-      splitFrac: 0.236,
-      hasWig: true,
-      hat: { w: 128, h: 79, rx: 0.2834, ry: 0.0, rw: 0.5182, rh: 0.1411 },
-      wig: { w: 125, h: 106, rx: 0.2874, ry: 0.0571, rw: 0.5061, rh: 0.1893 },
-      body: { w: 247, h: 433, rx: 0.0, ry: 0.2268, rw: 1.0, rh: 0.7732 },
-      faceAnchor: { rx: 0.34, ry: 0.24, rw: 0.34, rh: 0.16, eyeLx: 0.45, eyeRx: 0.568, eyeY: 0.296, mouthX: 0.505, mouthY: 0.368, scale: 0.78 },
+      fullW: 321, fullH: 560, splitFrac: 0.212, hasWig: true, hasHeadPop: false,
+      hat: { w: 184, h: 98, rx: 0.2741, ry: 0.0, rw: 0.5732, rh: 0.175 },
+      wig: { w: 222, h: 215, rx: 0.1776, ry: 0.0714, rw: 0.6916, rh: 0.3839 },
+      body: { w: 321, h: 446, rx: 0.0, ry: 0.2036, rw: 1.0, rh: 0.7964 },
+      bootyBox: { rx: 0.01, ry: 0.50, rw: 0.39, rh: 0.28 },
+      faceAnchor: { rx: 0.45, ry: 0.22, rw: 0.30, rh: 0.16, eyeLx: 0.67, eyeRx: 0.69, eyeY: 0.268, mouthX: 0.695, mouthY: 0.342, scale: 0.66, profile: true },
     },
     intern: {
-      fullW: 184,
-      fullH: 560,
-      splitFrac: 0.235,
-      hasWig: false,
-      hat: { w: 141, h: 145, rx: 0.0978, ry: 0.0, rw: 0.7663, rh: 0.2589 },
-      body: { w: 184, h: 530, rx: 0.0, ry: 0.0536, rw: 1.0, rh: 0.9464 },
-      faceAnchor: { rx: 0.22, ry: 0.15, rw: 0.42, rh: 0.14, eyeLx: 0.325, eyeRx: 0.505, eyeY: 0.212, mouthX: 0.415, mouthY: 0.268, scale: 0.68 },
+      fullW: 374, fullH: 560, splitFrac: 0.285, hasWig: false, hasHeadPop: false,
+      hat: { w: 83, h: 168, rx: 0.5134, ry: 0.0, rw: 0.2219, rh: 0.30 },
+      body: { w: 374, h: 527, rx: 0.0, ry: 0.0589, rw: 1.0, rh: 0.9411 },
+      bootyBox: { rx: 0.01, ry: 0.43, rw: 0.29, rh: 0.23 },
+      faceAnchor: { rx: 0.50, ry: 0.12, rw: 0.30, rh: 0.16, eyeLx: 0.708, eyeRx: 0.728, eyeY: 0.194, mouthX: 0.71, mouthY: 0.268, scale: 0.60, profile: true },
     },
     baron: {
-      fullW: 245,
-      fullH: 560,
-      splitFrac: 0.216,
-      hasWig: false,
-      hat: { w: 137, h: 127, rx: 0.2612, ry: 0.0, rw: 0.5592, rh: 0.2268 },
-      body: { w: 245, h: 444, rx: 0.0, ry: 0.2071, rw: 1.0, rh: 0.7929 },
-      faceAnchor: { rx: 0.34, ry: 0.21, rw: 0.38, rh: 0.14, eyeLx: 0.438, eyeRx: 0.588, eyeY: 0.258, mouthX: 0.515, mouthY: 0.314, scale: 0.74 },
+      fullW: 438, fullH: 560, splitFrac: 0.172, hasWig: false, hasHeadPop: false,
+      hat: { w: 147, h: 104, rx: 0.3562, ry: 0.0, rw: 0.3356, rh: 0.1857 },
+      body: { w: 438, h: 473, rx: 0.0, ry: 0.1554, rw: 1.0, rh: 0.8446 },
+      bootyBox: { rx: 0.01, ry: 0.43, rw: 0.41, rh: 0.32 },
+      faceAnchor: { rx: 0.40, ry: 0.16, rw: 0.28, rh: 0.15, eyeLx: 0.59, eyeRx: 0.61, eyeY: 0.215, mouthX: 0.615, mouthY: 0.285, scale: 0.62, profile: true },
     },
     canary: {
-      fullW: 264,
-      fullH: 560,
-      splitFrac: 0.246,
-      hasWig: false,
-      hat: { w: 155, h: 144, rx: 0.2083, ry: 0.0, rw: 0.5871, rh: 0.2571 },
-      body: { w: 264, h: 427, rx: 0.0, ry: 0.2375, rw: 1.0, rh: 0.7625 },
-      faceAnchor: { rx: 0.26, ry: 0.23, rw: 0.38, rh: 0.15, eyeLx: 0.375, eyeRx: 0.505, eyeY: 0.288, mouthX: 0.435, mouthY: 0.352, scale: 0.8 },
+      fullW: 389, fullH: 560, splitFrac: 0.215, hasWig: false, hasHeadPop: false,
+      hat: { w: 153, h: 126, rx: 0.3342, ry: 0.0, rw: 0.3933, rh: 0.225 },
+      body: { w: 389, h: 445, rx: 0.0, ry: 0.2054, rw: 1.0, rh: 0.7946 },
+      bootyBox: { rx: 0.01, ry: 0.48, rw: 0.38, rh: 0.28 },
+      faceAnchor: { rx: 0.38, ry: 0.21, rw: 0.28, rh: 0.14, eyeLx: 0.585, eyeRx: 0.605, eyeY: 0.262, mouthX: 0.605, mouthY: 0.328, scale: 0.66, profile: true },
     },
     booty: {
-      fullW: 236,
-      fullH: 560,
-      splitFrac: 0.168,
-      hasWig: false,
+      fullW: 236, fullH: 560, splitFrac: 0.168, hasWig: false, hasHeadPop: false,
       hat: { w: 172, h: 100, rx: 0.2542, ry: 0.0, rw: 0.7288, rh: 0.1786 },
       body: { w: 236, h: 471, rx: 0.0, ry: 0.1589, rw: 1.0, rh: 0.8411 },
+      bootyBox: { rx: 0.01, ry: 0.46, rw: 0.43, rh: 0.29 },
       faceAnchor: { rx: 0.58, ry: 0.16, rw: 0.28, rh: 0.12, eyeLx: 0.76, eyeRx: 0.79, eyeY: 0.198, mouthX: 0.79, mouthY: 0.248, scale: 0.56, profile: true },
     },
     wiggy: {
-      fullW: 174,
-      fullH: 560,
-      splitFrac: 0.214,
-      hasWig: true,
-      hat: { w: 106, h: 84, rx: 0.2471, ry: 0.0018, rw: 0.6092, rh: 0.15 },
-      wig: { w: 98, h: 60, rx: 0.2931, ry: 0.1179, rw: 0.5632, rh: 0.1071 },
-      body: { w: 174, h: 445, rx: 0.0, ry: 0.2054, rw: 1.0, rh: 0.7946 },
-      faceAnchor: { rx: 0.42, ry: 0.2, rw: 0.36, rh: 0.12, eyeLx: 0.555, eyeRx: 0.69, eyeY: 0.244, mouthX: 0.635, mouthY: 0.286, scale: 0.58 },
+      fullW: 256, fullH: 560, splitFrac: 0.301, hasWig: true, hasHeadPop: false,
+      hat: { w: 149, h: 117, rx: 0.1211, ry: 0.0, rw: 0.5820, rh: 0.2089 },
+      wig: { w: 209, h: 146, rx: 0.1836, ry: 0.1429, rw: 0.8164, rh: 0.2607 },
+      body: { w: 196, h: 397, rx: 0.0, ry: 0.2911, rw: 0.7656, rh: 0.7089 },
+      bootyBox: { rx: 0.01, ry: 0.57, rw: 0.37, rh: 0.21 },
+      faceAnchor: { rx: 0.36, ry: 0.29, rw: 0.30, rh: 0.14, eyeLx: 0.565, eyeRx: 0.585, eyeY: 0.326, mouthX: 0.595, mouthY: 0.386, scale: 0.56, profile: true },
+    },
+    boss: {
+      fullW: 386, fullH: 560, splitFrac: 0.285, hasWig: true, hasHeadPop: true,
+      hat: { w: 172, h: 114, rx: 0.3083, ry: 0.0, rw: 0.4456, rh: 0.2036 },
+      wig: { w: 174, h: 70, rx: 0.2927, ry: 0.1821, rw: 0.4508, rh: 0.125 },
+      head: { w: 214, h: 126, rx: 0.2953, ry: 0.2643, rw: 0.5544, rh: 0.225 },
+      body: { w: 386, h: 344, rx: 0.0, ry: 0.3857, rw: 1.0, rh: 0.6143 },
+      bootyBox: { rx: 0.01, ry: 0.60, rw: 0.43, rh: 0.25 },
+      faceAnchor: { rx: 0.40, ry: 0.29, rw: 0.34, rh: 0.17, eyeLx: 0.655, eyeRx: 0.675, eyeY: 0.352, mouthX: 0.67, mouthY: 0.432, scale: 0.70, profile: true },
     },
   },
 };
@@ -204,7 +225,6 @@ export async function loadGameAssets() {
   } catch {
     // Fallback to DEFAULT_META
   }
-  // Any character missing from the fetched meta falls back to the baked-in defaults.
   meta.characters = { ...DEFAULT_META.characters, ...(meta.characters || {}) };
 
   const [panorama, rifle] = await Promise.all([
@@ -215,14 +235,14 @@ export async function loadGameAssets() {
   const sprites = {};
   await Promise.all(
     CHARACTERS.map(async (c) => {
-      const [full, hat, body, wig] = await Promise.all([
+      const [full, hat, body, wig, head] = await Promise.all([
         loadImage(`assets/art/char_${c.id}_full.png`),
         loadImage(`assets/art/char_${c.id}_hat.png`),
         loadImage(`assets/art/char_${c.id}_body.png`),
-        // A missing wig sprite must never break boot: the game falls back to single-layer drawing.
         c.hasWig ? loadImage(`assets/art/char_${c.id}_wig.png`).catch(() => null) : Promise.resolve(null),
+        c.hasHeadPop ? loadImage(`assets/art/char_${c.id}_head.png`).catch(() => null) : Promise.resolve(null),
       ]);
-      sprites[c.id] = { full, hat, wig, body };
+      sprites[c.id] = { full, hat, wig, head, body };
     })
   );
 

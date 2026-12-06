@@ -11,6 +11,10 @@ const HIT_SHOUT_POOL = [
   "call_hotdang", "call_hegothim", "call_clean", "call_mercy",
   "call_biscuit", "call_boy", "call_ooh", "call_onemore",
 ];
+const SHORT_HIT_SHOUTS = [
+  "smoove_1", "smoove_2", "smoove_3", "smoove_4", "smoove_5",
+  "call_hotdang", "call_biscuit", "call_ooh", "call_hegothim",
+];
 const BIG_HIT_SHOUTS = [
   "call_hotdang", "call_hegothim", "call_clean", "call_mercy",
   "call_biscuit", "call_boy", "smoove_4", "smoove_6",
@@ -121,6 +125,10 @@ export class SoundEngine {
     this.lastMissKey = null;
     this.lastComboKey = null;
     this.bootyVoiceCount = 0;
+    this.voiceBusyUntil = 0;
+    this.lastVoiceAt = -10;
+    this.lastBootyVoiceAt = -10;
+    this.lastMissVoiceAt = -10;
     this.finaleTimerId = null;
     this.finaleSongSource = null;
     this.finaleEpoch = 0;
@@ -328,6 +336,10 @@ export class SoundEngine {
     if (!this.ctx) return;
     this.stopMusic(true);
     this.playing = true;
+    this.voiceBusyUntil = 0;
+    this.lastVoiceAt = -10;
+    this.lastBootyVoiceAt = -10;
+    this.lastMissVoiceAt = -10;
 
     const meta = this.getTrackMeta();
     const loaded = this.trackBuffers[this.selectedTrackId];
@@ -629,6 +641,54 @@ export class SoundEngine {
     return { key, buffer: this.stingerBuffers[key] };
   }
 
+  _canSpeak(minGapSec, lastProp = null) {
+    const now = this._nowSec();
+    if (now < this.voiceBusyUntil) return false;
+    if (lastProp && now - this[lastProp] < minGapSec) return false;
+    return true;
+  }
+
+  _markSpoke(buf, maxBusySec = 2.2, extraProp = null) {
+    const now = this._nowSec();
+    const busy = buf ? Math.min(buf.duration * 0.85, maxBusySec) : 1.0;
+    this.voiceBusyUntil = now + busy;
+    this.lastVoiceAt = now;
+    if (extraProp) this[extraProp] = now;
+  }
+
+  _playHatPopSfx(combo = 1) {
+    if (!this.ctx || this.muted) return;
+    const t = this.ctx.currentTime;
+    const baseFreq = 620 + Math.min(combo, 6) * 45;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(baseFreq, t);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, t + 0.08);
+    g.gain.setValueAtTime(0.32, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    osc.connect(g);
+    g.connect(this.sfxBus);
+    osc.start(t);
+    osc.stop(t + 0.13);
+  }
+
+  _playQuickMissPlunk() {
+    if (!this.ctx || this.muted) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(185, t);
+    osc.frequency.exponentialRampToValueAtTime(92, t + 0.14);
+    g.gain.setValueAtTime(0.2, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+    osc.connect(g);
+    g.connect(this.sfxBus);
+    osc.start(t);
+    osc.stop(t + 0.17);
+  }
+
   playBootyPop(isBigBooty = false) {
     if (!this.ctx || this.muted) return;
     const t = this.ctx.currentTime;
@@ -647,50 +707,51 @@ export class SoundEngine {
     });
 
     const bootyBuf = this.stingerBuffers.call_bootyfirst;
-    if (bootyBuf && (isBigBooty || this.bootyVoiceCount === 0 || Math.random() < 0.65)) {
+    if (
+      bootyBuf &&
+      this._canSpeak(6.0, "lastBootyVoiceAt") &&
+      (this.bootyVoiceCount === 0 || (isBigBooty && Math.random() < 0.7) || Math.random() < 0.55)
+    ) {
       this._duckMusic(0.80, 0.95);
       this._playBufferStinger(bootyBuf, "activeShoutSource", 1.15);
+      this._markSpoke(bootyBuf, 2.2, "lastBootyVoiceAt");
     }
     this.bootyVoiceCount += 1;
   }
 
   playSmooveShout(combo = 1) {
     if (!this.ctx || this.muted) return;
-    this._duckMusic(0.76, 0.85);
+    this._playHatPopSfx(combo);
+    if (!this._canSpeak(1.75, "lastVoiceAt")) return;
 
+    this._duckMusic(0.76, 0.85);
     // Subtle musical energy lift as the combo builds (up to +4.8% to keep speech natural).
     const rate = 1.0 + Math.min(Math.max(combo - 1, 0), 4) * 0.012;
-    const picked = this._pickNonRepeating(HIT_SHOUT_POOL, "lastShoutKey", combo >= 3 ? BIG_HIT_SHOUTS : null, 0.7);
+    const quickTurn = this._nowSec() - this.lastVoiceAt < 3.0;
+    const preferred = quickTurn ? SHORT_HIT_SHOUTS : combo >= 3 ? BIG_HIT_SHOUTS : null;
+    const picked = this._pickNonRepeating(HIT_SHOUT_POOL, "lastShoutKey", preferred, 0.72);
     if (picked) {
       this._playBufferStinger(picked.buffer, "activeShoutSource", 1.2, rate);
+      this._markSpoke(picked.buffer, 2.2);
       return;
     }
     if (this.stingerBuffers.shout) {
       this.lastShoutKey = "shout";
       this._playBufferStinger(this.stingerBuffers.shout, "activeShoutSource", 1.2, rate);
-      return;
+      this._markSpoke(this.stingerBuffers.shout, 2.0);
     }
-    const t = this.ctx.currentTime;
-    const ping = this.ctx.createOscillator();
-    const pg = this.ctx.createGain();
-    ping.type = "triangle";
-    ping.frequency.setValueAtTime(1480 + Math.min(combo, 6) * 100, t + 0.02);
-    ping.frequency.exponentialRampToValueAtTime(920, t + 0.34);
-    pg.gain.setValueAtTime(0.45, t + 0.02);
-    pg.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
-    ping.connect(pg);
-    pg.connect(this.sfxBus);
-    ping.start(t + 0.02);
-    ping.stop(t + 0.38);
   }
 
   playHatToWigShout(combo = 1) {
     if (!this.ctx || this.muted) return;
+    this._playHatPopSfx(combo);
+    if (!this._canSpeak(1.4, "lastVoiceAt")) return;
     if (this.stingerBuffers.call_onemore && this.lastShoutKey !== "call_onemore" && Math.random() < 0.55) {
       this._duckMusic(0.76, 0.95);
       this.lastShoutKey = "call_onemore";
       const rate = 1.0 + Math.min(Math.max(combo - 1, 0), 4) * 0.012;
       this._playBufferStinger(this.stingerBuffers.call_onemore, "activeShoutSource", 1.2, rate);
+      this._markSpoke(this.stingerBuffers.call_onemore, 2.2);
       return;
     }
     this.playSmooveShout(combo);
@@ -698,10 +759,12 @@ export class SoundEngine {
 
   playBootyComboChorus() {
     if (!this.ctx || this.muted) return;
+    this._playHatPopSfx(4);
     const picked = this._pickNonRepeating(["combo", "call_rally", "call_shoulders", "gospel_combo"], "lastComboKey");
     this._duckMusic(0.72, picked ? Math.min(3.2, picked.buffer.duration * 0.85) : 1.5);
     if (picked) {
       this._playBufferStinger(picked.buffer, "activeShoutSource", 1.2);
+      this._markSpoke(picked.buffer, 2.6);
       return;
     }
     const t = this.ctx.currentTime;
@@ -712,17 +775,37 @@ export class SoundEngine {
 
   playWigDoublePop(combo = 1) {
     if (!this.ctx || this.muted) return;
+    this._playHatPopSfx(combo + 2);
     const picked = this._pickNonRepeating(["call_shoulders", "smoove_clean", "call_clean", "smoove_6", "shout"], "lastComboKey");
     if (picked) {
       this._duckMusic(0.74, Math.min(2.6, picked.buffer.duration * 0.85));
       const rate = 1.0 + Math.min(Math.max(combo - 1, 0), 4) * 0.012;
       this._playBufferStinger(picked.buffer, "activeShoutSource", 1.2, rate);
+      this._markSpoke(picked.buffer, 2.4);
       return;
     }
     this._duckMusic(0.74, 1.4);
     const t = this.ctx.currentTime;
     [392.0, 493.88, 587.33, 783.99].forEach((f, idx) => {
       this._slideGuitar(t + idx * 0.05, f * 0.9, f, 0.5, 0.25);
+    });
+  }
+
+  playBossHeadOff() {
+    if (!this.ctx || this.muted) return;
+    this._playHatPopSfx(6);
+    const key = ["call_shoulders", "call_rally", "combo", "shout"].find((k) => this.stingerBuffers[k]);
+    const buf = key ? this.stingerBuffers[key] : null;
+    this._duckMusic(0.70, buf ? Math.min(3.0, buf.duration * 0.85) : 1.8);
+    if (buf) {
+      this.lastShoutKey = key;
+      this._playBufferStinger(buf, "activeShoutSource", 1.25);
+      this._markSpoke(buf, 2.6);
+      return;
+    }
+    const t = this.ctx.currentTime;
+    [293.66, 392.0, 493.88, 587.33, 783.99].forEach((f, idx) => {
+      this._slideGuitar(t + idx * 0.05, f * 0.9, f, 0.65, 0.28);
     });
   }
 
@@ -765,26 +848,18 @@ export class SoundEngine {
 
   playSourMiss(kind = "whiff") {
     if (!this.ctx || this.muted) return;
+    this._playQuickMissPlunk();
+    if (!this._canSpeak(2.6, "lastMissVoiceAt")) return;
+
     this._duckMusic(0.80, 0.85);
     const pool = MISS_POOLS[kind] || MISS_POOLS.whiff;
     const picked = this._pickNonRepeating(pool, "lastMissKey");
     if (picked) {
       const gain = picked.key === "miss" ? 0.95 : 1.1;
       this._playBufferStinger(picked.buffer, "activeMissSource", gain);
+      this._markSpoke(picked.buffer, 2.0, "lastMissVoiceAt");
       return;
     }
-    const t = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(195, t);
-    osc.frequency.exponentialRampToValueAtTime(78, t + 0.35);
-    g.gain.setValueAtTime(0.28, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
-    osc.connect(g);
-    g.connect(this.sfxBus);
-    osc.start(t);
-    osc.stop(t + 0.4);
   }
 
   playItsOver() {
