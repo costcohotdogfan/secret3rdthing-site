@@ -18,17 +18,17 @@ export const STUDIO = {
   url: 'https://secret3rdthing.co',
   email: 'hello@secret3rdthing.co',
   markUrl: '/brand/s3t-mark.png',
-  ogImage: 'https://secret3rdthing.co/media/wolfepstein-poster.jpg',
-  ogImageAlt: 'Wolfepstein 3D cold open preview frame — Secret 3rd Thing',
+  ogImage: 'https://secret3rdthing.co/media/w3d-og-share.jpg',
+  ogImageAlt: 'Wolfepstein 3D Level 1 vertical slice — Secret 3rd Thing',
   tagline: 'Artificial Intelligence. Anarchist Intentions.',
 } as const;
 
 export const GAME = {
   title: 'Wolfepstein 3D',
   genre: 'Retro 3D Stealth-Action & Boomer Shooter Satire',
-  pricingNote: 'Pay what you can',
+  pricingNote: 'Level 1 Vertical Slice',
   summary:
-    'Retro 3D stealth-action satire. Sneak past guards in a gift box, pack a silenced .22, and survive a first-person yacht boss finale. Pay what you can.',
+    'Retro 3D stealth-action satire. HALO-drop onto Little St. Nick, sneak in a walking gift box with a laser-sighted .22, breach ambush rooms with a Candy-Cane Pump-Action Shotgun, and survive a multi-stage superyacht boss finale.',
   pageTitle: 'Secret 3rd Thing — Retro 3D Stealth-Action & Indie Games',
   pageDescription:
     'Two-person indie game studio building Wolfepstein 3D (retro 3D stealth-action boomer shooter) and A Reasonable Man (bureaucracy satire RPG). Follow on itch.io, back on Patreon, or join build alerts.',
@@ -114,10 +114,10 @@ export const STUDIO_SLATE: StudioGame[] = [
     pagePath: '/games/wolfepstein-3d/',
     playableUrl: '',
     actionLabel: 'Full game page & screenshots →',
-    imageUrl: '/media/w3d-shot-pier.jpg',
-    imageAlt: 'Wolfepstein 3D night pier stealth infiltration screenshot',
+    imageUrl: '/media/w3d-epk-01-drop.jpg',
+    imageAlt: 'Wolfepstein 3D HALO parachute descent over Little St. Nick island',
     description:
-      'Retro 3D stealth-action and boomer shooter satire. Sneak overhead in a gift box with a silenced .22, then switch to first-person combat on the yacht finale.',
+      'Retro 3D stealth-action and boomer-shooter satire. HALO-drop onto Little St. Nick, sneak in a gift box with a silenced .22, breach first-person Doom Rooms with a Candy-Cane Shotgun, and face multi-stage yacht bosses.',
     keywords: [
       'retro 3D stealth game',
       'indie boomer shooter',
@@ -153,24 +153,34 @@ export interface GameScreenshot {
 
 export const WOLFEPSTEIN_SHOTS: GameScreenshot[] = [
   {
-    src: '/media/w3d-shot-customs.jpg',
-    alt: 'Wolfepstein 3D Customs Shed puzzle room with hiding box and guard patrol',
-    caption: '01 / Customs Shed — learn gift-box stealth, sightlines, and lures room by room.',
+    src: '/media/w3d-epk-01-drop.jpg',
+    alt: 'Wolfepstein 3D HALO parachute drop over Little St. Nick with searchlights and mansion',
+    caption: '01 / The HALO Drop — parachute into Little St. Nick through searchlights and holly wreaths.',
   },
   {
-    src: '/media/w3d-shot-pier.jpg',
-    alt: 'Wolfepstein 3D night pier with guard dog, floodlights, and patrol cones',
-    caption: '02 / Pier Night — watchdogs smell through the box; time the patrols.',
+    src: '/media/w3d-epk-02-customs.jpg',
+    alt: 'Wolfepstein 3D Customs Shed stealth room with Silent Night .22 crimson laser sight and dockhand cone',
+    caption: '02 / Customs Shed — Silent Night .22 crimson laser sight, gift-box stealth, and patrol cones.',
   },
   {
-    src: '/media/w3d-shot-yacht.jpg',
-    alt: 'Wolfepstein 3D yacht deck stealth encounter',
-    caption: '03 / Yacht Deck — sneak past confirmed and redacted guards toward the sun deck.',
+    src: '/media/w3d-epk-03-sundeck.jpg',
+    alt: 'Wolfepstein 3D first-person Sun Deck gauntlet with Candy-Cane Pump-Action Shotgun and Wolf3D HUD',
+    caption: '03 / Sun Deck Gauntlet — camera snaps to first-person boomer-shooter mode with the Candy-Cane Pump-Action Shotgun.',
   },
   {
-    src: '/media/w3d-shot-finale.jpg',
-    alt: 'Wolfepstein 3D first-person finale shooting guards on the aft deck',
-    caption: '04 / First-Person Finale — camera snaps to FPS for the Yachtmaster boss fight.',
+    src: '/media/w3d-epk-04-blackout.jpg',
+    alt: 'Wolfepstein 3D R.U.D.O.L.F. blackout protocol inside the dark fuel depot barrel maze',
+    caption: '04 / R.U.D.O.L.F. Blackout — cut the depot floodlights and sneak by red chest lamp and blinding nose flash.',
+  },
+  {
+    src: '/media/w3d-epk-05-elfcom.jpg',
+    alt: 'Wolfepstein 3D Records Office Evidence hunt with live corner Elfcom CRT radio call',
+    caption: '05 / Records Office & Live Elfcom — track down 10 Evidence files while corner CRT radio calls play live.',
+  },
+  {
+    src: '/media/w3d-epk-06-yachtmaster.jpg',
+    alt: 'Wolfepstein 3D Yachtmaster boss encounter on the superyacht helipad with crimson harpoon beam',
+    caption: '06 / The Yachtmaster — dodge harpoon aim beams, bat live grenades back, and survive the orbiting chopper.',
   },
 ];
 
@@ -183,22 +193,22 @@ export const WOLFEPSTEIN_FAQ: GameFaqItem[] = [
   {
     question: 'What kind of game is Wolfepstein 3D?',
     answer:
-      'Wolfepstein 3D is a two-phase retro 3D stealth-action satire. Each level opens in overhead sneaking mode (gift box, silenced .22, Evidence pickups, redacted Naughty List rules) and ends in a first-person boomer-shooter boss fight.',
+      'Wolfepstein 3D blends overhead 3D tactical stealth (walking gift box, laser-sighted silenced .22, R.U.D.O.L.F. blackout gear, Dock Union -25 PTS citation rules) with sudden first-person boomer-shooter Doom Rooms, a 7-stage secret Moloch Shrine boss, and a multi-stage Superyacht & Attack Chopper finale.',
   },
   {
     question: 'How much does Wolfepstein 3D cost?',
     answer:
-      'Wolfepstein 3D Level 1 is releasing as Pay What You Can on itch.io, with ongoing Levels 2–4 work-in-progress builds shared early through the Secret 3rd Thing Patreon Studio Pass.',
+      'Level 1 (The Pier & the Yacht) is launching on itch.io, with ongoing Levels 2–4 work-in-progress builds shared early through the Secret 3rd Thing Patreon Studio Pass.',
   },
   {
     question: 'Can I play Wolfepstein 3D in a web browser or on PC?',
     answer:
-      'Yes. Level 1 is built with plain Three.js scripts to run in modern desktop browsers as well as downloadable desktop builds.',
+      'Yes. Level 1 runs in modern desktop browsers and desktop builds with full Mouse + Keyboard or auto-detected Gamepad support, plus live 3D toon vs. pixel-sprite switches (K / G).',
   },
   {
     question: 'Is Wolfepstein 3D based on real living people?',
     answer:
-      'No. It is deadpan fictional satire starring Santa Claus (N. Kringle, GS-14) against invented archetypes on the fictional compound of Little St. Nick, with no real living persons or real-world victims depicted.',
+      'No. It is deadpan fictional satire featuring Baron Jeffrey von Wolfepstein on the fictional island of Little St. Nick, with no real living persons or real-world victims depicted.',
   },
 ];
 

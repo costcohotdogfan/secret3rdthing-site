@@ -20,7 +20,7 @@ const steamUrl = LINKS.steamUrl.trim();
 const pagePath = '/games/wolfepstein-3d/';
 const pageTitle = 'Wolfepstein 3D — Retro 3D Stealth-Action & Boomer Shooter Browser Game | Secret 3rd Thing';
 const pageDescription =
-  'Sneak overhead in a gift box, pack a silenced .22, and survive a first-person yacht boss finale in Wolfepstein 3D. Level 1 Pay What You Can by Secret 3rd Thing.';
+  'HALO-drop onto Little St. Nick, sneak in a walking gift box with a laser-sighted .22, breach first-person Doom Rooms with a Candy-Cane Shotgun, and survive a multi-stage superyacht boss finale in Wolfepstein 3D.';
 
 const gameSchema = {
   '@context': 'https://schema.org',
@@ -32,7 +32,7 @@ const gameSchema = {
   playMode: 'SinglePlayer',
   description: pageDescription,
   url: `${STUDIO.url}${pagePath}`,
-  image: `${STUDIO.url}/media/w3d-shot-pier.jpg`,
+  image: `${STUDIO.url}/media/w3d-og-share.jpg`,
   author: {
     '@type': 'Organization',
     name: STUDIO.name,
@@ -74,8 +74,8 @@ const breadcrumbSchema = {
   title={pageTitle}
   description={pageDescription}
   path={pagePath}
-  ogImage={`${STUDIO.url}/media/w3d-shot-pier.jpg`}
-  ogImageAlt="Wolfepstein 3D night pier stealth gameplay screenshot — Secret 3rd Thing"
+  ogImage={`${STUDIO.url}/media/w3d-og-share.jpg`}
+  ogImageAlt="Wolfepstein 3D Level 1 vertical slice — Secret 3rd Thing"
   jsonLd={[gameSchema, faqSchema, breadcrumbSchema]}
 >
   <div class="shell">
@@ -108,10 +108,10 @@ const breadcrumbSchema = {
 
       <section class="hero-grid" id="early-access" aria-label="Game details and build alerts">
         <div>
-          <p class="eyebrow">Retro 3D Stealth-Action &amp; Boomer Shooter · Pay What You Can</p>
+          <p class="eyebrow">Retro 3D Stealth-Action &amp; Boomer Shooter · Level 1 Vertical Slice</p>
           <h1 class="title">Wolfepstein 3D</h1>
           <p class="lead">
-            Santa is an exhausted civil servant (N. Kringle, GS-14). The Naughty List came back from Washington mostly redacted — and he has to check it twice on the fictional island compound of Little St. Nick.
+            Santa is an exhausted civil servant (N. Kringle, GS-14). The Naughty List came back from Washington mostly redacted — and he has to check it twice on the fictional Caribbean compound of Little St. Nick.
           </p>
 
           <div class="cta-row">
@@ -166,7 +166,7 @@ const breadcrumbSchema = {
       <section class="band" aria-labelledby="shots-heading">
         <div class="shots-head">
           <h2 id="shots-heading">Level 1 In-Game Screenshots</h2>
-          <p class="shots-note">Real captures from the Level 1 vertical slice (The Docks &amp; The Yacht).</p>
+          <p class="shots-note">Fresh captures from the Level 1 vertical slice (The Pier &amp; the Yacht — 3D toon mode).</p>
         </div>
         <div class="shots-grid">
           {WOLFEPSTEIN_SHOTS.map((shot) => (
@@ -180,17 +180,17 @@ const breadcrumbSchema = {
 
       <section class="band two-col" aria-labelledby="loop-heading">
         <div>
-          <h2 id="loop-heading">Two-Phase Gameplay: Stealth Into First-Person Finale</h2>
+          <h2 id="loop-heading">Overhead Stealth, First-Person Doom Rooms &amp; Multi-Stage Bosses</h2>
           <p>
-            Every floor starts in overhead 3D stealth (<strong>NICE Mode</strong>). Slip past dockhands, guard dogs, and patrols inside a cardboard gift box (<code>Z</code>), lure guards with jingles (<code>J</code>) or coal (<code>W</code>), pack a silenced <code>.22</code>, and inspect Evidence cards. Harming any guard whose name is still redacted fails the Naughty List check.
+            HALO-drop onto Little St. Nick, slip past dockhands, stewards, and sniffing guard dogs inside a walking striped gift box (<code>Z</code>), line up laser-sighted Silent Night <code>.22</code> shots (<code>Left Click</code>), dodge-roll into a candy-cane shiv finisher (<code>Right Click</code> / <code>Ctrl</code>), unleash a 3-man sack slam (<code>F</code>), and cut yard floodlights for the R.U.D.O.L.F. blackout protocol (<code>N</code> chest lamp / <code>H</code> nose flash). Dockworkers, stewards, and guard dogs are not on the Naughty List — harm one and earn a <strong>Dock Union citation (-25 PTS)</strong>.
           </p>
           <p>
-            Once you fight onto the superyacht sun deck, the camera locks into first-person boomer-shooter mode (<strong>NAUGHTY Mode</strong>) against <strong>The Yachtmaster</strong> — dodging helicopter strafing runs and batting back present grenades.
+            Breach ambush Doom Rooms and the Superyacht Sun Deck for instant first-person boomer-shooter combat with the 10-round <strong>Candy-Cane Pump-Action Shotgun</strong>, face a hidden 7-stage transforming Dock Manager behind the false bookcase Moloch Shrine, and bat live grenades back (<code>Q</code>) in the Yachtmaster &amp; Attack Chopper finale — across <em>Nice</em>, <em>Naughty</em>, and <em>International Criminal Court</em> modes with 9 cutscenes, live corner Elfcom CRT radio (<code>C</code>), and 10 Evidence files.
           </p>
 
           <h3>Level 1–4 Campaign Roadmap</h3>
           <ul class="clean-list">
-            <li><strong>Level 1 — The Docks &amp; The Yacht:</strong> Vertical slice complete (Customs Shed puzzle rooms, pier, depot, Yachtmaster finale).</li>
+            <li><strong>Level 1 — The Pier &amp; the Yacht:</strong> Vertical slice complete (HALO Drop, Customs Shed, Records Office, Pier, R.U.D.O.L.F. Blackout Depot, Moloch Shrine boss, Superyacht &amp; Chopper finale).</li>
             <li><strong>Level 2 — The Guest Wing:</strong> In development (blackout sneaking, taser &amp; net-gun guards, The Counsel &amp; The Disruptor).</li>
             <li><strong>Level 3 — The Party Rooms:</strong> Planned (The Red &amp; Blue Candidates, The Donor).</li>
             <li><strong>Level 4 — The Temple Bunker:</strong> Planned (The Second Check twist &amp; Baron Wolfepstein finale).</li>
@@ -199,12 +199,12 @@ const breadcrumbSchema = {
 
         <div class="media-card">
           <img
-            src="/media/wolfepstein-still-yacht.jpg"
-            alt="Wolfepstein 3D Level 1 superyacht boss encounter"
+            src="/media/w3d-epk-07-chopper.jpg"
+            alt="Wolfepstein 3D Level 1 Part 2 orbiting attack helicopter and helipad boss finale"
             loading="lazy"
           />
           <div class="media-caption">
-            <strong>Controls Snapshot:</strong> Arrows move · <code>Shift</code> run · <code>Z</code> gift box · <code>Space</code> interact/save · <code>C</code> Elfcom radio · <code>W A S D</code> + mouse in first-person boss fight.
+            <strong>Controls Snapshot:</strong> Arrows move · <code>Shift</code> run · <code>Tab</code> crouch · <code>Left Click</code> .22 / shotgun · <code>Right Click</code> / <code>Ctrl</code> roll · <code>Z</code> gift box · <code>E</code> throwables · <code>N</code> / <code>H</code> blackout · <code>C</code> Elfcom · <code>W A S D</code> + mouse in FPS &amp; boss finale · Gamepad supported.
           </div>
         </div>
       </section>
