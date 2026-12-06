@@ -64,10 +64,10 @@ export const TRAILER: {
   posterUrl: string;
 } = {
   kind: 'trailer',
-  label: 'Cold Open Preview',
+  label: 'Official Trailer',
   sourceType: 'mp4',
-  url: '/media/wolfepstein-preview.mp4',
-  posterUrl: '/media/wolfepstein-poster.jpg',
+  url: '/media/wolfepstein3d-trailer.mp4',
+  posterUrl: '/media/wolfepstein3d-poster.jpg',
 };
 
 /**
@@ -141,6 +141,24 @@ export const STUDIO_SLATE: StudioGame[] = [
       'bureaucracy simulator game',
       'spreadsheet puzzle game',
       'satirical indie game',
+    ],
+  },
+  {
+    slug: 'smoove-off',
+    badge: 'PLAYABLE NOW · FREE IN BROWSER',
+    title: 'SMOOVE OFF: Rhythm Sniper',
+    pagePath: '/smoove-off/',
+    playableUrl: '/smoove-off/',
+    actionLabel: 'Play free in browser →',
+    imageUrl: '/smoove-off/share.png',
+    imageAlt: 'SMOOVE OFF Rhythm Coal Mine Sniper key art',
+    description:
+      'Bluegrass rhythm coal-mine sniper arcade. Pull the trigger on the stomp, knock headgear and wigs flying, and pop the 2-beat Booty-to-Hat combo.',
+    keywords: [
+      'rhythm sniper game',
+      'browser rhythm game',
+      'bluegrass arcade game',
+      'free browser game',
     ],
   },
 ];

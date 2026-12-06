@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>SMOOVE OFF: Rhythm Sniper</title>
+  <meta name="description" content="A coal-mine rhythm sniper. Fire on the stomp, pop Booty on beat one, then knock the hats and wigs smoove off on the next. Free in your browser." />
+  <meta name="theme-color" content="#14100c" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%2314100c' stroke='%23d99d3b' stroke-width='2'/><circle cx='8' cy='8' r='2' fill='%23d93829'/></svg>" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Secret 3rd Thing" />
+  <meta property="og:title" content="SMOOVE OFF: Rhythm Sniper" />
+  <meta property="og:description" content="A coal-mine rhythm sniper. Fire on the stomp, pop Booty on beat one, then knock the hats and wigs smoove off on the next. Free in your browser." />
+  <meta property="og:url" content="https://secret3rdthing.co/smoove-off/" />
+  <meta property="og:image" content="https://secret3rdthing.co/smoove-off/share.png" />
+  <meta property="og:image:alt" content="SMOOVE OFF: Rhythm Sniper title art" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SMOOVE OFF: Rhythm Sniper" />
+  <meta name="twitter:description" content="Fire on the stomp. Knock 'em smoove off. Free in your browser." />
+  <meta name="twitter:image" content="https://secret3rdthing.co/smoove-off/share.png" />
+  <meta name="twitter:image:alt" content="SMOOVE OFF: Rhythm Sniper title art" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Oswald:wght@500;600;700&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header id="hudTop" aria-label="Game status">
+      <div class="hud-left">
+        <div class="stat-chip">
+          <span class="stat-label">SCORE</span>
+          <strong id="hudScore" class="stat-val">0</strong>
+        </div>
+        <div class="stat-chip accent">
+          <span class="stat-label">COMBO</span>
+          <strong id="hudCombo" class="stat-val">x1</strong>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-label">SHIFT</span>
+          <strong id="hudWave" class="stat-val">W1 · 28s</strong>
+        </div>
+        <div class="stat-chip strikes" aria-label="Chest strikes">
+          <span class="stat-label">STRIKES</span>
+          <strong id="hudStrikes" class="stat-val">0 / 3</strong>
+        </div>
+        <div id="hudBeatChip" class="stat-chip beat-chip">
+          <span class="stat-label">BEAT</span>
+          <strong id="hudBeat" class="stat-val">120 BPM</strong>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div id="ammoShells" class="ammo-rack" aria-label="Ammo">
+          <span class="shell on"></span>
+          <span class="shell on"></span>
+          <span class="shell on"></span>
+          <span class="shell on"></span>
+          <span class="shell on"></span>
+        </div>
+        <button id="btnTrackHud" type="button" class="hud-btn track-btn" title="Switch song">
+          SONG: BLUEGRASS 120
+        </button>
+        <button id="btnBountyHud" type="button" class="hud-btn" command="show-modal" commandfor="bountyDialog">
+          BOUNTY (<span id="activeTargetsCount">7</span>)
+        </button>
+        <button id="btnBandHud" type="button" class="hud-btn" title="Mute or unmute audio">
+          AUDIO: ON
+        </button>
+        <button id="btnPauseHud" type="button" class="hud-btn" aria-label="Pause and open target roster">
+          TARGETS
+        </button>
+      </div>
+    </header>
+
+    <main id="viewportWrap">
+      <canvas id="gameCanvas" aria-label="Coal mine sniper scope viewport"></canvas>
+
+      <div id="calloutBanner" aria-live="polite"></div>
+
+      <section id="titleOverlay" aria-label="Start game">
+        <div class="marquee">
+          <span class="rivet tl" aria-hidden="true"></span>
+          <span class="rivet tr" aria-hidden="true"></span>
+          <span class="rivet bl" aria-hidden="true"></span>
+          <span class="rivet br" aria-hidden="true"></span>
+
+          <h1 class="title-heading">
+            <img src="assets/art/title_logo.png" alt="SMOOVE OFF" class="title-logo" width="680" height="324" />
+          </h1>
+
+          <p class="tagline">PULL ON THE STOMP. KNOCK 'EM SMOOVE OFF.</p>
+          <p class="step-hint">BEAT 1: POP BOOTY&nbsp;&nbsp;·&nbsp;&nbsp;NEXT BEAT: HAT / WIG 3X</p>
+
+          <div class="selector-row">
+            <span class="selector-label" id="modeLabel">MODE</span>
+            <div class="tab-strip" role="radiogroup" aria-labelledby="modeLabel">
+              <button type="button" class="mode-btn active" data-mode="rhythm">5-WAVE SHIFT</button>
+              <button type="button" class="mode-btn" data-mode="endless">ENDLESS</button>
+              <button type="button" class="mode-btn" data-mode="free">FREE SNIPE</button>
+            </div>
+          </div>
+
+          <div class="selector-row">
+            <span class="selector-label" id="trackLabel">SONG</span>
+            <div id="trackPills" class="tab-strip" role="radiogroup" aria-labelledby="trackLabel">
+              <button type="button" class="track-pill active" data-track="bluegrass_120">BLUEGRASS 120</button>
+              <button type="button" class="track-pill" data-track="blues_80">OUTLAW BLUES 80</button>
+              <button type="button" class="track-pill" data-track="bluegrass_full">FULL SONG 121</button>
+            </div>
+          </div>
+
+          <div class="title-actions">
+            <button id="btnStartGame" type="button" class="primary-cta play-cta">PLAY</button>
+            <button id="btnOpenBountyStart" type="button" class="secondary-cta" command="show-modal" commandfor="bountyDialog">TARGETS (7)</button>
+          </div>
+
+          <p class="control-strip">AIM: MOUSE&nbsp;&nbsp;·&nbsp;&nbsp;SHOOT ON STOMP: CLICK&nbsp;&nbsp;·&nbsp;&nbsp;BREATH: SPACE / RMB&nbsp;&nbsp;·&nbsp;&nbsp;ZOOM: Z&nbsp;&nbsp;·&nbsp;&nbsp;RELOAD: R</p>
+          <p id="bandBadgeStart" class="band-note">120 BPM · BLUEGRASS BED</p>
+        </div>
+      </section>
+    </main>
+
+    <section id="mobileDeck" aria-label="Touch controls">
+      <div id="touchpad" role="application" aria-label="Drag to aim">
+        <span class="touchpad-hint">DRAG TO AIM · FIRE ON THE STOMP</span>
+        <div id="touchpadCross"></div>
+      </div>
+      <div class="mobile-actions">
+        <div class="mobile-subrow">
+          <button id="btnZoomMob" type="button" class="mob-btn">2.6x</button>
+          <button id="btnReloadMob" type="button" class="mob-btn">RELOAD</button>
+        </div>
+        <button id="btnBreathMob" type="button" class="mob-btn breath">HOLD BREATH</button>
+        <button id="btnFireMob" type="button" class="mob-btn fire">FIRE</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Target roster -->
+  <dialog id="bountyDialog" closedby="any" aria-labelledby="bountyTitle">
+    <div class="dialog-head">
+      <div>
+        <p class="dialog-kicker">WANTED BOARD</p>
+        <h1 id="bountyTitle">TARGET ROSTER (7)</h1>
+      </div>
+      <form method="dialog">
+        <button id="btnCloseBounty" value="close" class="close-btn" autofocus>BACK TO SCOPE</button>
+      </form>
+    </div>
+    <p class="dialog-lead">Bench anybody you're tired of, or hunt one mark solo.</p>
+    <div id="bountyGridWrap">
+      <div id="bountyGrid"></div>
+    </div>
+    <div class="dialog-foot">
+      <button id="btnSelectAllTargets" type="button" class="secondary-cta">ENABLE ALL 7 TARGETS</button>
+      <form method="dialog">
+        <button value="close" class="primary-cta small">LOCK IN ROSTER</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Shift report -->
+  <dialog id="reportDialog" closedby="none" aria-labelledby="reportTitle">
+    <div class="dialog-head">
+      <div>
+        <p id="reportKicker" class="dialog-kicker">SHIFT OVER</p>
+        <h1 id="reportTitle">IT'S OVER...</h1>
+      </div>
+    </div>
+    <div class="report-stats">
+      <div class="rep-cell"><span>FINAL SCORE</span><strong id="repScore">0</strong></div>
+      <div class="rep-cell"><span>HATS OFF</span><strong id="repHats">0</strong></div>
+      <div class="rep-cell"><span>BOOTY → HAT 3X</span><strong id="repCombos">0</strong></div>
+      <div class="rep-cell"><span>ON-BEAT</span><strong id="repBeatAcc">0%</strong></div>
+      <div class="rep-cell"><span>RANK</span><strong id="repRank">COAL INTERN</strong></div>
+    </div>
+    <p id="repBestLine" class="rep-best">PERSONAL BEST: 0</p>
+    <pre id="sharePreview" class="share-box"></pre>
+    <div class="dialog-foot">
+      <button id="btnCopyShare" type="button" class="secondary-cta">COPY SHARE CARD</button>
+      <button id="btnPlayAgain" type="button" class="primary-cta small">NEW SHIFT</button>
+    </div>
+
+    <aside id="we3dPromo" aria-labelledby="we3dHeadline">
+      <img src="assets/art/wolfepstein3d_logo_doom.png" alt="WOLFEPSTEIN 3D" class="we3d-logo" width="320" height="156" loading="lazy" />
+      <p class="we3d-kicker">NEXT SECRET 3RD THING DROP</p>
+      <p id="we3dHeadline" class="we3d-headline">FREE IN BROWSER DEC 10</p>
+      <a id="btnWatchTrailer" class="trailer-cta" href="https://secret3rdthing.co/games/wolfepstein-3d/" target="_blank" rel="noopener">WATCH THE TRAILER →</a>
+      <a id="btnPlaySite" class="site-link" href="https://secret3rdthing.co/" target="_blank" rel="noopener">MORE AT SECRET3RDTHING.CO</a>
+    </aside>
+  </dialog>
+
+  <script type="module" src="src/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{
+  "bandName": "Black Lung & The Outlaws",
+  "defaultTrack": "bluegrass_120",
+  "tracks": {
+    "bluegrass_120": {
+      "title": "Bluegrass Bed (120 BPM)",
+      "file": "bed_bluegrass_120_loop.wav",
+      "bpm": 120.0,
+      "beatOffset": 0.0,
+      "loop": true,
+      "enabled": true
+    },
+    "blues_80": {
+      "title": "Outlaw Blues (80 BPM)",
+      "file": "song_blues_80_loop.wav",
+      "bpm": 80.0,
+      "beatOffset": 0.0,
+      "loop": true,
+      "enabled": false
+    },
+    "bluegrass_full": {
+      "title": "SMOOVE OFF! Full Song (121 BPM)",
+      "file": "song_bluegrass_full.mp3",
+      "bpm": 121.29,
+      "beatOffset": 0.04,
+      "loop": true,
+      "enabled": true
+    }
+  },
+  "stingers": {
+    "shout": {
+      "title": "SMOOVE OFF! Shout",
+      "file": "sting_smoove_shout.mp3",
+      "enabled": true
+    },
+    "combo": {
+      "title": "SMOOVE OFF! Chorus",
+      "file": "sting_smoove_chorus.mp3",
+      "enabled": true
+    },
+    "smoove_1": { "title": "Smoove Off! 1", "file": "sting_smoove_1.mp3", "enabled": true },
+    "smoove_2": { "title": "Smoove Off! 2", "file": "sting_smoove_2.mp3", "enabled": true },
+    "smoove_3": { "title": "Smoove Off! 3", "file": "sting_smoove_3.mp3", "enabled": true },
+    "smoove_4": { "title": "Hey! Smoove Off!", "file": "sting_smoove_4.mp3", "enabled": true },
+    "smoove_5": { "title": "Smoove Off! 5", "file": "sting_smoove_5.mp3", "enabled": true },
+    "smoove_6": { "title": "SMOOOVE OFF!! (belted + banjo roll)", "file": "sting_smoove_6.mp3", "enabled": true },
+    "smoove_clean": { "title": "Took it clean, took it smoove off, hey!", "file": "sting_smoove_clean.mp3", "enabled": true },
+    "smoove_finale": { "title": "SMOOOVE OFF!! Victory Finale", "file": "sting_smoove_finale.mp3", "enabled": true },
+    "gospel_combo": {
+      "title": "Smoove Off! (He Got Him!)",
+      "file": "sting_gospel_smoove.mp3",
+      "enabled": false
+    },
+    "miss": {
+      "title": "Sour Banjo Miss",
+      "file": "sting_sour_banjo.mp3",
+      "enabled": true
+    }
+  }
+}

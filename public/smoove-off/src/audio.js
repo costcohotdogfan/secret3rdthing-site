@@ -1,0 +1,695 @@
+/**
+ * Sample-Locked Rhythm Audio Engine for SMOOVE OFF: Coal Mine Sniper
+ * - Drives an exact Web Audio hardware beat clock (getBeatState) for scope pulsing & on-beat gating
+ * - Plays Suno cut WAV/MP3 beds & stingers from assets/audio/tracks.json
+ * - Supports 80 BPM Outlaw Blues procedural synth synced to the exact beat clock until custom blues audio is dropped in
+ */
+const DEFAULT_MANIFEST = {
+  defaultTrack: "bluegrass_120",
+  tracks: {
+    bluegrass_120: { title: "Bluegrass Bed (120 BPM)", file: "bed_bluegrass_120_loop.wav", bpm: 120.0, beatOffset: 0.0, loop: true, enabled: false },
+    blues_80: { title: "Outlaw Blues (80 BPM)", file: "song_blues_80_loop.wav", bpm: 80.0, beatOffset: 0.0, loop: true, enabled: false },
+    bluegrass_full: { title: "SMOOVE OFF! Full Song (121 BPM)", file: "song_bluegrass_full.mp3", bpm: 121.29, beatOffset: 0.04, loop: true, enabled: false },
+  },
+  stingers: {
+    shout: { title: "SMOOVE OFF! Shout", file: "sting_smoove_shout.mp3", enabled: false },
+    combo: { title: "SMOOVE OFF! Chorus", file: "sting_smoove_chorus.mp3", enabled: false },
+    smoove_1: { title: "Smoove Off! 1", file: "sting_smoove_1.mp3", enabled: false },
+    smoove_2: { title: "Smoove Off! 2", file: "sting_smoove_2.mp3", enabled: false },
+    smoove_3: { title: "Smoove Off! 3", file: "sting_smoove_3.mp3", enabled: false },
+    smoove_4: { title: "Hey! Smoove Off!", file: "sting_smoove_4.mp3", enabled: false },
+    smoove_5: { title: "Smoove Off! 5", file: "sting_smoove_5.mp3", enabled: false },
+    smoove_6: { title: "SMOOOVE OFF!! (belted + banjo roll)", file: "sting_smoove_6.mp3", enabled: false },
+    smoove_clean: { title: "Took it clean, took it smoove off, hey!", file: "sting_smoove_clean.mp3", enabled: false },
+    smoove_finale: { title: "SMOOOVE OFF!! Victory Finale", file: "sting_smoove_finale.mp3", enabled: false },
+    gospel_combo: { title: "Smoove Off! (He Got Him!)", file: "sting_gospel_smoove.mp3", enabled: false },
+    miss: { title: "Sour Banjo Miss", file: "sting_sour_banjo.mp3", enabled: false },
+  },
+};
+
+export class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.master = null;
+    this.musicBus = null;
+    this.sfxBus = null;
+    this.musicFilter = null;
+    this.noiseBuf = null;
+
+    this.muted = false;
+    this.playing = false;
+    this.breathHold = false;
+
+    this.manifest = DEFAULT_MANIFEST;
+    this.trackBuffers = {};   // id -> { buffer, meta }
+    this.stingerBuffers = {}; // id -> AudioBuffer
+    this.trackOrder = ["bluegrass_120", "blues_80", "bluegrass_full"];
+    this.selectedTrackId = "bluegrass_120";
+
+    this.activeBedSource = null;
+    this.activeMissSource = null;
+    this.activeShoutSource = null;
+    this.lastShoutKey = null;
+    this.finaleTimerId = null;
+    this.finaleSongSource = null;
+    this.finaleEpoch = 0;
+    this.activeFinaleSource = null;
+
+    // Beat clock state (hardware ctx.currentTime anchored!)
+    this.trackStartTime = 0;
+    this.perfAnchorPerf = 0;
+    this.perfAnchorCtx = 0;
+    this.currentBpm = 120.0;
+    this.currentBeatOffset = 0.0;
+
+    // Procedural synth scheduler
+    this.stepIdx = 0;
+    this.nextNoteTime = 0;
+    this.timerId = null;
+    this._loadPromise = null;
+  }
+
+  async init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.90;
+      this.master.connect(this.ctx.destination);
+
+      this.musicFilter = this.ctx.createBiquadFilter();
+      this.musicFilter.type = "lowpass";
+      this.musicFilter.frequency.value = 18000;
+      this.musicFilter.Q.value = 0.8;
+
+      this.musicBus = this.ctx.createGain();
+      this.musicBus.gain.value = 0.46;
+      this.musicBus.connect(this.musicFilter);
+      this.musicFilter.connect(this.master);
+
+      this.sfxBus = this.ctx.createGain();
+      this.sfxBus.gain.value = 0.94;
+      this.sfxBus.connect(this.master);
+
+      this.noiseBuf = this._makeNoiseBuffer(2.0);
+      this.perfAnchorCtx = this.ctx.currentTime;
+      this.perfAnchorPerf = performance.now() / 1000;
+    }
+    if (this.ctx.state === "suspended") {
+      try {
+        await this.ctx.resume();
+      } catch {
+        // Headless fallback
+      }
+    }
+    await this.preloadManifest();
+  }
+
+  async preloadManifest() {
+    if (this._loadPromise) return this._loadPromise;
+    this._loadPromise = (async () => {
+      try {
+        const r = await fetch("assets/audio/tracks.json", { cache: "no-store" });
+        if (r.ok) {
+          this.manifest = await r.json();
+          if (this.manifest.tracks) {
+            this.trackOrder = Object.keys(this.manifest.tracks);
+          }
+          if (this.manifest.defaultTrack && this.manifest.tracks?.[this.manifest.defaultTrack]) {
+            this.selectedTrackId = this.manifest.defaultTrack;
+          }
+        }
+      } catch {
+        // Keep DEFAULT_MANIFEST
+      }
+
+      if (!this.ctx) return;
+
+      const decodeSlot = async (file) => {
+        const resp = await fetch(`assets/audio/${file}`, { cache: "no-store" });
+        if (!resp.ok) return null;
+        const arr = await resp.arrayBuffer();
+        return this.ctx.decodeAudioData(arr);
+      };
+
+      const tracks = this.manifest.tracks || {};
+      const stingers = this.manifest.stingers || {};
+      await Promise.all([
+        ...Object.entries(tracks).map(async ([id, info]) => {
+          if (!info || !info.enabled || !info.file) return;
+          try {
+            const buffer = await decodeSlot(info.file);
+            if (buffer) this.trackBuffers[id] = { buffer, meta: info };
+          } catch {
+            // Unavailable asset falls back to synth seamlessly
+          }
+        }),
+        ...Object.entries(stingers).map(async ([id, info]) => {
+          if (!info || !info.enabled || !info.file) return;
+          try {
+            const buffer = await decodeSlot(info.file);
+            if (buffer) this.stingerBuffers[id] = buffer;
+          } catch {
+            // Unavailable stinger uses synth fallback
+          }
+        }),
+      ]);
+    })();
+    return this._loadPromise;
+  }
+
+  _nowSec() {
+    if (!this.ctx) return performance.now() / 1000;
+    if (this.ctx.state === "running") {
+      const c = this.ctx.currentTime;
+      this.perfAnchorCtx = c;
+      this.perfAnchorPerf = performance.now() / 1000;
+      return c;
+    }
+    return this.perfAnchorCtx + (performance.now() / 1000 - this.perfAnchorPerf);
+  }
+
+  getTrackMeta(id = this.selectedTrackId) {
+    return this.manifest.tracks?.[id] || DEFAULT_MANIFEST.tracks.bluegrass_120;
+  }
+
+  getTrackInfo() {
+    const meta = this.getTrackMeta();
+    const hasBuf = Boolean(this.trackBuffers[this.selectedTrackId]);
+    return {
+      id: this.selectedTrackId,
+      title: meta.title,
+      bpm: this.currentBpm,
+      beatOffset: this.currentBeatOffset,
+      usingAudioFile: hasBuf,
+      loadedAudioKeys: [...Object.keys(this.trackBuffers), ...Object.keys(this.stingerBuffers)],
+    };
+  }
+
+  getLoadedAudioKeys() {
+    return [...Object.keys(this.trackBuffers), ...Object.keys(this.stingerBuffers)];
+  }
+
+  selectTrack(id) {
+    if (!this.manifest.tracks?.[id]) return this.getTrackInfo();
+    this.selectedTrackId = id;
+    const meta = this.getTrackMeta(id);
+    this.currentBpm = Number(meta.bpm) || 120.0;
+    this.currentBeatOffset = Number(meta.beatOffset) || 0.0;
+    if (this.playing) this.startMusic();
+    return this.getTrackInfo();
+  }
+
+  cycleTrack() {
+    const idx = this.trackOrder.indexOf(this.selectedTrackId);
+    const next = this.trackOrder[(idx + 1) % this.trackOrder.length];
+    return this.selectTrack(next);
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    if (this.master && this.ctx) {
+      this.master.gain.setTargetAtTime(this.muted ? 0 : 0.90, this.ctx.currentTime, 0.03);
+    }
+    return this.muted;
+  }
+
+  setBreathHold(holding) {
+    this.breathHold = holding;
+    if (this.musicFilter && this.ctx) {
+      this.musicFilter.frequency.setTargetAtTime(holding ? 620 : 18000, this.ctx.currentTime, 0.07);
+    }
+  }
+
+  startMusic() {
+    if (!this.ctx) return;
+    this.stopMusic(true);
+    this.playing = true;
+
+    const meta = this.getTrackMeta();
+    this.currentBpm = Number(meta.bpm) || 120.0;
+    this.currentBeatOffset = Number(meta.beatOffset) || 0.0;
+
+    const now = this._nowSec();
+    const loaded = this.trackBuffers[this.selectedTrackId];
+    if (loaded) {
+      const startAt = this.ctx.state === "running" ? this.ctx.currentTime + 0.04 : now + 0.04;
+      const src = this.ctx.createBufferSource();
+      src.buffer = loaded.buffer;
+      src.loop = meta.loop !== false;
+      src.connect(this.musicBus);
+      src.start(startAt);
+      this.activeBedSource = src;
+      this.trackStartTime = startAt;
+      return;
+    }
+
+    // Procedural sample-locked synth (80 BPM Blues default when blues_80 selected or no WAV loaded)
+    this.trackStartTime = now + 0.04;
+    this.stepIdx = 0;
+    this.nextNoteTime = this.trackStartTime;
+    this.timerId = setInterval(() => this._scheduleSynthSteps(), 30);
+  }
+
+  stopMusic(keepFlag = false) {
+    if (!keepFlag) this.playing = false;
+    if (this.timerId) {
+      clearInterval(this.timerId);
+      this.timerId = null;
+    }
+    if (this.activeBedSource) {
+      try {
+        this.activeBedSource.stop();
+      } catch {
+        // ignore stopped buffer
+      }
+      this.activeBedSource = null;
+    }
+    this._clearFinale();
+  }
+
+  // Cancels any pending/active victory finale (timer, stinger, looping full song) and invalidates its epoch token.
+  _clearFinale() {
+    this.finaleEpoch += 1;
+    if (this.finaleTimerId) {
+      clearTimeout(this.finaleTimerId);
+      this.finaleTimerId = null;
+    }
+    for (const key of ["finaleSongSource", "activeFinaleSource"]) {
+      if (this[key]) {
+        try {
+          this[key].stop();
+        } catch {
+          // ignore stopped buffer
+        }
+        this[key] = null;
+      }
+    }
+  }
+
+  getBeatState(windowMs = 115) {
+    const bpm = this.currentBpm || 120.0;
+    const beatDur = 60.0 / bpm;
+    const now = this._nowSec();
+    const elapsed = Math.max(0, now - this.trackStartTime - (this.currentBeatOffset || 0));
+    const beatFloat = elapsed / beatDur;
+    const beatIndex = Math.round(beatFloat);
+    const signedErrMs = (beatFloat - beatIndex) * beatDur * 1000.0;
+    const errMs = Math.abs(signedErrMs);
+    const phase = ((beatFloat % 1) + 1) % 1;
+    const barBeat = (Math.floor(beatFloat) % 4) + 1;
+    // Sharp visual pulse on every stomp (peaks at phase 0 or 1, decays rapidly)
+    const distFromStomp = Math.min(phase, 1.0 - phase);
+    const pulse = Math.max(0, 1.0 - distFromStomp * 5.2);
+
+    return {
+      bpm,
+      beatDur,
+      elapsed,
+      beatFloat,
+      beatIndex,
+      signedErrMs,
+      errMs,
+      phase,
+      barBeat,
+      pulse,
+      inWindow: errMs <= windowMs,
+      isPerfect: errMs <= 55,
+    };
+  }
+
+  _scheduleSynthSteps() {
+    if (!this.ctx || !this.playing) return;
+    const stepDur = 60.0 / (this.currentBpm || 80.0) / 2.0; // eighth notes synced exactly to beatIndex!
+    while (this.nextNoteTime < this.ctx.currentTime + 0.14) {
+      this._playBandStep(this.stepIdx, this.nextNoteTime, stepDur);
+      this.stepIdx += 1;
+      this.nextNoteTime = this.trackStartTime + this.stepIdx * stepDur;
+    }
+  }
+
+  _playBandStep(step, t, stepDur) {
+    const s = step % 32;
+    const bar = Math.floor(s / 8);
+    const roots = [82.41, 82.41, 98.0, 110.0]; // E2 -> G2 -> A2 outlaw stomp blues
+    const r = roots[bar % roots.length];
+    const sub = s % 8;
+
+    // Strong chain-gang stomp on EVERY beat (sub 0, 2, 4, 6)!
+    if (sub % 2 === 0) {
+      this._kick(t, sub === 0 ? 0.56 : 0.42);
+    }
+    if (sub === 2 || sub === 6) {
+      this._snareClink(t, 0.24);
+    }
+    if (sub === 0 || sub === 2 || sub === 5 || sub === 7) {
+      const mul = sub === 5 ? 1.5 : sub === 7 ? 1.335 : 1.0;
+      this._bassNote(t, r * mul, stepDur * 0.9, 0.30);
+    }
+    const lick = [
+      329.63, null, 392.0, 440.0, 466.16, 440.0, 392.0, null,
+      329.63, 293.66, 329.63, null, 440.0, 466.16, 392.0, 329.63,
+      392.0, null, 440.0, 493.88, 587.33, null, 493.88, 440.0,
+      466.16, 440.0, 392.0, null, 329.63, 293.66, 246.94, 329.63,
+    ];
+    const freq = lick[s];
+    if (freq) {
+      this._slideGuitar(t, freq * 0.94, freq, stepDur * 1.1, 0.16);
+    }
+  }
+
+  _duckMusic(levelMul, holdSec) {
+    if (!this.musicBus || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    this.musicBus.gain.cancelScheduledValues(t);
+    this.musicBus.gain.setTargetAtTime(0.46 * levelMul, t, 0.02);
+    this.musicBus.gain.setTargetAtTime(0.46, t + holdSec, 0.18);
+  }
+
+  _playBufferStinger(buf, prevKey, gain = 1.0, playbackRate = 1.0) {
+    if (this[prevKey]) {
+      try {
+        this[prevKey].stop();
+      } catch {
+        // ignore
+      }
+      this[prevKey] = null;
+    }
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.value = playbackRate;
+    const g = this.ctx.createGain();
+    g.gain.value = gain;
+    src.connect(g);
+    g.connect(this.sfxBus);
+    src.start(0);
+    this[prevKey] = src;
+    return src;
+  }
+
+  // ---- Gameplay & Rhythm SFX ----
+  playRifleShot() {
+    if (!this.ctx || this.muted) return;
+    const t = this.ctx.currentTime;
+
+    const sub = this.ctx.createOscillator();
+    const sg = this.ctx.createGain();
+    sub.type = "triangle";
+    sub.frequency.setValueAtTime(170, t);
+    sub.frequency.exponentialRampToValueAtTime(34, t + 0.18);
+    sg.gain.setValueAtTime(0.88, t);
+    sg.gain.exponentialRampToValueAtTime(0.001, t + 0.21);
+    sub.connect(sg);
+    sg.connect(this.sfxBus);
+    sub.start(t);
+    sub.stop(t + 0.22);
+
+    const n = this.ctx.createBufferSource();
+    n.buffer = this.noiseBuf;
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(4800, t);
+    lp.frequency.exponentialRampToValueAtTime(360, t + 0.42);
+    const ng = this.ctx.createGain();
+    ng.gain.setValueAtTime(0.72, t);
+    ng.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+    n.connect(lp);
+    lp.connect(ng);
+    ng.connect(this.sfxBus);
+    n.start(t);
+    n.stop(t + 0.46);
+  }
+
+  playBoltReload() {
+    if (!this.ctx || this.muted) return;
+    const t = this.ctx.currentTime;
+    [0, 0.13, 0.28].forEach((offset, i) => {
+      const n = this.ctx.createBufferSource();
+      n.buffer = this.noiseBuf;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = [2400, 3100, 1900][i];
+      bp.Q.value = 4.5;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.28, t + offset);
+      g.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.08);
+      n.connect(bp);
+      bp.connect(g);
+      g.connect(this.sfxBus);
+      n.start(t + offset);
+      n.stop(t + offset + 0.09);
+    });
+  }
+
+  playEmptyClick() {
+    if (!this.ctx || this.muted) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = "square";
+    osc.frequency.setValueAtTime(980, t);
+    g.gain.setValueAtTime(0.18, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+    osc.connect(g);
+    g.connect(this.sfxBus);
+    osc.start(t);
+    osc.stop(t + 0.05);
+  }
+
+  playBootyPop() {
+    if (!this.ctx || this.muted) return;
+    const t = this.ctx.currentTime;
+    // Crisp banjo-snap + slapstick pop confirming Beat 1 Booty prime!
+    [523.25, 783.99].forEach((freq, i) => {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, t + i * 0.04);
+      g.gain.setValueAtTime(0.35, t + i * 0.04);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.04 + 0.14);
+      osc.connect(g);
+      g.connect(this.sfxBus);
+      osc.start(t + i * 0.04);
+      osc.stop(t + i * 0.04 + 0.15);
+    });
+  }
+
+  playSmooveShout(combo = 1) {
+    if (!this.ctx || this.muted) return;
+    this._duckMusic(0.48, 0.95);
+
+    // Rotating pool of sliced "SMOOVE OFF!" hits: never the same clip twice in a row.
+    const pool = ["smoove_1", "smoove_2", "smoove_3", "smoove_4", "smoove_5", "smoove_6"].filter(
+      (k) => this.stingerBuffers[k]
+    );
+    // Subtle musical energy lift as the combo builds (up to +7.2%).
+    const rate = 1.0 + Math.min(Math.max(combo - 1, 0), 4) * 0.018;
+    if (pool.length) {
+      let candidates = pool.filter((k) => k !== this.lastShoutKey);
+      if (!candidates.length) candidates = pool;
+      let pickedKey;
+      const big = candidates.filter((k) => k === "smoove_4" || k === "smoove_6");
+      if (combo >= 4 && big.length && Math.random() < 0.7) {
+        pickedKey = big[Math.floor(Math.random() * big.length)];
+      } else {
+        pickedKey = candidates[Math.floor(Math.random() * candidates.length)];
+      }
+      this.lastShoutKey = pickedKey;
+      this._playBufferStinger(this.stingerBuffers[pickedKey], "activeShoutSource", 1.15, rate);
+      return;
+    }
+    if (this.stingerBuffers.shout) {
+      this.lastShoutKey = "shout";
+      this._playBufferStinger(this.stingerBuffers.shout, "activeShoutSource", 1.15, rate);
+      return;
+    }
+    const t = this.ctx.currentTime;
+    const ping = this.ctx.createOscillator();
+    const pg = this.ctx.createGain();
+    ping.type = "triangle";
+    ping.frequency.setValueAtTime(1480 + Math.min(combo, 6) * 100, t + 0.02);
+    ping.frequency.exponentialRampToValueAtTime(920, t + 0.34);
+    pg.gain.setValueAtTime(0.45, t + 0.02);
+    pg.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+    ping.connect(pg);
+    pg.connect(this.sfxBus);
+    ping.start(t + 0.02);
+    ping.stop(t + 0.38);
+  }
+
+  playBootyComboChorus() {
+    if (!this.ctx || this.muted) return;
+    const buf = this.stingerBuffers.gospel_combo || this.stingerBuffers.combo;
+    this._duckMusic(0.35, buf ? Math.min(3.6, buf.duration * 0.9) : 1.6);
+    if (buf) {
+      this._playBufferStinger(buf, "activeShoutSource", 1.15);
+      return;
+    }
+    const t = this.ctx.currentTime;
+    [392.0, 493.88, 587.33, 783.99].forEach((f, idx) => {
+      this._slideGuitar(t + idx * 0.05, f * 0.9, f, 0.5, 0.25);
+    });
+  }
+
+  playWigDoublePop(combo = 1) {
+    if (!this.ctx || this.muted) return;
+    const buf = this.stingerBuffers.smoove_clean || this.stingerBuffers.smoove_6 || this.stingerBuffers.shout;
+    if (buf) {
+      this._duckMusic(0.4, Math.min(2.8, buf.duration * 0.85));
+      this._playBufferStinger(buf, "activeShoutSource", 1.15);
+      return;
+    }
+    this._duckMusic(0.4, 1.6);
+    const t = this.ctx.currentTime;
+    [392.0, 493.88, 587.33, 783.99].forEach((f, idx) => {
+      this._slideGuitar(t + idx * 0.05, f * 0.9, f, 0.5, 0.25);
+    });
+  }
+
+  playVictoryFinale() {
+    this.stopMusic(); // stops bed, synth timer, and any previous finale timer/song
+    if (!this.ctx) return;
+    const epoch = this.finaleEpoch;
+    const buf = this.stingerBuffers.smoove_finale || this.stingerBuffers.combo || this.stingerBuffers.shout;
+
+    if (buf) {
+      if (!this.muted) this._playBufferStinger(buf, "activeFinaleSource", 1.15);
+    } else if (!this.muted) {
+      const t = this.ctx.currentTime;
+      [392.0, 493.88, 587.33, 783.99, 987.77].forEach((f, idx) => {
+        this._slideGuitar(t + idx * 0.09, f * 0.9, f, 0.9, 0.28);
+      });
+    }
+
+    // After the flourish, ease the full song in on the music bus (looping). The epoch token makes sure a
+    // NEW SHIFT / restart in the meantime (startMusic -> stopMusic -> _clearFinale) cancels this.
+    const full = this.trackBuffers.bluegrass_full;
+    if (!full) return;
+    const delayMs = Math.max(4.4, (buf ? buf.duration : 4.8) - 0.55) * 1000;
+    this.finaleTimerId = setTimeout(() => {
+      this.finaleTimerId = null;
+      if (!this.ctx || epoch !== this.finaleEpoch || this.playing) return;
+      const t = this.ctx.currentTime;
+      const src = this.ctx.createBufferSource();
+      src.buffer = full.buffer;
+      src.loop = true;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(1.0, t + 1.2);
+      src.connect(g);
+      g.connect(this.musicBus);
+      src.start(t + 0.02);
+      this.finaleSongSource = src;
+    }, delayMs);
+  }
+
+  playSourMiss() {
+    if (!this.ctx || this.muted) return;
+    this._duckMusic(0.72, 0.75);
+    if (this.stingerBuffers.miss) {
+      this._playBufferStinger(this.stingerBuffers.miss, "activeMissSource", 0.95);
+      return;
+    }
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(195, t);
+    osc.frequency.exponentialRampToValueAtTime(78, t + 0.35);
+    g.gain.setValueAtTime(0.28, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+    osc.connect(g);
+    g.connect(this.sfxBus);
+    osc.start(t);
+    osc.stop(t + 0.4);
+  }
+
+  playItsOver() {
+    if (!this.ctx || this.muted) return;
+    if (this.stingerBuffers.miss) {
+      this._playBufferStinger(this.stingerBuffers.miss, "activeMissSource", 0.95);
+      return;
+    }
+    const t = this.ctx.currentTime;
+    [[392.0, 0.0, 0.32], [349.23, 0.34, 0.32], [311.13, 0.68, 0.35], [246.94, 1.05, 0.9]].forEach(
+      ([f, dt, d]) => this._slideGuitar(t + dt, f * 1.05, f, d, 0.26)
+    );
+  }
+
+  _makeNoiseBuffer(sec) {
+    const len = Math.floor(this.ctx.sampleRate * sec);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
+  _kick(t, vol) {
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(125, t);
+    osc.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    osc.connect(g);
+    g.connect(this.musicBus);
+    osc.start(t);
+    osc.stop(t + 0.19);
+  }
+
+  _snareClink(t, vol) {
+    const n = this.ctx.createBufferSource();
+    n.buffer = this.noiseBuf;
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(1750, t);
+    bp.Q.value = 1.6;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+    n.connect(bp);
+    bp.connect(g);
+    g.connect(this.musicBus);
+    n.start(t);
+    n.stop(t + 0.12);
+  }
+
+  _bassNote(t, freq, dur, vol) {
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(420, t);
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(lp);
+    lp.connect(g);
+    g.connect(this.musicBus);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  _slideGuitar(t, f0, f1, dur, vol) {
+    const osc = this.ctx.createOscillator();
+    const bp = this.ctx.createBiquadFilter();
+    const g = this.ctx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(f0, t);
+    osc.frequency.exponentialRampToValueAtTime(f1, t + 0.07);
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(1150, t);
+    bp.Q.value = 2.1;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(bp);
+    bp.connect(g);
+    g.connect(this.musicBus);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+}

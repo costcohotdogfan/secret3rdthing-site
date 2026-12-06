@@ -1,0 +1,33 @@
+---
+import { GAME, STUDIO } from '../../data/launch';
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{GAME.title} Official Trailer | {STUDIO.name}</title>
+  <meta name="robots" content="noindex" />
+  <link rel="canonical" href={`${STUDIO.url}/games/wolfepstein-3d/`} />
+  <meta http-equiv="refresh" content="0;url=/games/wolfepstein-3d/" />
+  <style>
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      background: #0D0D0D;
+      color: #F2F0E8;
+      font-family: system-ui, sans-serif;
+    }
+    a {
+      color: #F4D31A;
+      text-underline-offset: 3px;
+    }
+  </style>
+</head>
+<body>
+  <p><a href="/games/wolfepstein-3d/">Watch {GAME.title} Trailer</a></p>
+</body>
+</html>

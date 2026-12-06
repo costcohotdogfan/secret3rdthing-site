@@ -8,6 +8,7 @@ export default defineConfig({
     sitemap({
       filter: (page) =>
         !page.endsWith('/play/') &&
+        !page.endsWith('/watch/') &&
         !page.endsWith('/subscribe/') &&
         !page.includes('/play-reasonable-man/'),
     }),
