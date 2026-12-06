@@ -809,6 +809,85 @@ export class SoundEngine {
     });
   }
 
+  playCasinoJackpot(streak = 3) {
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+
+    // 1. Mechanical slot-reel click burst on high streaks (5+)
+    if (streak >= 5) {
+      for (let i = 0; i < 3; i++) {
+        const ct = now + i * 0.042;
+        const n = this.ctx.createBufferSource();
+        n.buffer = this.noiseBuf;
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.setValueAtTime(2200, ct);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.14, ct);
+        g.gain.exponentialRampToValueAtTime(0.001, ct + 0.028);
+        n.connect(hp);
+        hp.connect(g);
+        g.connect(this.sfxBus);
+        n.start(ct);
+        n.stop(ct + 0.032);
+      }
+    }
+
+    // 2. Rising metallic slot-bell arpeggio tuned to the streak tier
+    const chords = {
+      3: [1046.5, 1318.5, 1568.0],
+      4: [1174.7, 1480.0, 1760.0, 2349.3],
+      5: [1318.5, 1661.2, 1975.5, 2349.3, 2637.0],
+      6: [1396.9, 1760.0, 2093.0, 2349.3, 2793.8, 3520.0],
+    };
+    const notes = streak >= 7
+      ? [784.0, 987.8, 1174.7, 1568.0, 1975.5, 2349.3, 3136.0]
+      : chords[Math.max(3, Math.min(6, streak))];
+    const baseGain = streak >= 7 ? 0.16 : streak >= 5 ? 0.14 : 0.12;
+
+    notes.forEach((freq, i) => {
+      const nt = now + i * 0.052;
+      const fund = this.ctx.createOscillator();
+      const harm = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      fund.type = "sine";
+      harm.type = "triangle";
+      fund.frequency.setValueAtTime(freq, nt);
+      harm.frequency.setValueAtTime(freq * 2.0, nt);
+      const hg = this.ctx.createGain();
+      hg.gain.value = 0.28;
+      g.gain.setValueAtTime(0.0001, nt);
+      g.gain.linearRampToValueAtTime(baseGain, nt + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.001, nt + (streak >= 7 ? 0.42 : 0.28));
+      fund.connect(g);
+      harm.connect(hg);
+      hg.connect(g);
+      g.connect(this.sfxBus);
+      fund.start(nt);
+      harm.start(nt);
+      fund.stop(nt + 0.44);
+      harm.stop(nt + 0.44);
+    });
+
+    // 3. Staggered coin-tray clinks spilling after the bell chime
+    const coinCount = streak >= 7 ? 16 : streak === 6 ? 12 : streak === 5 ? 9 : streak === 4 ? 6 : 4;
+    for (let c = 0; c < coinCount; c++) {
+      const ct = now + 0.14 + c * 0.044;
+      const cf = 2500 + ((c * 397 + streak * 173) % 1900);
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(cf, ct);
+      osc.frequency.exponentialRampToValueAtTime(cf * 1.18, ct + 0.045);
+      g.gain.setValueAtTime(0.09, ct);
+      g.gain.exponentialRampToValueAtTime(0.001, ct + 0.085);
+      osc.connect(g);
+      g.connect(this.sfxBus);
+      osc.start(ct);
+      osc.stop(ct + 0.09);
+    }
+  }
+
   playVictoryFinale() {
     this.stopMusic(); // stops bed, synth timer, and any previous finale timer/song
     if (!this.ctx) return;

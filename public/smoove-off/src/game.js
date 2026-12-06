@@ -39,6 +39,32 @@ function getRank(hats, combos) {
   return "COAL INTERN";
 }
 
+function getStreakTier(streak) {
+  if (streak < 3) return null;
+  if (streak === 3) {
+    return { tier: 3, reels: "🍒 🍒 🍒", title: "TRIPLE CHERRY!", bonus: 300, perk: "", coins: 14, shower: false, scopeLabel: "🍒 3 STREAK" };
+  }
+  if (streak === 4) {
+    return { tier: 4, reels: "💎 💎 💎", title: "FOUR OF A KIND!", bonus: 600, perk: "+1 SHELL", coins: 22, shower: false, scopeLabel: "💎 4 OF A KIND" };
+  }
+  if (streak === 5) {
+    return { tier: 5, reels: "🔔 🔔 🔔", title: "HIGH ROLLER!", bonus: 1000, perk: "FULL RELOAD!", coins: 32, shower: false, scopeLabel: "🔔 5 HIGH ROLLER" };
+  }
+  if (streak === 6) {
+    return { tier: 6, reels: "💰 💰 💰", title: "MEGA JACKPOT!", bonus: 1600, perk: "FULL RELOAD!", coins: 44, shower: true, scopeLabel: "💰 6 JACKPOT" };
+  }
+  return {
+    tier: 7,
+    reels: "7️⃣ 7️⃣ 7️⃣",
+    title: streak === 7 ? "LUCKY 777 FEVER!!" : `777 JACKPOT ×${streak}!!`,
+    bonus: 2500 + (streak - 7) * 500,
+    perk: "FULL RELOAD!",
+    coins: 58,
+    shower: true,
+    scopeLabel: streak === 7 ? "777 FEVER!!" : `777 ×${streak}!!`,
+  };
+}
+
 class SmooveOffGame {
   constructor() {
     this.canvas = document.getElementById("gameCanvas");
@@ -54,6 +80,8 @@ class SmooveOffGame {
     // UI elements
     this.hudScore = document.getElementById("hudScore");
     this.hudCombo = document.getElementById("hudCombo");
+    this.hudStreakChip = document.getElementById("hudStreakChip");
+    this.hudStreak = document.getElementById("hudStreak");
     this.hudWave = document.getElementById("hudWave");
     this.hudStrikes = document.getElementById("hudStrikes");
     this.hudBeatChip = document.getElementById("hudBeatChip");
@@ -65,6 +93,10 @@ class SmooveOffGame {
     this.bandBadgeStart = document.getElementById("bandBadgeStart");
     this.titleOverlay = document.getElementById("titleOverlay");
     this.calloutEl = document.getElementById("calloutBanner");
+    this.casinoMarqueeEl = document.getElementById("casinoMarquee");
+    this.casinoReelsEl = document.getElementById("casinoReels");
+    this.casinoTextEl = document.getElementById("casinoText");
+    this.casinoPayoutEl = document.getElementById("casinoPayout");
 
     this.bountyDialog = document.getElementById("bountyDialog");
     this.bountyGrid = document.getElementById("bountyGrid");
@@ -81,8 +113,15 @@ class SmooveOffGame {
     this.mode = "rhythm"; // "rhythm" | "endless" | "free"
     this.enabledRoster = new Set(CHARACTERS.map((c) => c.id));
     this.score = 0;
+    this.displayScore = 0;
+    this.scorePopTimer = 0;
     this.combo = 1;
     this.bestCombo = 1;
+    this.streak = 0;
+    this.bestStreak = 0;
+    this.casinoBonusTotal = 0;
+    this.casinoTimer = 0;
+    this.feverGlow = 0;
     this.hatsKnocked = 0;
     this.bootyPops = 0;
     this.bootyHeadCombos = 0;
@@ -115,6 +154,7 @@ class SmooveOffGame {
     this.targets = [];
     this.flyingHats = [];
     this.particles = [];
+    this.coins = [];
     this.tracers = [];
     this.bubbles = [];
     this.embers = Array.from({ length: 42 }, () => this._newEmber(true));
@@ -460,8 +500,15 @@ class SmooveOffGame {
     this.titleOverlay.classList.add("hidden");
     this.state = "playing";
     this.score = 0;
+    this.displayScore = 0;
+    this.scorePopTimer = 0;
     this.combo = 1;
     this.bestCombo = 1;
+    this.streak = 0;
+    this.bestStreak = 0;
+    this.casinoBonusTotal = 0;
+    this.casinoTimer = 0;
+    this.feverGlow = 0;
     this.hatsKnocked = 0;
     this.bootyPops = 0;
     this.bootyHeadCombos = 0;
@@ -479,13 +526,15 @@ class SmooveOffGame {
     this.targets = [];
     this.flyingHats = [];
     this.particles = [];
+    this.coins = [];
     this.tracers = [];
     this.bubbles = [];
     this.historyEmoji = [];
     this.spawnSeq = 0;
     this.spawnTimer = 0.25;
     this.slowMoTimer = 0;
-    this.speedTier = 0;
+    this.casinoMarqueeEl.className = "";
+    this.casinoMarqueeEl.dataset.tier = "0";
     this._setBreath(false);
 
     this.sound.bootyVoiceCount = 0;
@@ -718,7 +767,7 @@ class SmooveOffGame {
     this.ammo -= 1;
     if (this.ammo === 0) {
       setTimeout(() => {
-        if (this.state === "playing") this.startReload();
+        if (this.state === "playing" && this.ammo === 0) this.startReload();
       }, 220);
     }
 
@@ -736,6 +785,7 @@ class SmooveOffGame {
     if (isRhythmMode && !beat.inWindow) {
       this.offBeatMisses += 1;
       this.combo = 1;
+      this.streak = 0;
       this.sound.playSourMiss("offbeat");
       this.tracers.push({ x0: WORLD_W * 0.78, y0: WORLD_H * 0.94, x1: wx + (Math.random() - 0.5) * 140, y1: wy - 95, life: 0.22 });
       this._spawnSparks(wx, wy, 10, "#ff5544");
@@ -785,6 +835,7 @@ class SmooveOffGame {
 
     if (!resolved) {
       this.combo = 1;
+      this.streak = 0;
       this.sound.playSourMiss("whiff");
       this.historyEmoji.push("💨");
       this._spawnSparks(wx, wy, 10, "#ffaa44");
@@ -816,6 +867,7 @@ class SmooveOffGame {
     });
     this.historyEmoji.push("🍑");
     this._showCallout("1/2 BOOTY POP! NEXT BEAT → HAT!", false);
+    this._registerStreakHit(wx, wy);
   }
 
   _launchHeadgear(img, box, hb, wx, t, life = 2.3) {
@@ -870,6 +922,7 @@ class SmooveOffGame {
       this.bubbles.push({ x: t.x, y: t.y - t.h * 1.06, text: line, pts: `+${pts}`, good: true, life: 1.4 });
       this.historyEmoji.push(t.char.emoji);
       this._showCallout(`${line}  +${pts}`, false);
+      this._registerStreakHit(wx, wy);
       return;
     }
 
@@ -899,6 +952,7 @@ class SmooveOffGame {
       this.bubbles.push({ x: t.x, y: t.y - t.h * 1.06, text: line, pts: `+${pts}`, good: true, life: 1.4 });
       this.historyEmoji.push(t.char.emoji);
       this._showCallout(`${line}  +${pts}`, false);
+      this._registerStreakHit(wx, wy);
       return;
     }
 
@@ -971,10 +1025,12 @@ class SmooveOffGame {
       isHeadFinal ? `👑🤯` : isBootyCombo ? `🍑${t.char.emoji}` : isWigFinal ? `${t.char.emoji}💇` : t.char.emoji
     );
     this._showCallout(`${line}  +${pts}`, false);
+    this._registerStreakHit(wx, wy);
   }
 
   _handleBodyStrike(t, wx, wy) {
     this.combo = 1;
+    this.streak = 0;
     this.strikes += 1;
     t.bootyPrimed = false;
     this.sound.playSourMiss("strike");
@@ -1004,6 +1060,85 @@ class SmooveOffGame {
     this.calloutTimer = 1.35;
   }
 
+  _registerStreakHit(wx, wy) {
+    this.streak += 1;
+    this.bestStreak = Math.max(this.bestStreak, this.streak);
+    const reward = getStreakTier(this.streak);
+    if (!reward) return;
+
+    this.score += reward.bonus;
+    this.casinoBonusTotal += reward.bonus;
+    this.scorePopTimer = 0.35;
+    if (this.streak === 4) {
+      this.ammo = Math.min(MAX_AMMO, this.ammo + 1);
+      if (this.ammo >= MAX_AMMO) this.reloadTimer = 0;
+    } else if (this.streak >= 5) {
+      this.ammo = MAX_AMMO;
+      this.reloadTimer = 0;
+    }
+
+    this.sound.playCasinoJackpot(this.streak);
+    this._spawnCoins(wx, wy, reward.coins, reward.shower);
+
+    this.casinoReelsEl.textContent = reward.reels;
+    this.casinoTextEl.textContent = reward.title;
+    this.casinoPayoutEl.textContent = `+${reward.bonus.toLocaleString()}${reward.perk ? " · " + reward.perk : ""}`;
+    this.casinoMarqueeEl.dataset.tier = String(reward.tier);
+    this.casinoMarqueeEl.className = "show";
+    this.casinoTimer = reward.tier >= 7 ? 2.15 : 1.65;
+    if (this.streak >= 7) this.feverGlow = 1.0;
+
+    this.bubbles.push({
+      x: wx + 46,
+      y: wy + 18,
+      text: `+${reward.bonus}`,
+      pts: `+${reward.bonus.toLocaleString()} ${reward.reels.split(" ")[0]}`,
+      good: true,
+      life: 1.4,
+    });
+  }
+
+  _spawnCoins(wx, wy, count, showerFromTop = false) {
+    const burstCount = showerFromTop ? Math.ceil(count * 0.6) : count;
+    const kinds = ["coin", "coin", "coin", "chip", "gem"];
+    for (let i = 0; i < burstCount; i++) {
+      const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.9;
+      const spd = 340 + Math.random() * 440;
+      this.coins.push({
+        kind: kinds[Math.floor(Math.random() * kinds.length)],
+        x: wx + (Math.random() - 0.5) * 32,
+        y: wy + (Math.random() - 0.5) * 20,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 120,
+        r: 9 + Math.random() * 6,
+        spin: Math.random() * Math.PI * 2,
+        vspin: (Math.random() < 0.5 ? 1 : -1) * (10 + Math.random() * 10),
+        rot: (Math.random() - 0.5) * 0.6,
+        life: 1.3 + Math.random() * 0.7,
+        maxLife: 2.0,
+      });
+    }
+    if (showerFromTop) {
+      const { camX, camY, viewW } = this._getCameraRect();
+      const showerCount = count - burstCount;
+      for (let i = 0; i < showerCount; i++) {
+        this.coins.push({
+          kind: i % 4 === 0 ? "gem" : i % 3 === 0 ? "chip" : "coin",
+          x: camX + Math.random() * viewW,
+          y: camY - 20 + Math.random() * 60,
+          vx: (Math.random() - 0.5) * 90,
+          vy: 140 + Math.random() * 180,
+          r: 10 + Math.random() * 6,
+          spin: Math.random() * Math.PI * 2,
+          vspin: (Math.random() < 0.5 ? 1 : -1) * (12 + Math.random() * 8),
+          rot: (Math.random() - 0.5) * 0.5,
+          life: 1.5 + Math.random() * 0.6,
+          maxLife: 2.1,
+        });
+      }
+    }
+  }
+
   _spawnSparks(x, y, count, color) {
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * Math.PI * 2;
@@ -1023,6 +1158,10 @@ class SmooveOffGame {
 
   _endShift(reason, isVictory = false) {
     this.state = "gameover";
+    this.displayScore = this.score;
+    this.casinoTimer = 0;
+    this.casinoMarqueeEl.className = "";
+    this._syncHud();
     const won = isVictory || this.hatsKnocked >= 8;
     if (won) {
       this.sound.playVictoryFinale(); // stops the bed itself, then eases the full song in
@@ -1054,19 +1193,25 @@ class SmooveOffGame {
     document.getElementById("repHats").textContent = String(this.hatsKnocked);
     document.getElementById("repCombos").textContent = String(this.bootyHeadCombos);
     document.getElementById("repBeatAcc").textContent = `${beatAcc}%`;
+    document.getElementById("repStreak").textContent = String(this.bestStreak);
     document.getElementById("repRank").textContent = rank;
-    document.getElementById("repBestLine").textContent = `PERSONAL BEST: ${prevBest.toLocaleString()}  ·  AIM ACCURACY: ${aimAcc}%`;
+    document.getElementById("repBestLine").textContent =
+      `PERSONAL BEST: ${prevBest.toLocaleString()}  ·  AIM: ${aimAcc}%  ·  CASINO: +${this.casinoBonusTotal.toLocaleString()}`;
 
     const bar = this.historyEmoji.slice(0, 14).join(" ") || "💨";
     document.getElementById("sharePreview").textContent =
-      `SMOOVE OFF: RHYTHM SNIPER (${Math.round(this.sound.currentBpm)} BPM)\n${bar}\nSCORE: ${this.score.toLocaleString()} | ${this.hatsKnocked} HATS | ${this.bootyHeadCombos} BOOTY→HAT 3x | ON-BEAT: ${beatAcc}%`;
+      `SMOOVE OFF: RHYTHM SNIPER (${Math.round(this.sound.currentBpm)} BPM)\n${bar}\nSCORE: ${this.score.toLocaleString()} | ${this.hatsKnocked} HATS | STREAK ${this.bestStreak} (+${this.casinoBonusTotal.toLocaleString()}) | ON-BEAT: ${beatAcc}%`;
 
     if (!this.reportDialog.open) this.reportDialog.showModal();
   }
 
   _syncHud() {
-    this.hudScore.textContent = this.score.toLocaleString();
+    this.hudScore.textContent = Math.round(this.displayScore).toLocaleString();
+    this.hudScore.classList.toggle("pop", this.scorePopTimer > 0);
     this.hudCombo.textContent = `x${this.combo}`;
+    const tier = this.streak >= 7 ? 7 : this.streak >= 3 ? this.streak : 0;
+    this.hudStreakChip.dataset.tier = String(tier);
+    this.hudStreak.textContent = this.streak >= 7 ? `${this.streak} 🎰` : this.streak >= 3 ? `${this.streak} 🔥` : String(this.streak);
     const w = this._getCurrentWave();
     this.hudWave.textContent = this.mode === "free" ? `FREE · W${w.wave}` : `W${w.wave} · ${Math.ceil(this.waveTimeLeft)}s`;
     this.hudStrikes.textContent = `${this.strikes} / ${MAX_STRIKES}`;
@@ -1094,6 +1239,21 @@ class SmooveOffGame {
     if (this.calloutTimer > 0) {
       this.calloutTimer -= rawDt;
       if (this.calloutTimer <= 0) this.calloutEl.className = "";
+    }
+    if (this.casinoTimer > 0) {
+      this.casinoTimer -= rawDt;
+      if (this.casinoTimer <= 0) {
+        this.casinoMarqueeEl.className = "";
+        this.casinoMarqueeEl.dataset.tier = "0";
+      }
+    }
+    if (this.scorePopTimer > 0) this.scorePopTimer = Math.max(0, this.scorePopTimer - rawDt);
+    if (this.feverGlow > 0) this.feverGlow = Math.max(0, this.feverGlow - rawDt * 0.45);
+    if (this.displayScore < this.score) {
+      const diff = this.score - this.displayScore;
+      this.displayScore = diff < 2 ? this.score : this.displayScore + Math.ceil(diff * Math.min(1, rawDt * 12));
+    } else if (this.displayScore > this.score) {
+      this.displayScore = this.score;
     }
 
     if (this.state !== "playing") return;
@@ -1255,6 +1415,16 @@ class SmooveOffGame {
       p.vy += 650 * dt;
       p.life -= rawDt;
       if (p.life <= 0) this.particles.splice(i, 1);
+    }
+
+    for (let i = this.coins.length - 1; i >= 0; i--) {
+      const c = this.coins[i];
+      c.x += c.vx * dt;
+      c.y += c.vy * dt;
+      c.vy += 980 * dt;
+      c.spin += c.vspin * rawDt;
+      c.life -= rawDt;
+      if (c.life <= 0) this.coins.splice(i, 1);
     }
 
     for (let i = this.tracers.length - 1; i >= 0; i--) {
@@ -1635,6 +1805,7 @@ class SmooveOffGame {
       wc.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       wc.fill();
     }
+    this._drawCoins(wc);
     for (const e of this.embers) {
       wc.globalAlpha = e.alpha;
       wc.fillStyle = "#ff9d3b";
@@ -1763,6 +1934,9 @@ class SmooveOffGame {
       ctx.arc(crossSx, crossSy, scopeR + 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * this.breathStamina);
       ctx.stroke();
 
+      // Vegas Casino Bling ring + streak pill when streak >= 3
+      this._drawScopeBling(ctx, crossSx, crossSy, scopeR, timeSec);
+
       // Bar Beat Pips (1 · 2 · 3 · 4) + Telemetry readout below scope
       ctx.save();
       ctx.fillStyle = "rgba(8,10,16,0.84)";
@@ -1793,8 +1967,118 @@ class SmooveOffGame {
       ctx.strokeStyle = "rgba(255, 205, 86, 0.72)";
       ctx.lineWidth = 10;
       ctx.strokeRect(5, 5, this.cw - 10, this.ch - 10);
+    } else if (this.streak >= 7 || this.feverGlow > 0.05) {
+      const ga = 0.42 + 0.25 * (0.5 + 0.5 * Math.sin(timeSec * 4.5));
+      ctx.strokeStyle = `rgba(255, 214, 70, ${ga.toFixed(2)})`;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(4, 4, this.cw - 8, this.ch - 8);
     }
 
+    ctx.restore();
+  }
+
+  _drawCoins(wc) {
+    for (const c of this.coins) {
+      wc.save();
+      wc.globalAlpha = clamp(c.life / 0.45, 0, 1);
+      wc.translate(c.x, c.y);
+      wc.rotate(c.rot);
+      const scaleX = Math.max(0.18, Math.abs(Math.cos(c.spin)));
+      if (c.kind === "gem") {
+        const w = c.r * 1.1 * scaleX;
+        const h = c.r * 1.3;
+        wc.beginPath();
+        wc.moveTo(0, -h);
+        wc.lineTo(w, 0);
+        wc.lineTo(0, h);
+        wc.lineTo(-w, 0);
+        wc.closePath();
+        wc.fillStyle = "#5ee7ff";
+        wc.fill();
+        wc.lineWidth = 2;
+        wc.strokeStyle = "#ffffff";
+        wc.stroke();
+      } else if (c.kind === "chip") {
+        const rx = Math.max(2.5, c.r * 1.08 * scaleX);
+        const ry = c.r * 1.08;
+        wc.beginPath();
+        wc.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        wc.fillStyle = "#d93829";
+        wc.fill();
+        wc.lineWidth = 2.5;
+        wc.strokeStyle = "#ffe89e";
+        wc.stroke();
+        if (scaleX > 0.45) {
+          wc.beginPath();
+          wc.ellipse(0, 0, rx * 0.55, ry * 0.55, 0, 0, Math.PI * 2);
+          wc.strokeStyle = "#ffffff";
+          wc.lineWidth = 1.6;
+          wc.stroke();
+        }
+      } else {
+        const rx = Math.max(2.2, c.r * scaleX);
+        const ry = c.r;
+        wc.beginPath();
+        wc.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        wc.fillStyle = "#ffd84d";
+        wc.fill();
+        wc.lineWidth = 2;
+        wc.strokeStyle = "#7a4d0c";
+        wc.stroke();
+        if (scaleX > 0.48) {
+          wc.fillStyle = "#fff7c2";
+          wc.fillRect(-rx * 0.14, -ry * 0.55, rx * 0.28, ry * 1.1);
+        }
+      }
+      wc.restore();
+    }
+    wc.globalAlpha = 1;
+  }
+
+  _drawScopeBling(ctx, cx, cy, scopeR, timeSec) {
+    const tierInfo = getStreakTier(this.streak);
+    if (!tierInfo) return;
+    const bulbs = tierInfo.tier >= 7 ? 20 : tierInfo.tier === 6 ? 16 : tierInfo.tier >= 4 ? 12 : 8;
+    const ringR = scopeR + 15;
+    const chaseIdx = Math.floor(timeSec * 3.5);
+    const palette = tierInfo.tier >= 7
+      ? ["#ffe169", "#7df79f", "#ff6259", "#7cf2ff"]
+      : tierInfo.tier >= 5
+      ? ["#ffe169", "#ff6259"]
+      : tierInfo.tier === 4
+      ? ["#7cf2ff", "#ffe169"]
+      : ["#ffe169", "#ffb347"];
+
+    ctx.save();
+    for (let i = 0; i < bulbs; i++) {
+      const ang = timeSec * 0.55 + (i * Math.PI * 2) / bulbs;
+      const bx = cx + Math.cos(ang) * ringR;
+      const by = cy + Math.sin(ang) * ringR;
+      const lit = (i + chaseIdx) % 2 === 0 || tierInfo.tier >= 7;
+      ctx.beginPath();
+      ctx.arc(bx, by, lit ? 4.4 : 2.8, 0, Math.PI * 2);
+      ctx.fillStyle = lit ? palette[i % palette.length] : "rgba(255, 224, 130, 0.32)";
+      ctx.fill();
+      if (lit) {
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = "#2b1606";
+        ctx.stroke();
+      }
+    }
+
+    const label = tierInfo.scopeLabel;
+    const py = Math.min(this.ch - 18, cy + scopeR + 66);
+    ctx.font = "900 13px Oswald, Impact, sans-serif";
+    const tw = ctx.measureText(label).width + 20;
+    ctx.fillStyle = "rgba(20, 11, 5, 0.9)";
+    ctx.strokeStyle = palette[0];
+    ctx.lineWidth = 2;
+    ctx.fillRect(cx - tw * 0.5, py - 12, tw, 24);
+    ctx.strokeRect(cx - tw * 0.5, py - 12, tw, 24);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fff3c4";
+    ctx.fillText(label, cx, py + 0.5);
     ctx.restore();
   }
 
@@ -1889,6 +2173,12 @@ class SmooveOffGame {
           mode: this.mode,
           score: this.score,
           combo: this.combo,
+          streak: this.streak,
+          bestStreak: this.bestStreak,
+          casinoBonusTotal: this.casinoBonusTotal,
+          coinCount: this.coins.length,
+          casinoMarqueeOpen: this.casinoMarqueeEl.classList.contains("show"),
+          casinoTier: Number(this.casinoMarqueeEl.dataset.tier || "0"),
           hatsKnocked: this.hatsKnocked,
           bootyPops: this.bootyPops,
           bootyHeadCombos: this.bootyHeadCombos,

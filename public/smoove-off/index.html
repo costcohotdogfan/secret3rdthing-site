@@ -41,6 +41,10 @@
           <span class="stat-label">COMBO</span>
           <strong id="hudCombo" class="stat-val">x1</strong>
         </div>
+        <div id="hudStreakChip" class="stat-chip streak-chip" data-tier="0" aria-label="Consecutive hit streak">
+          <span class="stat-label">STREAK</span>
+          <strong id="hudStreak" class="stat-val">0</strong>
+        </div>
         <div class="stat-chip">
           <span class="stat-label">SHIFT</span>
           <strong id="hudWave" class="stat-val">W1 · 28s</strong>
@@ -82,6 +86,12 @@
       <canvas id="gameCanvas" aria-label="Coal mine sniper scope viewport"></canvas>
 
       <div id="calloutBanner" aria-live="polite"></div>
+
+      <div id="casinoMarquee" aria-live="polite" data-tier="0">
+        <span id="casinoReels" class="casino-reels" aria-hidden="true">🍒 🍒 🍒</span>
+        <span id="casinoText" class="casino-text">TRIPLE CHERRY!</span>
+        <span id="casinoPayout" class="casino-payout">+300</span>
+      </div>
 
       <section id="titleOverlay" aria-label="Start game">
         <div class="marquee">
@@ -178,6 +188,7 @@
       <div class="rep-cell"><span>HATS OFF</span><strong id="repHats">0</strong></div>
       <div class="rep-cell"><span>BOOTY → HAT 3X</span><strong id="repCombos">0</strong></div>
       <div class="rep-cell"><span>ON-BEAT</span><strong id="repBeatAcc">0%</strong></div>
+      <div class="rep-cell"><span>BEST STREAK</span><strong id="repStreak">0</strong></div>
       <div class="rep-cell"><span>RANK</span><strong id="repRank">COAL INTERN</strong></div>
     </div>
     <p id="repBestLine" class="rep-best">PERSONAL BEST: 0</p>
