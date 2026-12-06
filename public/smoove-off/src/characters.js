@@ -125,7 +125,7 @@ export const DEFAULT_META = {
       hasWig: false,
       hat: { w: 130, h: 128, rx: 0.0837, ry: 0.0, rw: 0.5439, rh: 0.2286 },
       body: { w: 239, h: 443, rx: 0.0, ry: 0.2089, rw: 1.0, rh: 0.7911 },
-      faceAnchor: { rx: 0.21, ry: 0.19, rw: 0.36, rh: 0.13, eyeLx: 0.32, eyeRx: 0.44, eyeY: 0.236, mouthX: 0.38, mouthY: 0.285, scale: 0.9 },
+      faceAnchor: { rx: 0.16, ry: 0.2, rw: 0.44, rh: 0.14, eyeLx: 0.255, eyeRx: 0.42, eyeY: 0.246, mouthX: 0.32, mouthY: 0.308, scale: 0.72 },
     },
     mullet: {
       fullW: 247,
@@ -135,7 +135,7 @@ export const DEFAULT_META = {
       hat: { w: 128, h: 79, rx: 0.2834, ry: 0.0, rw: 0.5182, rh: 0.1411 },
       wig: { w: 125, h: 106, rx: 0.2874, ry: 0.0571, rw: 0.5061, rh: 0.1893 },
       body: { w: 247, h: 433, rx: 0.0, ry: 0.2268, rw: 1.0, rh: 0.7732 },
-      faceAnchor: { rx: 0.34, ry: 0.22, rw: 0.34, rh: 0.14, eyeLx: 0.43, eyeRx: 0.56, eyeY: 0.278, mouthX: 0.5, mouthY: 0.342, scale: 1.0 },
+      faceAnchor: { rx: 0.34, ry: 0.24, rw: 0.34, rh: 0.16, eyeLx: 0.45, eyeRx: 0.568, eyeY: 0.296, mouthX: 0.505, mouthY: 0.368, scale: 0.78 },
     },
     intern: {
       fullW: 184,
@@ -144,7 +144,7 @@ export const DEFAULT_META = {
       hasWig: false,
       hat: { w: 141, h: 145, rx: 0.0978, ry: 0.0, rw: 0.7663, rh: 0.2589 },
       body: { w: 184, h: 530, rx: 0.0, ry: 0.0536, rw: 1.0, rh: 0.9464 },
-      faceAnchor: { rx: 0.3, ry: 0.13, rw: 0.4, rh: 0.15, eyeLx: 0.42, eyeRx: 0.56, eyeY: 0.192, mouthX: 0.49, mouthY: 0.248, scale: 0.9 },
+      faceAnchor: { rx: 0.22, ry: 0.15, rw: 0.42, rh: 0.14, eyeLx: 0.325, eyeRx: 0.505, eyeY: 0.212, mouthX: 0.415, mouthY: 0.268, scale: 0.68 },
     },
     baron: {
       fullW: 245,
@@ -153,7 +153,7 @@ export const DEFAULT_META = {
       hasWig: false,
       hat: { w: 137, h: 127, rx: 0.2612, ry: 0.0, rw: 0.5592, rh: 0.2268 },
       body: { w: 245, h: 444, rx: 0.0, ry: 0.2071, rw: 1.0, rh: 0.7929 },
-      faceAnchor: { rx: 0.34, ry: 0.2, rw: 0.36, rh: 0.14, eyeLx: 0.43, eyeRx: 0.57, eyeY: 0.244, mouthX: 0.5, mouthY: 0.296, scale: 1.0 },
+      faceAnchor: { rx: 0.34, ry: 0.21, rw: 0.38, rh: 0.14, eyeLx: 0.438, eyeRx: 0.588, eyeY: 0.258, mouthX: 0.515, mouthY: 0.314, scale: 0.74 },
     },
     canary: {
       fullW: 264,
@@ -162,7 +162,7 @@ export const DEFAULT_META = {
       hasWig: false,
       hat: { w: 155, h: 144, rx: 0.2083, ry: 0.0, rw: 0.5871, rh: 0.2571 },
       body: { w: 264, h: 427, rx: 0.0, ry: 0.2375, rw: 1.0, rh: 0.7625 },
-      faceAnchor: { rx: 0.34, ry: 0.22, rw: 0.36, rh: 0.15, eyeLx: 0.43, eyeRx: 0.57, eyeY: 0.286, mouthX: 0.5, mouthY: 0.345, scale: 1.05 },
+      faceAnchor: { rx: 0.26, ry: 0.23, rw: 0.38, rh: 0.15, eyeLx: 0.375, eyeRx: 0.505, eyeY: 0.288, mouthX: 0.435, mouthY: 0.352, scale: 0.8 },
     },
     booty: {
       fullW: 236,
@@ -171,7 +171,7 @@ export const DEFAULT_META = {
       hasWig: false,
       hat: { w: 172, h: 100, rx: 0.2542, ry: 0.0, rw: 0.7288, rh: 0.1786 },
       body: { w: 236, h: 471, rx: 0.0, ry: 0.1589, rw: 1.0, rh: 0.8411 },
-      faceAnchor: { rx: 0.48, ry: 0.16, rw: 0.28, rh: 0.12, eyeLx: 0.58, eyeRx: 0.62, eyeY: 0.19, mouthX: 0.6, mouthY: 0.228, scale: 0.7, profile: true },
+      faceAnchor: { rx: 0.58, ry: 0.16, rw: 0.28, rh: 0.12, eyeLx: 0.76, eyeRx: 0.79, eyeY: 0.198, mouthX: 0.79, mouthY: 0.248, scale: 0.56, profile: true },
     },
     wiggy: {
       fullW: 174,
@@ -181,7 +181,7 @@ export const DEFAULT_META = {
       hat: { w: 106, h: 84, rx: 0.2471, ry: 0.0018, rw: 0.6092, rh: 0.15 },
       wig: { w: 98, h: 60, rx: 0.2931, ry: 0.1179, rw: 0.5632, rh: 0.1071 },
       body: { w: 174, h: 445, rx: 0.0, ry: 0.2054, rw: 1.0, rh: 0.7946 },
-      faceAnchor: { rx: 0.36, ry: 0.2, rw: 0.34, rh: 0.13, eyeLx: 0.47, eyeRx: 0.58, eyeY: 0.244, mouthX: 0.52, mouthY: 0.292, scale: 0.85 },
+      faceAnchor: { rx: 0.42, ry: 0.2, rw: 0.36, rh: 0.12, eyeLx: 0.555, eyeRx: 0.69, eyeY: 0.244, mouthX: 0.635, mouthY: 0.286, scale: 0.58 },
     },
   },
 };

@@ -4,12 +4,21 @@
  * - Plays Suno cut WAV/MP3 beds & stingers from assets/audio/tracks.json
  * - Supports 80 BPM Outlaw Blues procedural synth synced to the exact beat clock until custom blues audio is dropped in
  */
+const SPEED_TIER_RATES = [1.0, 1.04, 1.08, 1.12, 1.16];
+const RAMP_TIER_IDS = ["tier_1_85", "tier_2_100", "tier_3_118", "tier_4_136", "tier_5_152"];
+
 const DEFAULT_MANIFEST = {
   defaultTrack: "bluegrass_120",
   tracks: {
     bluegrass_120: { title: "Bluegrass Bed (120 BPM)", file: "bed_bluegrass_120_loop.wav", bpm: 120.0, beatOffset: 0.0, loop: true, enabled: false },
-    blues_80: { title: "Outlaw Blues (80 BPM)", file: "song_blues_80_loop.wav", bpm: 80.0, beatOffset: 0.0, loop: true, enabled: false },
     bluegrass_full: { title: "SMOOVE OFF! Full Song (121 BPM)", file: "song_bluegrass_full.mp3", bpm: 121.29, beatOffset: 0.04, loop: true, enabled: false },
+  },
+  rampTiers: {
+    tier_1_85: { title: "Tier 1 Warmup (85 BPM)", file: "bed_ramp_85_loop.wav", bpm: 85.0, beatOffset: 0.0, loop: true, enabled: false },
+    tier_2_100: { title: "Tier 2 Trot (100 BPM)", file: "bed_ramp_100_loop.wav", bpm: 100.0, beatOffset: 0.0, loop: true, enabled: false },
+    tier_3_118: { title: "Tier 3 Gallop (118 BPM)", file: "bed_ramp_118_loop.wav", bpm: 118.0, beatOffset: 0.0, loop: true, enabled: false },
+    tier_4_136: { title: "Tier 4 Chase (136 BPM)", file: "bed_ramp_136_loop.wav", bpm: 136.0, beatOffset: 0.0, loop: true, enabled: false },
+    tier_5_152: { title: "Tier 5 Finale Breakdown (152 BPM)", file: "bed_ramp_152_loop.wav", bpm: 152.0, beatOffset: 0.0, loop: true, enabled: false },
   },
   stingers: {
     shout: { title: "SMOOVE OFF! Shout", file: "sting_smoove_shout.mp3", enabled: false },
@@ -42,8 +51,9 @@ export class SoundEngine {
 
     this.manifest = DEFAULT_MANIFEST;
     this.trackBuffers = {};   // id -> { buffer, meta }
+    this.rampBuffers = {};    // tierId -> { buffer, meta }
     this.stingerBuffers = {}; // id -> AudioBuffer
-    this.trackOrder = ["bluegrass_120", "blues_80", "bluegrass_full"];
+    this.trackOrder = ["bluegrass_120", "bluegrass_full"];
     this.selectedTrackId = "bluegrass_120";
 
     this.activeBedSource = null;
@@ -57,8 +67,13 @@ export class SoundEngine {
 
     // Beat clock state (hardware ctx.currentTime anchored!)
     this.trackStartTime = 0;
+    this.beatAnchorTime = 0;
+    this.beatAnchorBeat = 0;
     this.perfAnchorPerf = 0;
     this.perfAnchorCtx = 0;
+    this.baseBpm = 120.0;
+    this.playbackRate = 1.0;
+    this.speedTier = 0;
     this.currentBpm = 120.0;
     this.currentBeatOffset = 0.0;
 
@@ -133,6 +148,7 @@ export class SoundEngine {
       };
 
       const tracks = this.manifest.tracks || {};
+      const rampTiers = this.manifest.rampTiers || {};
       const stingers = this.manifest.stingers || {};
       await Promise.all([
         ...Object.entries(tracks).map(async ([id, info]) => {
@@ -141,7 +157,16 @@ export class SoundEngine {
             const buffer = await decodeSlot(info.file);
             if (buffer) this.trackBuffers[id] = { buffer, meta: info };
           } catch {
-            // Unavailable asset falls back to synth seamlessly
+            // Unavailable asset falls back cleanly
+          }
+        }),
+        ...Object.entries(rampTiers).map(async ([id, info]) => {
+          if (!info || !info.enabled || !info.file) return;
+          try {
+            const buffer = await decodeSlot(info.file);
+            if (buffer) this.rampBuffers[id] = { buffer, meta: info };
+          } catch {
+            // Optional Suno ramp-tier track
           }
         }),
         ...Object.entries(stingers).map(async ([id, info]) => {
@@ -194,8 +219,13 @@ export class SoundEngine {
     if (!this.manifest.tracks?.[id]) return this.getTrackInfo();
     this.selectedTrackId = id;
     const meta = this.getTrackMeta(id);
-    this.currentBpm = Number(meta.bpm) || 120.0;
+    this.baseBpm = Number(meta.bpm) || 120.0;
+    this.playbackRate = 1.0;
+    this.speedTier = 0;
+    this.currentBpm = this.baseBpm;
     this.currentBeatOffset = Number(meta.beatOffset) || 0.0;
+    this.beatAnchorBeat = 0;
+    this.beatAnchorTime = this._nowSec();
     if (this.playing) this.startMusic();
     return this.getTrackInfo();
   }
@@ -227,7 +257,10 @@ export class SoundEngine {
     this.playing = true;
 
     const meta = this.getTrackMeta();
-    this.currentBpm = Number(meta.bpm) || 120.0;
+    this.baseBpm = Number(meta.bpm) || 120.0;
+    this.playbackRate = 1.0;
+    this.speedTier = 0;
+    this.currentBpm = this.baseBpm;
     this.currentBeatOffset = Number(meta.beatOffset) || 0.0;
 
     const now = this._nowSec();
@@ -236,19 +269,80 @@ export class SoundEngine {
       const startAt = this.ctx.state === "running" ? this.ctx.currentTime + 0.04 : now + 0.04;
       const src = this.ctx.createBufferSource();
       src.buffer = loaded.buffer;
+      src.playbackRate.value = 1.0;
       src.loop = meta.loop !== false;
       src.connect(this.musicBus);
       src.start(startAt);
       this.activeBedSource = src;
       this.trackStartTime = startAt;
+      this.beatAnchorTime = startAt + this.currentBeatOffset;
+      this.beatAnchorBeat = 0;
       return;
     }
 
-    // Procedural sample-locked synth (80 BPM Blues default when blues_80 selected or no WAV loaded)
+    // Fallback sample-locked clock when offline / buffer unavailable
     this.trackStartTime = now + 0.04;
+    this.beatAnchorTime = this.trackStartTime + this.currentBeatOffset;
+    this.beatAnchorBeat = 0;
     this.stepIdx = 0;
     this.nextNoteTime = this.trackStartTime;
     this.timerId = setInterval(() => this._scheduleSynthSteps(), 30);
+  }
+
+  /**
+   * Escalates tempo cleanly without losing continuous beat phase:
+   * - If multi-BPM Suno rampTiers buffers are enabled/loaded, swaps cleanly at zero phase jump.
+   * - Otherwise adjusts active buffer playbackRate smoothly in sample-locked sync with the beat clock.
+   */
+  setSpeedTier(tier = 0) {
+    const clampedTier = Math.max(0, Math.min(SPEED_TIER_RATES.length - 1, Math.floor(Number(tier) || 0)));
+    const now = this._nowSec();
+    const oldDur = 60.0 / (this.currentBpm || 120.0);
+    if (now > this.beatAnchorTime) {
+      this.beatAnchorBeat += (now - this.beatAnchorTime) / oldDur;
+      this.beatAnchorTime = now;
+    }
+
+    const rampId = RAMP_TIER_IDS[clampedTier];
+    const loadedRamp = rampId ? this.rampBuffers[rampId] : null;
+    let newRate = SPEED_TIER_RATES[clampedTier];
+
+    if (loadedRamp && this.playing && this.ctx) {
+      const startAt = this.ctx.state === "running" ? this.ctx.currentTime + 0.02 : now + 0.02;
+      if (this.activeBedSource) {
+        try {
+          this.activeBedSource.stop(startAt);
+        } catch {
+          // ignore stopped buffer
+        }
+      }
+      const src = this.ctx.createBufferSource();
+      src.buffer = loadedRamp.buffer;
+      src.playbackRate.value = 1.0;
+      src.loop = loadedRamp.meta.loop !== false;
+      src.connect(this.musicBus);
+      src.start(startAt);
+      this.activeBedSource = src;
+      this.baseBpm = Number(loadedRamp.meta.bpm) || this.baseBpm;
+      newRate = 1.0;
+      this.playbackRate = 1.0;
+      this.currentBpm = this.baseBpm;
+    } else {
+      this.playbackRate = newRate;
+      this.currentBpm = this.baseBpm * newRate;
+      if (this.activeBedSource && this.ctx) {
+        this.activeBedSource.playbackRate.setValueAtTime(newRate, this.ctx.currentTime);
+      }
+    }
+
+    const changed = clampedTier !== this.speedTier;
+    this.speedTier = clampedTier;
+    return {
+      changed,
+      tier: clampedTier,
+      bpm: this.currentBpm,
+      rate: this.playbackRate,
+    };
   }
 
   stopMusic(keepFlag = false) {
@@ -292,7 +386,7 @@ export class SoundEngine {
     const beatDur = 60.0 / bpm;
     const now = this._nowSec();
     const elapsed = Math.max(0, now - this.trackStartTime - (this.currentBeatOffset || 0));
-    const beatFloat = elapsed / beatDur;
+    const beatFloat = Math.max(0, this.beatAnchorBeat + (now - this.beatAnchorTime) / beatDur);
     const beatIndex = Math.round(beatFloat);
     const signedErrMs = (beatFloat - beatIndex) * beatDur * 1000.0;
     const errMs = Math.abs(signedErrMs);

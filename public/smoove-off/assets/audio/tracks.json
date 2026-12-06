@@ -10,14 +10,6 @@
       "loop": true,
       "enabled": true
     },
-    "blues_80": {
-      "title": "Outlaw Blues (80 BPM)",
-      "file": "song_blues_80_loop.wav",
-      "bpm": 80.0,
-      "beatOffset": 0.0,
-      "loop": true,
-      "enabled": false
-    },
     "bluegrass_full": {
       "title": "SMOOVE OFF! Full Song (121 BPM)",
       "file": "song_bluegrass_full.mp3",
@@ -25,6 +17,48 @@
       "beatOffset": 0.04,
       "loop": true,
       "enabled": true
+    }
+  },
+  "rampTiers": {
+    "tier_1_85": {
+      "title": "Tier 1 Warmup (85 BPM)",
+      "file": "bed_ramp_85_loop.wav",
+      "bpm": 85.0,
+      "beatOffset": 0.0,
+      "loop": true,
+      "enabled": false
+    },
+    "tier_2_100": {
+      "title": "Tier 2 Trot (100 BPM)",
+      "file": "bed_ramp_100_loop.wav",
+      "bpm": 100.0,
+      "beatOffset": 0.0,
+      "loop": true,
+      "enabled": false
+    },
+    "tier_3_118": {
+      "title": "Tier 3 Gallop (118 BPM)",
+      "file": "bed_ramp_118_loop.wav",
+      "bpm": 118.0,
+      "beatOffset": 0.0,
+      "loop": true,
+      "enabled": false
+    },
+    "tier_4_136": {
+      "title": "Tier 4 Chase (136 BPM)",
+      "file": "bed_ramp_136_loop.wav",
+      "bpm": 136.0,
+      "beatOffset": 0.0,
+      "loop": true,
+      "enabled": false
+    },
+    "tier_5_152": {
+      "title": "Tier 5 Finale Breakdown (152 BPM)",
+      "file": "bed_ramp_152_loop.wav",
+      "bpm": 152.0,
+      "beatOffset": 0.0,
+      "loop": true,
+      "enabled": false
     }
   },
   "stingers": {

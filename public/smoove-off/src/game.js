@@ -183,7 +183,6 @@ class SmooveOffGame {
     const info = this.sound.getTrackInfo();
     const shortLabels = {
       bluegrass_120: "SONG: BLUEGRASS 120",
-      blues_80: "SONG: BLUES 80 BPM",
       bluegrass_full: "SONG: FULL MIX 121",
     };
     this.btnTrackHud.textContent = shortLabels[info.id] || `SONG: ${Math.round(info.bpm)} BPM`;
@@ -191,7 +190,7 @@ class SmooveOffGame {
       el.classList.toggle("active", el.dataset.track === info.id);
     });
     const cleanTitle = info.title.replace(/\s*\([^)]*BPM[^)]*\)/i, "").trim().toUpperCase();
-    const hasAudioTrack = !this.sound.ctx ? info.id !== "blues_80" : info.usingAudioFile;
+    const hasAudioTrack = !this.sound.ctx || info.usingAudioFile;
     this.bandBadgeStart.textContent = hasAudioTrack
       ? `${Math.round(info.bpm)} BPM · ${cleanTitle}`
       : `${Math.round(info.bpm)} BPM · SYNTH BED`;
@@ -389,11 +388,9 @@ class SmooveOffGame {
     });
     this.btnBreathMob.addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      this._setBreath(true);
+      this.isTouchDevice = true;
+      this._setBreath(!this.holdingBreath);
     });
-    const relBreath = () => this._setBreath(false);
-    this.btnBreathMob.addEventListener("pointerup", relBreath);
-    this.btnBreathMob.addEventListener("pointercancel", relBreath);
     this.btnZoomMob.addEventListener("click", () => this.toggleZoom());
     document.getElementById("btnReloadMob").addEventListener("click", () => this.startReload());
   }
@@ -471,6 +468,7 @@ class SmooveOffGame {
     this.waveIdx = 0;
     this.waveTimeLeft = WAVES[0].duration;
     this.windPx = WAVES[0].wind;
+    this.speedTier = 0;
     this.targets = [];
     this.flyingHats = [];
     this.particles = [];
@@ -479,8 +477,11 @@ class SmooveOffGame {
     this.historyEmoji = [];
     this.spawnTimer = 0.25;
     this.slowMoTimer = 0;
+    this.speedTier = 0;
+    this._setBreath(false);
 
     this.sound.startMusic();
+    this.sound.setSpeedTier(0);
     this._syncTrackUi();
 
     // Wave 1 opener: show off the Big Booty gag and the 2-layer Hat → Wig strip right away,
@@ -495,6 +496,8 @@ class SmooveOffGame {
     this.holdingBreath = canHold;
     this.sound.setBreathHold(canHold);
     this.btnBreathMob.classList.toggle("held", canHold);
+    this.btnBreathMob.textContent = canHold ? "FOCUS: ON" : "FOCUS";
+    this.btnBreathMob.setAttribute("aria-pressed", String(canHold));
   }
 
   toggleZoom() {
@@ -802,6 +805,7 @@ class SmooveOffGame {
       this.bubbles.push({ x: t.x, y: t.y - t.h * 1.06, text: line, pts: `+${pts}`, good: true, life: 1.35 });
       this.historyEmoji.push(t.char.emoji);
       this._showCallout(`${line}  +${pts}`, false);
+      this._checkTempoEscalation();
       return;
     }
 
@@ -840,7 +844,7 @@ class SmooveOffGame {
     t.panicked = 1;
     t.offAge = 0;
     t.fleeDir = wx < t.x ? 1 : -1;
-    t.stunTimer = 1.65;
+    t.stunTimer = 2.0;
     t.vx = (t.fleeDir || 1) * Math.abs(t.vx || t.lane.speed) * 1.55;
 
     this.slowMoTimer = isBootyCombo ? 0.52 : isWigFinal ? 0.45 : 0.36;
@@ -860,6 +864,17 @@ class SmooveOffGame {
     });
     this.historyEmoji.push(isBootyCombo ? `🍑${t.char.emoji}` : isWigFinal ? `${t.char.emoji}💇` : t.char.emoji);
     this._showCallout(`${line}  +${pts}`, false);
+    this._checkTempoEscalation();
+  }
+
+  _checkTempoEscalation() {
+    if (this.mode === "free") return;
+    const nextTier = Math.min(4, Math.floor(this.hatsKnocked / 5));
+    if (nextTier > this.speedTier) {
+      this.speedTier = nextTier;
+      const res = this.sound.setSpeedTier(nextTier);
+      this._showCallout(`TEMPO UP! ${Math.round(res.bpm)} BPM!`, false);
+    }
   }
 
   _handleBodyStrike(t, wx, wy) {
@@ -1051,10 +1066,10 @@ class SmooveOffGame {
       if (t.panicked > 0 && !t.hatOff) t.panicked = Math.max(0, t.panicked - rawDt * 0.5);
 
       if (t.hatOff) {
-        // 0.25s frozen shock, then scramble away (off-lane is fine) until the stun runs out.
+        // 0.48s frozen shock reaction in the scope, then scramble away until stun expires.
         t.stunTimer -= rawDt;
         t.offAge += rawDt;
-        if (t.offAge > 0.25) {
+        if (t.offAge > 0.48) {
           t.x += t.vx * dt;
           t.phase += dt * 9.0;
         }
@@ -1140,35 +1155,35 @@ class SmooveOffGame {
     const py = (n) => -t.h + n * t.h + jitY;
 
     const eyeY = py(fa.eyeY);
-    // Profile sprites (Big Earl) get one large bulging front eye instead of two.
-    const eyes = fa.profile ? [[px((fa.eyeLx + fa.eyeRx) * 0.5), 1.25]] : [[px(fa.eyeLx), 1], [px(fa.eyeRx), 1]];
-    const erx = (full ? 13 : 10) * u;
-    const ery = (full ? 17 : 12) * u;
-    const pupilR = (full ? 2.4 : 3.6) * u;
+    // Profile sprites (Big Earl) get one large bulging front eye centered cleanly on his eye.
+    const eyes = fa.profile ? [[px((fa.eyeLx + fa.eyeRx) * 0.5), 1.15]] : [[px(fa.eyeLx), 1], [px(fa.eyeRx), 1]];
+    const erx = (full ? 10.5 : 8.5) * u;
+    const ery = (full ? 13 : 10) * u;
+    const pupilR = (full ? 2.4 : 3.2) * u;
 
     wc.save();
     wc.lineJoin = "round";
     for (const [ex, mul] of eyes) {
       wc.beginPath();
-      wc.ellipse(ex, eyeY - ery * 0.25 * mul, erx * mul, ery * mul, 0, 0, Math.PI * 2);
+      wc.ellipse(ex, eyeY, erx * mul, ery * mul, 0, 0, Math.PI * 2);
       wc.fillStyle = "#fbfbf4";
       wc.fill();
-      wc.lineWidth = Math.max(1.4, 2.6 * u);
+      wc.lineWidth = Math.max(1.4, 2.4 * u);
       wc.strokeStyle = "#140d08";
       wc.stroke();
       // tiny jittering pinprick pupils
-      const pj = full ? 2.2 * u : 1.2 * u;
+      const pj = full ? 2.0 * u : 1.1 * u;
       wc.beginPath();
-      wc.arc(ex + Math.sin(timeSec * 37) * pj, eyeY - ery * 0.25 * mul + Math.cos(timeSec * 41) * pj, pupilR * mul, 0, Math.PI * 2);
+      wc.arc(ex + Math.sin(timeSec * 37) * pj, eyeY + Math.cos(timeSec * 41) * pj, pupilR * mul, 0, Math.PI * 2);
       wc.fillStyle = "#0c0705";
       wc.fill();
     }
 
-    // Mouth: tall gaping "O" when exposed, small surprised "o" in the wig mid-state.
+    // Mouth: tall gaping "O" when exposed, small surprised "o" in the wig mid-state / booty pop.
     const mx = px(fa.mouthX);
-    const my = py(fa.mouthY) + (full ? 3 * u : 0);
-    const mrx = (full ? 8 : 4.5) * u;
-    const mry = (full ? 14 + Math.sin(timeSec * 22) * 1.5 : 5.5) * u;
+    const my = py(fa.mouthY);
+    const mrx = (full ? 8.5 : 4.8) * u;
+    const mry = (full ? 12 + Math.sin(timeSec * 22) * 1.5 : 5.5) * u;
     wc.beginPath();
     wc.ellipse(mx, my, mrx, mry, 0, 0, Math.PI * 2);
     wc.fillStyle = "#1a0909";
@@ -1307,7 +1322,7 @@ class SmooveOffGame {
         wc.arc(0, -t.h * 0.5, t.w * 0.45, 0, Math.PI * 2);
         wc.fill();
       }
-      if (t.hatOff || (t.char.hasWig && t.layer === 1)) this._drawPanicFace(wc, t, timeSec);
+      if (t.hatOff || (t.char.hasWig && t.layer === 1) || t.bootyJump > 0.15) this._drawPanicFace(wc, t, timeSec);
       wc.restore();
 
       // "1 · BOOTY!" hint: always on Big Earl, and on any target whose rear the scope is hovering.
@@ -1621,9 +1636,16 @@ class SmooveOffGame {
           loadedAudioKeys: info.loadedAudioKeys,
           primedCount: this.targets.filter((t) => t.bootyPrimed && !t.hatOff).length,
           bestCombo: this.bestCombo,
+          holdingBreath: this.holdingBreath,
+          speedTier: this.speedTier,
           wigLayerCount: this.targets.filter((t) => !t.hatOff && t.char.hasWig && t.layer === 1).length,
           targets: this.targets.map((t) => ({ id: t.uid, charId: t.char.id, layer: t.layer, hatOff: t.hatOff, bootyPrimed: t.bootyPrimed })),
         };
+      },
+      setSpeedTier: (tier) => {
+        const res = this.sound.setSpeedTier(tier);
+        this.speedTier = res.tier;
+        return res;
       },
       getBeatState: () => this.sound.getBeatState(BEAT_WINDOW_MS),
     };
