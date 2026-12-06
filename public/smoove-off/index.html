@@ -51,7 +51,7 @@
         </div>
         <div id="hudBeatChip" class="stat-chip beat-chip">
           <span class="stat-label">BEAT</span>
-          <strong id="hudBeat" class="stat-val">120 BPM</strong>
+          <strong id="hudBeat" class="stat-val">85 BPM</strong>
         </div>
       </div>
 
@@ -64,7 +64,7 @@
           <span class="shell on"></span>
         </div>
         <button id="btnTrackHud" type="button" class="hud-btn track-btn" title="Switch song">
-          SONG: BLUEGRASS 120
+          SONG: RAMP 85→152
         </button>
         <button id="btnBountyHud" type="button" class="hud-btn" command="show-modal" commandfor="bountyDialog">
           BOUNTY (<span id="activeTargetsCount">7</span>)
@@ -109,7 +109,9 @@
           <div class="selector-row">
             <span class="selector-label" id="trackLabel">SONG</span>
             <div id="trackPills" class="tab-strip" role="radiogroup" aria-labelledby="trackLabel">
-              <button type="button" class="track-pill active" data-track="bluegrass_120">BLUEGRASS 120</button>
+              <button type="button" class="track-pill active" data-track="ramp_bluegrass">RAMP 85→152</button>
+              <button type="button" class="track-pill" data-track="outlaw_85">BLUES 85</button>
+              <button type="button" class="track-pill" data-track="bluegrass_120">BLUEGRASS 120</button>
               <button type="button" class="track-pill" data-track="bluegrass_full">FULL SONG 121</button>
             </div>
           </div>
@@ -120,7 +122,7 @@
           </div>
 
           <p class="control-strip">AIM: MOUSE&nbsp;&nbsp;·&nbsp;&nbsp;SHOOT ON STOMP: CLICK&nbsp;&nbsp;·&nbsp;&nbsp;BREATH: SPACE / RMB&nbsp;&nbsp;·&nbsp;&nbsp;ZOOM: Z&nbsp;&nbsp;·&nbsp;&nbsp;RELOAD: R</p>
-          <p id="bandBadgeStart" class="band-note">120 BPM · BLUEGRASS BED</p>
+          <p id="bandBadgeStart" class="band-note">85 → 152 BPM · ESCALATING RAMP</p>
         </div>
       </section>
     </main>

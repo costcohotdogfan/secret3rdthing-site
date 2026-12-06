@@ -182,6 +182,8 @@ class SmooveOffGame {
   _syncTrackUi() {
     const info = this.sound.getTrackInfo();
     const shortLabels = {
+      ramp_bluegrass: "SONG: RAMP 85→152",
+      outlaw_85: "SONG: BLUES 85",
       bluegrass_120: "SONG: BLUEGRASS 120",
       bluegrass_full: "SONG: FULL MIX 121",
     };
@@ -191,9 +193,11 @@ class SmooveOffGame {
     });
     const cleanTitle = info.title.replace(/\s*\([^)]*BPM[^)]*\)/i, "").trim().toUpperCase();
     const hasAudioTrack = !this.sound.ctx || info.usingAudioFile;
-    this.bandBadgeStart.textContent = hasAudioTrack
-      ? `${Math.round(info.bpm)} BPM · ${cleanTitle}`
-      : `${Math.round(info.bpm)} BPM · SYNTH BED`;
+    this.bandBadgeStart.textContent = !hasAudioTrack
+      ? `${Math.round(info.bpm)} BPM · SYNTH BED`
+      : info.id === "ramp_bluegrass"
+      ? "85 → 152 BPM · ESCALATING RAMP"
+      : `${Math.round(info.bpm)} BPM · ${cleanTitle}`;
   }
 
   _setupDialogsAndControls() {
@@ -480,6 +484,7 @@ class SmooveOffGame {
     this.speedTier = 0;
     this._setBreath(false);
 
+    this.sound.bootyVoiceCount = 0;
     this.sound.startMusic();
     this.sound.setSpeedTier(0);
     this._syncTrackUi();
@@ -678,7 +683,7 @@ class SmooveOffGame {
     if (isRhythmMode && !beat.inWindow) {
       this.offBeatMisses += 1;
       this.combo = 1;
-      this.sound.playSourMiss();
+      this.sound.playSourMiss("offbeat");
       this.tracers.push({ x0: WORLD_W * 0.78, y0: WORLD_H * 0.94, x1: wx + (Math.random() - 0.5) * 140, y1: wy - 95, life: 0.22 });
       this._spawnSparks(wx, wy, 10, "#ff5544");
       const timingTag = beat.signedErrMs < 0 ? "EARLY! WAIT FOR STOMP" : "LATE! WAIT FOR STOMP";
@@ -721,7 +726,7 @@ class SmooveOffGame {
 
     if (!resolved) {
       this.combo = 1;
-      this.sound.playSourMiss();
+      this.sound.playSourMiss("whiff");
       this.historyEmoji.push("💨");
       this._spawnSparks(wx, wy, 10, "#ffaa44");
       this._showCallout("WHIFF!", true);
@@ -739,7 +744,7 @@ class SmooveOffGame {
 
     const bonus = 50 * this.combo;
     this.score += bonus;
-    this.sound.playBootyPop();
+    this.sound.playBootyPop(Boolean(t.char.isBigBooty));
     this._spawnSparks(wx, wy, 18, "#ffd54a");
 
     this.bubbles.push({
@@ -796,7 +801,7 @@ class SmooveOffGame {
       t.stunTimer = 0.45; // brief jolt, then he keeps running, worried, with only the wig left
       t.life = Math.max(t.life, t.age + 5);
 
-      this.sound.playSmooveShout(this.combo);
+      this.sound.playHatToWigShout(this.combo);
       this._launchHeadgear(spr.hat, t.meta.hat, hb, wx, t);
       this.slowMoTimer = Math.max(this.slowMoTimer, 0.18);
       this._spawnSparks(wx, wy, 20, "#ffd54a");
@@ -881,7 +886,7 @@ class SmooveOffGame {
     this.combo = 1;
     this.strikes += 1;
     t.bootyPrimed = false;
-    this.sound.playSourMiss();
+    this.sound.playSourMiss("strike");
     t.dudFlash = 0.5;
     this._spawnSparks(wx, wy, 18, "#383b42");
 
@@ -1646,6 +1651,11 @@ class SmooveOffGame {
         const res = this.sound.setSpeedTier(tier);
         this.speedTier = res.tier;
         return res;
+      },
+      selectTrack: (id) => {
+        const info = this.sound.selectTrack(id);
+        this._syncTrackUi();
+        return info;
       },
       getBeatState: () => this.sound.getBeatState(BEAT_WINDOW_MS),
     };

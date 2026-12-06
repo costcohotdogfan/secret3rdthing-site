@@ -1,24 +1,41 @@
 /**
  * Sample-Locked Rhythm Audio Engine for SMOOVE OFF: Coal Mine Sniper
  * - Drives an exact Web Audio hardware beat clock (getBeatState) for scope pulsing & on-beat gating
- * - Plays Suno cut WAV/MP3 beds & stingers from assets/audio/tracks.json
- * - Supports 80 BPM Outlaw Blues procedural synth synced to the exact beat clock until custom blues audio is dropped in
+ * - Supports true sample-locked 5-tier BPM escalation (85 -> 100 -> 118 -> 136 -> 152 BPM) with zero pitch shift
+ * - Plays Suno cut WAV/MP3 beds, Callout Bank hit shouts, Booty First cues, and miss roasts
  */
 const SPEED_TIER_RATES = [1.0, 1.04, 1.08, 1.12, 1.16];
 const RAMP_TIER_IDS = ["tier_1_85", "tier_2_100", "tier_3_118", "tier_4_136", "tier_5_152"];
 
+const HIT_SHOUT_POOL = [
+  "smoove_1", "smoove_2", "smoove_3", "smoove_4", "smoove_5", "smoove_6",
+  "call_hotdang", "call_hegothim", "call_clean", "call_mercy",
+  "call_biscuit", "call_boy", "call_ooh", "call_onemore",
+];
+const BIG_HIT_SHOUTS = [
+  "call_hotdang", "call_hegothim", "call_clean", "call_mercy",
+  "call_biscuit", "call_boy", "smoove_4", "smoove_6",
+];
+const MISS_POOLS = {
+  strike: ["miss_nothing", "miss_stillgot", "miss_aintsmooth", "miss_ugly", "miss_bless", "miss_comeon", "miss"],
+  offbeat: ["miss", "miss_aintsmooth", "miss_comeon", "miss_notclose", "miss_eyesopen", "miss_ugly", "miss_bless"],
+  whiff: ["miss_missed", "miss_barndoor", "miss_granny", "miss_notclose", "miss_eyesopen", "miss_comeon", "miss_bless", "miss"],
+};
+
 const DEFAULT_MANIFEST = {
-  defaultTrack: "bluegrass_120",
+  defaultTrack: "ramp_bluegrass",
   tracks: {
+    ramp_bluegrass: { title: "Escalating Ramp (85 → 152 BPM)", file: "bed_ramp_85_loop.wav", bpm: 84.9999, beatOffset: 0.0, loop: true, isRamp: true, enabled: false },
+    outlaw_85: { title: "Outlaw Blues (85 BPM)", file: "bed_ramp_85_loop.wav", bpm: 84.9999, beatOffset: 0.0, loop: true, enabled: false },
     bluegrass_120: { title: "Bluegrass Bed (120 BPM)", file: "bed_bluegrass_120_loop.wav", bpm: 120.0, beatOffset: 0.0, loop: true, enabled: false },
     bluegrass_full: { title: "SMOOVE OFF! Full Song (121 BPM)", file: "song_bluegrass_full.mp3", bpm: 121.29, beatOffset: 0.04, loop: true, enabled: false },
   },
   rampTiers: {
-    tier_1_85: { title: "Tier 1 Warmup (85 BPM)", file: "bed_ramp_85_loop.wav", bpm: 85.0, beatOffset: 0.0, loop: true, enabled: false },
-    tier_2_100: { title: "Tier 2 Trot (100 BPM)", file: "bed_ramp_100_loop.wav", bpm: 100.0, beatOffset: 0.0, loop: true, enabled: false },
-    tier_3_118: { title: "Tier 3 Gallop (118 BPM)", file: "bed_ramp_118_loop.wav", bpm: 118.0, beatOffset: 0.0, loop: true, enabled: false },
-    tier_4_136: { title: "Tier 4 Chase (136 BPM)", file: "bed_ramp_136_loop.wav", bpm: 136.0, beatOffset: 0.0, loop: true, enabled: false },
-    tier_5_152: { title: "Tier 5 Finale Breakdown (152 BPM)", file: "bed_ramp_152_loop.wav", bpm: 152.0, beatOffset: 0.0, loop: true, enabled: false },
+    tier_1_85: { title: "Tier 1 Warmup (85 BPM)", file: "bed_ramp_85_loop.wav", bpm: 84.9999, beatOffset: 0.0, loop: true, enabled: false },
+    tier_2_100: { title: "Tier 2 Trot (100 BPM)", file: "bed_ramp_100_loop.wav", bpm: 99.9397, beatOffset: 0.0, loop: true, enabled: false },
+    tier_3_118: { title: "Tier 3 Gallop (118 BPM)", file: "bed_ramp_118_loop.wav", bpm: 118.4701, beatOffset: 0.0, loop: true, enabled: false },
+    tier_4_136: { title: "Tier 4 Chase (136 BPM)", file: "bed_ramp_136_loop.wav", bpm: 136.8301, beatOffset: 0.0, loop: true, enabled: false },
+    tier_5_152: { title: "Tier 5 Finale Breakdown (152 BPM)", file: "bed_ramp_152_loop.wav", bpm: 152.5702, beatOffset: 0.0, loop: true, enabled: false },
   },
   stingers: {
     shout: { title: "SMOOVE OFF! Shout", file: "sting_smoove_shout.mp3", enabled: false },
@@ -31,6 +48,28 @@ const DEFAULT_MANIFEST = {
     smoove_6: { title: "SMOOOVE OFF!! (belted + banjo roll)", file: "sting_smoove_6.mp3", enabled: false },
     smoove_clean: { title: "Took it clean, took it smoove off, hey!", file: "sting_smoove_clean.mp3", enabled: false },
     smoove_finale: { title: "SMOOOVE OFF!! Victory Finale", file: "sting_smoove_finale.mp3", enabled: false },
+    call_hotdang: { title: "Hot dang! SMOOVE OFF!", file: "sting_call_hotdang.mp3", enabled: false },
+    call_hegothim: { title: "He got him! SMOOVE OFF!", file: "sting_call_hegothim.mp3", enabled: false },
+    call_clean: { title: "Clean! SMOOOVE OFF!", file: "sting_call_clean.mp3", enabled: false },
+    call_mercy: { title: "Oh Lord have mercy! SMOOVE OFF!", file: "sting_call_mercy.mp3", enabled: false },
+    call_biscuit: { title: "Butter my biscuit! SMOOVE OFF!", file: "sting_call_biscuit.mp3", enabled: false },
+    call_boy: { title: "Smoove off, boy! Hey hey!", file: "sting_call_boy.mp3", enabled: false },
+    call_ooh: { title: "Ooh, that's smoove off!", file: "sting_call_ooh.mp3", enabled: false },
+    call_onemore: { title: "Smoove off, one more time!", file: "sting_call_onemore.mp3", enabled: false },
+    call_shoulders: { title: "Right off the shoulders! SMOOVE OFF!", file: "sting_call_shoulders.mp3", enabled: false },
+    call_bootyfirst: { title: "Booty first, son! Booty first!", file: "sting_call_bootyfirst.mp3", enabled: false },
+    call_rally: { title: "SMOOVE OFF! Rally Chorus", file: "sting_call_rally.mp3", enabled: false },
+    miss_missed: { title: "You missed him!", file: "sting_miss_missed.mp3", enabled: false },
+    miss_comeon: { title: "Aw, come on now!", file: "sting_miss_comeon.mp3", enabled: false },
+    miss_notclose: { title: "Not even close, son!", file: "sting_miss_notclose.mp3", enabled: false },
+    miss_aintsmooth: { title: "That ain't smooth!", file: "sting_miss_aintsmooth.mp3", enabled: false },
+    miss_nothing: { title: "Nothing came off!", file: "sting_miss_nothing.mp3", enabled: false },
+    miss_bless: { title: "Bless your heart!", file: "sting_miss_bless.mp3", enabled: false },
+    miss_granny: { title: "My granny shoots straighter!", file: "sting_miss_granny.mp3", enabled: false },
+    miss_stillgot: { title: "He still got all of it!", file: "sting_miss_stillgot.mp3", enabled: false },
+    miss_barndoor: { title: "Wide as a barn door!", file: "sting_miss_barndoor.mp3", enabled: false },
+    miss_eyesopen: { title: "Was your eyes open?!", file: "sting_miss_eyesopen.mp3", enabled: false },
+    miss_ugly: { title: "Lord, that was ugly!", file: "sting_miss_ugly.mp3", enabled: false },
     gospel_combo: { title: "Smoove Off! (He Got Him!)", file: "sting_gospel_smoove.mp3", enabled: false },
     miss: { title: "Sour Banjo Miss", file: "sting_sour_banjo.mp3", enabled: false },
   },
@@ -53,13 +92,18 @@ export class SoundEngine {
     this.trackBuffers = {};   // id -> { buffer, meta }
     this.rampBuffers = {};    // tierId -> { buffer, meta }
     this.stingerBuffers = {}; // id -> AudioBuffer
-    this.trackOrder = ["bluegrass_120", "bluegrass_full"];
-    this.selectedTrackId = "bluegrass_120";
+    this.trackOrder = ["ramp_bluegrass", "outlaw_85", "bluegrass_120", "bluegrass_full"];
+    this.selectedTrackId = "ramp_bluegrass";
 
     this.activeBedSource = null;
+    this.activeBedGain = null;
+    this.activeBedKey = null;
     this.activeMissSource = null;
     this.activeShoutSource = null;
     this.lastShoutKey = null;
+    this.lastMissKey = null;
+    this.lastComboKey = null;
+    this.bootyVoiceCount = 0;
     this.finaleTimerId = null;
     this.finaleSongSource = null;
     this.finaleEpoch = 0;
@@ -71,10 +115,10 @@ export class SoundEngine {
     this.beatAnchorBeat = 0;
     this.perfAnchorPerf = 0;
     this.perfAnchorCtx = 0;
-    this.baseBpm = 120.0;
+    this.baseBpm = 85.0;
     this.playbackRate = 1.0;
     this.speedTier = 0;
-    this.currentBpm = 120.0;
+    this.currentBpm = 85.0;
     this.currentBeatOffset = 0.0;
 
     // Procedural synth scheduler
@@ -140,11 +184,17 @@ export class SoundEngine {
 
       if (!this.ctx) return;
 
-      const decodeSlot = async (file) => {
-        const resp = await fetch(`assets/audio/${file}`, { cache: "no-store" });
-        if (!resp.ok) return null;
-        const arr = await resp.arrayBuffer();
-        return this.ctx.decodeAudioData(arr);
+      const decodedByFile = new Map();
+      const decodeSlot = (file) => {
+        if (decodedByFile.has(file)) return decodedByFile.get(file);
+        const promise = (async () => {
+          const resp = await fetch(`assets/audio/${file}`, { cache: "no-store" });
+          if (!resp.ok) return null;
+          const arr = await resp.arrayBuffer();
+          return this.ctx.decodeAudioData(arr);
+        })();
+        decodedByFile.set(file, promise);
+        return promise;
       };
 
       const tracks = this.manifest.tracks || {};
@@ -195,31 +245,32 @@ export class SoundEngine {
   }
 
   getTrackMeta(id = this.selectedTrackId) {
-    return this.manifest.tracks?.[id] || DEFAULT_MANIFEST.tracks.bluegrass_120;
+    return this.manifest.tracks?.[id] || DEFAULT_MANIFEST.tracks.ramp_bluegrass;
   }
 
   getTrackInfo() {
     const meta = this.getTrackMeta();
-    const hasBuf = Boolean(this.trackBuffers[this.selectedTrackId]);
+    const hasBuf = Boolean(this.trackBuffers[this.selectedTrackId] || (meta.isRamp && this.rampBuffers[RAMP_TIER_IDS[0]]));
     return {
       id: this.selectedTrackId,
       title: meta.title,
       bpm: this.currentBpm,
       beatOffset: this.currentBeatOffset,
+      isRamp: Boolean(meta.isRamp),
       usingAudioFile: hasBuf,
-      loadedAudioKeys: [...Object.keys(this.trackBuffers), ...Object.keys(this.stingerBuffers)],
+      loadedAudioKeys: this.getLoadedAudioKeys(),
     };
   }
 
   getLoadedAudioKeys() {
-    return [...Object.keys(this.trackBuffers), ...Object.keys(this.stingerBuffers)];
+    return [...Object.keys(this.trackBuffers), ...Object.keys(this.rampBuffers), ...Object.keys(this.stingerBuffers)];
   }
 
   selectTrack(id) {
     if (!this.manifest.tracks?.[id]) return this.getTrackInfo();
     this.selectedTrackId = id;
     const meta = this.getTrackMeta(id);
-    this.baseBpm = Number(meta.bpm) || 120.0;
+    this.baseBpm = Number(meta.bpm) || 85.0;
     this.playbackRate = 1.0;
     this.speedTier = 0;
     this.currentBpm = this.baseBpm;
@@ -257,23 +308,31 @@ export class SoundEngine {
     this.playing = true;
 
     const meta = this.getTrackMeta();
-    this.baseBpm = Number(meta.bpm) || 120.0;
+    const useRampStart = Boolean(meta.isRamp && this.rampBuffers[RAMP_TIER_IDS[0]]);
+    const loaded = useRampStart ? this.rampBuffers[RAMP_TIER_IDS[0]] : this.trackBuffers[this.selectedTrackId];
+    const activeMeta = loaded?.meta || meta;
+
+    this.baseBpm = Number(activeMeta.bpm) || 85.0;
     this.playbackRate = 1.0;
     this.speedTier = 0;
     this.currentBpm = this.baseBpm;
-    this.currentBeatOffset = Number(meta.beatOffset) || 0.0;
+    this.currentBeatOffset = Number(activeMeta.beatOffset) || 0.0;
 
     const now = this._nowSec();
-    const loaded = this.trackBuffers[this.selectedTrackId];
     if (loaded) {
       const startAt = this.ctx.state === "running" ? this.ctx.currentTime + 0.04 : now + 0.04;
       const src = this.ctx.createBufferSource();
       src.buffer = loaded.buffer;
       src.playbackRate.value = 1.0;
-      src.loop = meta.loop !== false;
-      src.connect(this.musicBus);
+      src.loop = activeMeta.loop !== false;
+      const bedGain = this.ctx.createGain();
+      bedGain.gain.value = 1.0;
+      src.connect(bedGain);
+      bedGain.connect(this.musicBus);
       src.start(startAt);
       this.activeBedSource = src;
+      this.activeBedGain = bedGain;
+      this.activeBedKey = useRampStart ? RAMP_TIER_IDS[0] : this.selectedTrackId;
       this.trackStartTime = startAt;
       this.beatAnchorTime = startAt + this.currentBeatOffset;
       this.beatAnchorBeat = 0;
@@ -291,43 +350,75 @@ export class SoundEngine {
 
   /**
    * Escalates tempo cleanly without losing continuous beat phase:
-   * - If multi-BPM Suno rampTiers buffers are enabled/loaded, swaps cleanly at zero phase jump.
-   * - Otherwise adjusts active buffer playbackRate smoothly in sample-locked sync with the beat clock.
+   * - On Ramp Mode (meta.isRamp), crossfades cleanly over 45ms between sample-locked 85..152 BPM Suno beds (no pitch shift).
+   * - On fixed single-BPM tracks, scales active buffer playbackRate cleanly in sync with the beat clock.
    */
   setSpeedTier(tier = 0) {
     const clampedTier = Math.max(0, Math.min(SPEED_TIER_RATES.length - 1, Math.floor(Number(tier) || 0)));
+    const changed = clampedTier !== this.speedTier;
     const now = this._nowSec();
-    const oldDur = 60.0 / (this.currentBpm || 120.0);
-    if (now > this.beatAnchorTime) {
-      this.beatAnchorBeat += (now - this.beatAnchorTime) / oldDur;
-      this.beatAnchorTime = now;
-    }
+    const oldDur = 60.0 / (this.currentBpm || 85.0);
+    const curBeatFloat =
+      now > this.beatAnchorTime ? this.beatAnchorBeat + (now - this.beatAnchorTime) / oldDur : this.beatAnchorBeat;
 
+    const meta = this.getTrackMeta();
     const rampId = RAMP_TIER_IDS[clampedTier];
-    const loadedRamp = rampId ? this.rampBuffers[rampId] : null;
+    const loadedRamp = meta.isRamp && rampId ? this.rampBuffers[rampId] : null;
     let newRate = SPEED_TIER_RATES[clampedTier];
 
     if (loadedRamp && this.playing && this.ctx) {
-      const startAt = this.ctx.state === "running" ? this.ctx.currentTime + 0.02 : now + 0.02;
-      if (this.activeBedSource) {
+      if (this.activeBedSource && this.activeBedKey === rampId) {
+        this.speedTier = clampedTier;
+        return {
+          changed: false,
+          tier: clampedTier,
+          bpm: this.currentBpm,
+          rate: 1.0,
+        };
+      }
+      const swapAt = (this.ctx.state === "running" ? this.ctx.currentTime : now) + 0.025;
+      const prevSrc = this.activeBedSource;
+      const prevGain = this.activeBedGain;
+      if (prevSrc) {
+        if (prevGain) {
+          prevGain.gain.cancelScheduledValues(swapAt);
+          prevGain.gain.setValueAtTime(1.0, swapAt);
+          prevGain.gain.exponentialRampToValueAtTime(0.0001, swapAt + 0.045);
+        }
         try {
-          this.activeBedSource.stop(startAt);
+          prevSrc.stop(swapAt + 0.055);
         } catch {
           // ignore stopped buffer
         }
       }
+
       const src = this.ctx.createBufferSource();
       src.buffer = loadedRamp.buffer;
       src.playbackRate.value = 1.0;
       src.loop = loadedRamp.meta.loop !== false;
-      src.connect(this.musicBus);
-      src.start(startAt);
+      const bedGain = this.ctx.createGain();
+      bedGain.gain.setValueAtTime(0.0001, swapAt);
+      bedGain.gain.exponentialRampToValueAtTime(1.0, swapAt + 0.040);
+      src.connect(bedGain);
+      bedGain.connect(this.musicBus);
+      src.start(swapAt);
+
       this.activeBedSource = src;
+      this.activeBedGain = bedGain;
+      this.activeBedKey = rampId;
       this.baseBpm = Number(loadedRamp.meta.bpm) || this.baseBpm;
       newRate = 1.0;
       this.playbackRate = 1.0;
       this.currentBpm = this.baseBpm;
+      this.currentBeatOffset = Number(loadedRamp.meta.beatOffset) || 0.0;
+      this.trackStartTime = swapAt;
+      this.beatAnchorTime = swapAt + this.currentBeatOffset;
+      this.beatAnchorBeat = Math.max(0, Math.ceil(curBeatFloat / 4) * 4);
     } else {
+      if (now > this.beatAnchorTime) {
+        this.beatAnchorBeat = curBeatFloat;
+        this.beatAnchorTime = now;
+      }
       this.playbackRate = newRate;
       this.currentBpm = this.baseBpm * newRate;
       if (this.activeBedSource && this.ctx) {
@@ -335,7 +426,6 @@ export class SoundEngine {
       }
     }
 
-    const changed = clampedTier !== this.speedTier;
     this.speedTier = clampedTier;
     return {
       changed,
@@ -359,6 +449,8 @@ export class SoundEngine {
       }
       this.activeBedSource = null;
     }
+    this.activeBedGain = null;
+    this.activeBedKey = null;
     this._clearFinale();
   }
 
@@ -550,7 +642,22 @@ export class SoundEngine {
     osc.stop(t + 0.05);
   }
 
-  playBootyPop() {
+  _pickNonRepeating(keys, lastProp, preferred = null, preferProb = 0.7) {
+    const loaded = keys.filter((k) => this.stingerBuffers[k]);
+    if (!loaded.length) return null;
+    const prev = lastProp ? this[lastProp] : null;
+    let candidates = loaded.filter((k) => k !== prev);
+    if (!candidates.length) candidates = loaded;
+    if (preferred && Math.random() < preferProb) {
+      const pref = candidates.filter((k) => preferred.includes(k));
+      if (pref.length) candidates = pref;
+    }
+    const key = candidates[Math.floor(Math.random() * candidates.length)];
+    if (lastProp) this[lastProp] = key;
+    return { key, buffer: this.stingerBuffers[key] };
+  }
+
+  playBootyPop(isBigBooty = false) {
     if (!this.ctx || this.muted) return;
     const t = this.ctx.currentTime;
     // Crisp banjo-snap + slapstick pop confirming Beat 1 Booty prime!
@@ -566,30 +673,24 @@ export class SoundEngine {
       osc.start(t + i * 0.04);
       osc.stop(t + i * 0.04 + 0.15);
     });
+
+    const bootyBuf = this.stingerBuffers.call_bootyfirst;
+    if (bootyBuf && (isBigBooty || this.bootyVoiceCount === 0 || Math.random() < 0.65)) {
+      this._duckMusic(0.55, 1.3);
+      this._playBufferStinger(bootyBuf, "activeShoutSource", 1.1);
+    }
+    this.bootyVoiceCount += 1;
   }
 
   playSmooveShout(combo = 1) {
     if (!this.ctx || this.muted) return;
     this._duckMusic(0.48, 0.95);
 
-    // Rotating pool of sliced "SMOOVE OFF!" hits: never the same clip twice in a row.
-    const pool = ["smoove_1", "smoove_2", "smoove_3", "smoove_4", "smoove_5", "smoove_6"].filter(
-      (k) => this.stingerBuffers[k]
-    );
-    // Subtle musical energy lift as the combo builds (up to +7.2%).
-    const rate = 1.0 + Math.min(Math.max(combo - 1, 0), 4) * 0.018;
-    if (pool.length) {
-      let candidates = pool.filter((k) => k !== this.lastShoutKey);
-      if (!candidates.length) candidates = pool;
-      let pickedKey;
-      const big = candidates.filter((k) => k === "smoove_4" || k === "smoove_6");
-      if (combo >= 4 && big.length && Math.random() < 0.7) {
-        pickedKey = big[Math.floor(Math.random() * big.length)];
-      } else {
-        pickedKey = candidates[Math.floor(Math.random() * candidates.length)];
-      }
-      this.lastShoutKey = pickedKey;
-      this._playBufferStinger(this.stingerBuffers[pickedKey], "activeShoutSource", 1.15, rate);
+    // Subtle musical energy lift as the combo builds (up to +4.8% to keep speech natural).
+    const rate = 1.0 + Math.min(Math.max(combo - 1, 0), 4) * 0.012;
+    const picked = this._pickNonRepeating(HIT_SHOUT_POOL, "lastShoutKey", combo >= 3 ? BIG_HIT_SHOUTS : null, 0.7);
+    if (picked) {
+      this._playBufferStinger(picked.buffer, "activeShoutSource", 1.15, rate);
       return;
     }
     if (this.stingerBuffers.shout) {
@@ -611,12 +712,24 @@ export class SoundEngine {
     ping.stop(t + 0.38);
   }
 
+  playHatToWigShout(combo = 1) {
+    if (!this.ctx || this.muted) return;
+    if (this.stingerBuffers.call_onemore && this.lastShoutKey !== "call_onemore" && Math.random() < 0.55) {
+      this._duckMusic(0.48, 1.1);
+      this.lastShoutKey = "call_onemore";
+      const rate = 1.0 + Math.min(Math.max(combo - 1, 0), 4) * 0.012;
+      this._playBufferStinger(this.stingerBuffers.call_onemore, "activeShoutSource", 1.15, rate);
+      return;
+    }
+    this.playSmooveShout(combo);
+  }
+
   playBootyComboChorus() {
     if (!this.ctx || this.muted) return;
-    const buf = this.stingerBuffers.gospel_combo || this.stingerBuffers.combo;
-    this._duckMusic(0.35, buf ? Math.min(3.6, buf.duration * 0.9) : 1.6);
-    if (buf) {
-      this._playBufferStinger(buf, "activeShoutSource", 1.15);
+    const picked = this._pickNonRepeating(["combo", "call_rally", "call_shoulders", "gospel_combo"], "lastComboKey");
+    this._duckMusic(0.35, picked ? Math.min(3.6, picked.buffer.duration * 0.9) : 1.6);
+    if (picked) {
+      this._playBufferStinger(picked.buffer, "activeShoutSource", 1.15);
       return;
     }
     const t = this.ctx.currentTime;
@@ -627,10 +740,11 @@ export class SoundEngine {
 
   playWigDoublePop(combo = 1) {
     if (!this.ctx || this.muted) return;
-    const buf = this.stingerBuffers.smoove_clean || this.stingerBuffers.smoove_6 || this.stingerBuffers.shout;
-    if (buf) {
-      this._duckMusic(0.4, Math.min(2.8, buf.duration * 0.85));
-      this._playBufferStinger(buf, "activeShoutSource", 1.15);
+    const picked = this._pickNonRepeating(["call_shoulders", "smoove_clean", "call_clean", "smoove_6", "shout"], "lastComboKey");
+    if (picked) {
+      this._duckMusic(0.4, Math.min(2.8, picked.buffer.duration * 0.85));
+      const rate = 1.0 + Math.min(Math.max(combo - 1, 0), 4) * 0.012;
+      this._playBufferStinger(picked.buffer, "activeShoutSource", 1.15, rate);
       return;
     }
     this._duckMusic(0.4, 1.6);
@@ -677,11 +791,14 @@ export class SoundEngine {
     }, delayMs);
   }
 
-  playSourMiss() {
+  playSourMiss(kind = "whiff") {
     if (!this.ctx || this.muted) return;
-    this._duckMusic(0.72, 0.75);
-    if (this.stingerBuffers.miss) {
-      this._playBufferStinger(this.stingerBuffers.miss, "activeMissSource", 0.95);
+    this._duckMusic(0.62, 0.95);
+    const pool = MISS_POOLS[kind] || MISS_POOLS.whiff;
+    const picked = this._pickNonRepeating(pool, "lastMissKey");
+    if (picked) {
+      const gain = picked.key === "miss" ? 0.95 : 1.05;
+      this._playBufferStinger(picked.buffer, "activeMissSource", gain);
       return;
     }
     const t = this.ctx.currentTime;
@@ -700,8 +817,10 @@ export class SoundEngine {
 
   playItsOver() {
     if (!this.ctx || this.muted) return;
-    if (this.stingerBuffers.miss) {
-      this._playBufferStinger(this.stingerBuffers.miss, "activeMissSource", 0.95);
+    const picked = this._pickNonRepeating(["miss", "miss_ugly", "miss_bless", "miss_granny"], "lastMissKey");
+    if (picked) {
+      const gain = picked.key === "miss" ? 0.95 : 1.05;
+      this._playBufferStinger(picked.buffer, "activeMissSource", gain);
       return;
     }
     const t = this.ctx.currentTime;

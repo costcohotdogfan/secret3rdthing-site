@@ -1,7 +1,24 @@
 {
   "bandName": "Black Lung & The Outlaws",
-  "defaultTrack": "bluegrass_120",
+  "defaultTrack": "ramp_bluegrass",
   "tracks": {
+    "ramp_bluegrass": {
+      "title": "Escalating Ramp (85 → 152 BPM)",
+      "file": "bed_ramp_85_loop.wav",
+      "bpm": 84.9999,
+      "beatOffset": 0.0,
+      "loop": true,
+      "isRamp": true,
+      "enabled": true
+    },
+    "outlaw_85": {
+      "title": "Outlaw Blues (85 BPM)",
+      "file": "bed_ramp_85_loop.wav",
+      "bpm": 84.9999,
+      "beatOffset": 0.0,
+      "loop": true,
+      "enabled": true
+    },
     "bluegrass_120": {
       "title": "Bluegrass Bed (120 BPM)",
       "file": "bed_bluegrass_120_loop.wav",
@@ -23,42 +40,42 @@
     "tier_1_85": {
       "title": "Tier 1 Warmup (85 BPM)",
       "file": "bed_ramp_85_loop.wav",
-      "bpm": 85.0,
+      "bpm": 84.9999,
       "beatOffset": 0.0,
       "loop": true,
-      "enabled": false
+      "enabled": true
     },
     "tier_2_100": {
       "title": "Tier 2 Trot (100 BPM)",
       "file": "bed_ramp_100_loop.wav",
-      "bpm": 100.0,
+      "bpm": 99.9397,
       "beatOffset": 0.0,
       "loop": true,
-      "enabled": false
+      "enabled": true
     },
     "tier_3_118": {
       "title": "Tier 3 Gallop (118 BPM)",
       "file": "bed_ramp_118_loop.wav",
-      "bpm": 118.0,
+      "bpm": 118.4701,
       "beatOffset": 0.0,
       "loop": true,
-      "enabled": false
+      "enabled": true
     },
     "tier_4_136": {
       "title": "Tier 4 Chase (136 BPM)",
       "file": "bed_ramp_136_loop.wav",
-      "bpm": 136.0,
+      "bpm": 136.8301,
       "beatOffset": 0.0,
       "loop": true,
-      "enabled": false
+      "enabled": true
     },
     "tier_5_152": {
       "title": "Tier 5 Finale Breakdown (152 BPM)",
       "file": "bed_ramp_152_loop.wav",
-      "bpm": 152.0,
+      "bpm": 152.5702,
       "beatOffset": 0.0,
       "loop": true,
-      "enabled": false
+      "enabled": true
     }
   },
   "stingers": {
@@ -80,6 +97,28 @@
     "smoove_6": { "title": "SMOOOVE OFF!! (belted + banjo roll)", "file": "sting_smoove_6.mp3", "enabled": true },
     "smoove_clean": { "title": "Took it clean, took it smoove off, hey!", "file": "sting_smoove_clean.mp3", "enabled": true },
     "smoove_finale": { "title": "SMOOOVE OFF!! Victory Finale", "file": "sting_smoove_finale.mp3", "enabled": true },
+    "call_hotdang": { "title": "Hot dang! SMOOVE OFF!", "file": "sting_call_hotdang.mp3", "enabled": true },
+    "call_hegothim": { "title": "He got him! SMOOVE OFF!", "file": "sting_call_hegothim.mp3", "enabled": true },
+    "call_clean": { "title": "Clean! SMOOOVE OFF!", "file": "sting_call_clean.mp3", "enabled": true },
+    "call_mercy": { "title": "Oh Lord have mercy! SMOOVE OFF!", "file": "sting_call_mercy.mp3", "enabled": true },
+    "call_biscuit": { "title": "Butter my biscuit! SMOOVE OFF!", "file": "sting_call_biscuit.mp3", "enabled": true },
+    "call_boy": { "title": "Smoove off, boy! Hey hey!", "file": "sting_call_boy.mp3", "enabled": true },
+    "call_ooh": { "title": "Ooh, that's smoove off!", "file": "sting_call_ooh.mp3", "enabled": true },
+    "call_onemore": { "title": "Smoove off, one more time!", "file": "sting_call_onemore.mp3", "enabled": true },
+    "call_shoulders": { "title": "Right off the shoulders! SMOOVE OFF!", "file": "sting_call_shoulders.mp3", "enabled": true },
+    "call_bootyfirst": { "title": "Booty first, son! Booty first!", "file": "sting_call_bootyfirst.mp3", "enabled": true },
+    "call_rally": { "title": "SMOOVE OFF! Rally Chorus", "file": "sting_call_rally.mp3", "enabled": true },
+    "miss_missed": { "title": "You missed him!", "file": "sting_miss_missed.mp3", "enabled": true },
+    "miss_comeon": { "title": "Aw, come on now!", "file": "sting_miss_comeon.mp3", "enabled": true },
+    "miss_notclose": { "title": "Not even close, son!", "file": "sting_miss_notclose.mp3", "enabled": true },
+    "miss_aintsmooth": { "title": "That ain't smooth!", "file": "sting_miss_aintsmooth.mp3", "enabled": true },
+    "miss_nothing": { "title": "Nothing came off!", "file": "sting_miss_nothing.mp3", "enabled": true },
+    "miss_bless": { "title": "Bless your heart!", "file": "sting_miss_bless.mp3", "enabled": true },
+    "miss_granny": { "title": "My granny shoots straighter!", "file": "sting_miss_granny.mp3", "enabled": true },
+    "miss_stillgot": { "title": "He still got all of it!", "file": "sting_miss_stillgot.mp3", "enabled": true },
+    "miss_barndoor": { "title": "Wide as a barn door!", "file": "sting_miss_barndoor.mp3", "enabled": true },
+    "miss_eyesopen": { "title": "Was your eyes open?!", "file": "sting_miss_eyesopen.mp3", "enabled": true },
+    "miss_ugly": { "title": "Lord, that was ugly!", "file": "sting_miss_ugly.mp3", "enabled": true },
     "gospel_combo": {
       "title": "Smoove Off! (He Got Him!)",
       "file": "sting_gospel_smoove.mp3",
