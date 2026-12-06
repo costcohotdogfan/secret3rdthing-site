@@ -9,7 +9,7 @@ export type SignupProvider = 'loops' | 'web3forms' | 'json' | 'form';
 
 /**
  * Flip to `true` once playable builds are uploaded on itch.io / embedded live.
- * Controls button labels ("Follow on itch.io" vs "Play Level 1 — Pay What You Can").
+ * Controls button labels ("Follow on itch.io" vs "Play Level 1 Free").
  */
 export const GAMES_LIVE = false;
 
