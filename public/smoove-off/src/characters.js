@@ -235,14 +235,26 @@ export async function loadGameAssets() {
   const sprites = {};
   await Promise.all(
     CHARACTERS.map(async (c) => {
-      const [full, hat, body, wig, head] = await Promise.all([
+      const [full, hat, body, wig, head, fFull, fHat, fBody, fWig, fHead] = await Promise.all([
         loadImage(`assets/art/char_${c.id}_full.png`),
         loadImage(`assets/art/char_${c.id}_hat.png`),
         loadImage(`assets/art/char_${c.id}_body.png`),
         c.hasWig ? loadImage(`assets/art/char_${c.id}_wig.png`).catch(() => null) : Promise.resolve(null),
         c.hasHeadPop ? loadImage(`assets/art/char_${c.id}_head.png`).catch(() => null) : Promise.resolve(null),
+        loadImage(`assets/art/char_${c.id}_front_full.png`),
+        loadImage(`assets/art/char_${c.id}_front_hat.png`),
+        loadImage(`assets/art/char_${c.id}_front_body.png`),
+        c.hasWig ? loadImage(`assets/art/char_${c.id}_front_wig.png`).catch(() => null) : Promise.resolve(null),
+        c.hasHeadPop ? loadImage(`assets/art/char_${c.id}_front_head.png`).catch(() => null) : Promise.resolve(null),
       ]);
-      sprites[c.id] = { full, hat, wig, head, body };
+      sprites[c.id] = {
+        full,
+        hat,
+        wig,
+        head,
+        body,
+        front: { full: fFull, hat: fHat, wig: fWig, head: fHead, body: fBody },
+      };
     })
   );
 
