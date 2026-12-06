@@ -182,10 +182,9 @@ class SmooveOffGame {
   _syncTrackUi() {
     const info = this.sound.getTrackInfo();
     const shortLabels = {
-      ramp_bluegrass: "SONG: RAMP 85→152",
+      bluegrass_long: "SONG: BLUEGRASS",
       outlaw_85: "SONG: BLUES 85",
-      bluegrass_120: "SONG: BLUEGRASS 120",
-      bluegrass_full: "SONG: FULL MIX 121",
+      bluegrass_full: "SONG: FULL SONG",
     };
     this.btnTrackHud.textContent = shortLabels[info.id] || `SONG: ${Math.round(info.bpm)} BPM`;
     document.querySelectorAll(".track-pill").forEach((el) => {
@@ -195,8 +194,12 @@ class SmooveOffGame {
     const hasAudioTrack = !this.sound.ctx || info.usingAudioFile;
     this.bandBadgeStart.textContent = !hasAudioTrack
       ? `${Math.round(info.bpm)} BPM · SYNTH BED`
-      : info.id === "ramp_bluegrass"
-      ? "85 → 152 BPM · ESCALATING RAMP"
+      : info.id === "bluegrass_long"
+      ? "114 → 149 BPM · ACOUSTIC BLUEGRASS"
+      : info.id === "outlaw_85"
+      ? "85 → 111 BPM · OUTLAW BLUES"
+      : info.id === "bluegrass_full"
+      ? "114 → 149 BPM · FULL VOCAL MIX"
       : `${Math.round(info.bpm)} BPM · ${cleanTitle}`;
   }
 
@@ -810,7 +813,6 @@ class SmooveOffGame {
       this.bubbles.push({ x: t.x, y: t.y - t.h * 1.06, text: line, pts: `+${pts}`, good: true, life: 1.35 });
       this.historyEmoji.push(t.char.emoji);
       this._showCallout(`${line}  +${pts}`, false);
-      this._checkTempoEscalation();
       return;
     }
 
@@ -869,17 +871,6 @@ class SmooveOffGame {
     });
     this.historyEmoji.push(isBootyCombo ? `🍑${t.char.emoji}` : isWigFinal ? `${t.char.emoji}💇` : t.char.emoji);
     this._showCallout(`${line}  +${pts}`, false);
-    this._checkTempoEscalation();
-  }
-
-  _checkTempoEscalation() {
-    if (this.mode === "free") return;
-    const nextTier = Math.min(4, Math.floor(this.hatsKnocked / 5));
-    if (nextTier > this.speedTier) {
-      this.speedTier = nextTier;
-      const res = this.sound.setSpeedTier(nextTier);
-      this._showCallout(`TEMPO UP! ${Math.round(res.bpm)} BPM!`, false);
-    }
   }
 
   _handleBodyStrike(t, wx, wy) {
@@ -1045,7 +1036,18 @@ class SmooveOffGame {
       const nw = this._getCurrentWave();
       this.waveTimeLeft = nw.duration;
       this.windPx = nw.wind;
-      this._showCallout(`WAVE ${nw.wave}: ${nw.name}!`, false);
+      if (this.mode !== "free") {
+        const nextTier = Math.min(4, this.waveIdx);
+        if (nextTier > this.speedTier) {
+          this.speedTier = nextTier;
+          const res = this.sound.setSpeedTier(nextTier);
+          this._showCallout(`LEVEL ${nw.wave}: ${nw.name} · ${Math.round(res.bpm)} BPM!`, false);
+        } else {
+          this._showCallout(`LEVEL ${nw.wave}: ${nw.name}!`, false);
+        }
+      } else {
+        this._showCallout(`LEVEL ${nw.wave}: ${nw.name}!`, false);
+      }
     }
 
     const liveCount = this.targets.filter((t) => !t.hatOff).length;
@@ -1651,6 +1653,17 @@ class SmooveOffGame {
         const res = this.sound.setSpeedTier(tier);
         this.speedTier = res.tier;
         return res;
+      },
+      advanceWave: () => {
+        if (this.state !== "playing") return null;
+        this.waveTimeLeft = 0;
+        this._update(0.016);
+        return {
+          wave: this._getCurrentWave().wave,
+          speedTier: this.speedTier,
+          bpm: this.sound.currentBpm,
+          rate: this.sound.playbackRate,
+        };
       },
       selectTrack: (id) => {
         const info = this.sound.selectTrack(id);

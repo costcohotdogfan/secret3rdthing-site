@@ -1,83 +1,37 @@
 {
   "bandName": "Black Lung & The Outlaws",
-  "defaultTrack": "ramp_bluegrass",
+  "defaultTrack": "bluegrass_long",
   "tracks": {
-    "ramp_bluegrass": {
-      "title": "Escalating Ramp (85 → 152 BPM)",
-      "file": "bed_ramp_85_loop.wav",
-      "bpm": 84.9999,
+    "bluegrass_long": {
+      "title": "Acoustic Bluegrass (114 → 149 BPM)",
+      "file": "song_bluegrass_inst_loop.mp3",
+      "bpm": 121.2625,
       "beatOffset": 0.0,
       "loop": true,
-      "isRamp": true,
+      "loopDur": 110.8339,
+      "tierRates": [0.94, 1.0, 1.07, 1.15, 1.23],
       "enabled": true
     },
     "outlaw_85": {
-      "title": "Outlaw Blues (85 BPM)",
+      "title": "Outlaw Blues (85 → 111 BPM)",
       "file": "bed_ramp_85_loop.wav",
       "bpm": 84.9999,
       "beatOffset": 0.0,
       "loop": true,
-      "enabled": true
-    },
-    "bluegrass_120": {
-      "title": "Bluegrass Bed (120 BPM)",
-      "file": "bed_bluegrass_120_loop.wav",
-      "bpm": 120.0,
-      "beatOffset": 0.0,
-      "loop": true,
+      "tierRates": [1.0, 1.07, 1.14, 1.22, 1.3],
       "enabled": true
     },
     "bluegrass_full": {
-      "title": "SMOOVE OFF! Full Song (121 BPM)",
+      "title": "SMOOVE OFF! Full Song (114 → 149 BPM)",
       "file": "song_bluegrass_full.mp3",
       "bpm": 121.29,
       "beatOffset": 0.04,
       "loop": true,
+      "tierRates": [0.94, 1.0, 1.07, 1.15, 1.23],
       "enabled": true
     }
   },
-  "rampTiers": {
-    "tier_1_85": {
-      "title": "Tier 1 Warmup (85 BPM)",
-      "file": "bed_ramp_85_loop.wav",
-      "bpm": 84.9999,
-      "beatOffset": 0.0,
-      "loop": true,
-      "enabled": true
-    },
-    "tier_2_100": {
-      "title": "Tier 2 Trot (100 BPM)",
-      "file": "bed_ramp_100_loop.wav",
-      "bpm": 99.9397,
-      "beatOffset": 0.0,
-      "loop": true,
-      "enabled": true
-    },
-    "tier_3_118": {
-      "title": "Tier 3 Gallop (118 BPM)",
-      "file": "bed_ramp_118_loop.wav",
-      "bpm": 118.4701,
-      "beatOffset": 0.0,
-      "loop": true,
-      "enabled": true
-    },
-    "tier_4_136": {
-      "title": "Tier 4 Chase (136 BPM)",
-      "file": "bed_ramp_136_loop.wav",
-      "bpm": 136.8301,
-      "beatOffset": 0.0,
-      "loop": true,
-      "enabled": true
-    },
-    "tier_5_152": {
-      "title": "Tier 5 Finale Breakdown (152 BPM)",
-      "file": "bed_ramp_152_loop.wav",
-      "bpm": 152.5702,
-      "beatOffset": 0.0,
-      "loop": true,
-      "enabled": true
-    }
-  },
+  "rampTiers": {},
   "stingers": {
     "shout": {
       "title": "SMOOVE OFF! Shout",
@@ -94,7 +48,7 @@
     "smoove_3": { "title": "Smoove Off! 3", "file": "sting_smoove_3.mp3", "enabled": true },
     "smoove_4": { "title": "Hey! Smoove Off!", "file": "sting_smoove_4.mp3", "enabled": true },
     "smoove_5": { "title": "Smoove Off! 5", "file": "sting_smoove_5.mp3", "enabled": true },
-    "smoove_6": { "title": "SMOOOVE OFF!! (belted + banjo roll)", "file": "sting_smoove_6.mp3", "enabled": true },
+    "smoove_6": { "title": "SMOOOVE OFF!!", "file": "sting_smoove_6.mp3", "enabled": true },
     "smoove_clean": { "title": "Took it clean, took it smoove off, hey!", "file": "sting_smoove_clean.mp3", "enabled": true },
     "smoove_finale": { "title": "SMOOOVE OFF!! Victory Finale", "file": "sting_smoove_finale.mp3", "enabled": true },
     "call_hotdang": { "title": "Hot dang! SMOOVE OFF!", "file": "sting_call_hotdang.mp3", "enabled": true },
