@@ -7,7 +7,9 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) =>
-        !page.endsWith('/play/') &&
+        // /play/ and the gated /play/wolfepstein-3d/ route stay out of the sitemap;
+        // /games/wolfepstein-3d/ is the canonical, indexable game page.
+        !page.includes('/play/') &&
         !page.endsWith('/watch/') &&
         !page.endsWith('/subscribe/') &&
         !page.includes('/play-reasonable-man/'),

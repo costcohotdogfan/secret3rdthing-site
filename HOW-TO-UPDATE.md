@@ -17,6 +17,31 @@ Right now `LINKS` points to your verified creator hubs (`https://secret3rdthing.
 
 ---
 
+## 1b. Wolfepstein 3D Browser Playtest — Email Gate Go-Live ("No Email, No Play")
+
+`/play/wolfepstein-3d/` is the gated Level 1 playtest. It ships **sealed** until you flip one switch: while sealed, the page still collects playtester emails (and pre-clears that browser), but it never loads a game and no site button points at it.
+
+Go live, in this order:
+
+1. **Audit the build** (reads `../wolf-epstein-3d/dist`, writes nothing):
+   `npm run we3d:check`
+   It must end with `RESULT: FITS GITHUB PAGES`. It fails if any file is at or over 100 MB, if the site would pass GitHub Pages' 1 GB, if `port3d/index.html` is missing, or if `dist/` is older than the game source (rebuild with `python tools/build_release.py` in the game repo).
+2. **Sync it in:** `npm run we3d:sync`
+   Copies the build to `public/play/wolfepstein-3d/game/`, verifies every byte, and adds a small guard to the copied `index.html` pages so a direct link to the raw build bounces to the gate. Your game repo is only read.
+3. **Flip the switch** in `src/data/launch.ts`: `const WE3D_PLAYABLE_LIVE_SWITCH = true;`
+   This opens the gate and turns on the "Play Level 1" buttons on the home page, `/games/wolfepstein-3d/`, and `/play/`.
+4. **Prove it locally:** `npm run build`, then `npm run preview` in one terminal and `npm run we3d:verify -- --base http://localhost:4321` in another. Loops is mocked in that test, so no test address reaches your list.
+5. Commit (`public/play/wolfepstein-3d/game/` included) and push `main`.
+
+Notes:
+
+- Preview the live state without editing the file: `PUBLIC_WE3D_PLAYABLE_LIVE=true npm run build`.
+- Sign-ups go to the same Loops form as the build-alert box (`SIGNUP.endpoint`, group `Wolfepstein 3D Early Access`) with `source` = `secret3rdthing.co|we3d-play-gate`.
+- The unlock is a browser flag (`s3t_we3d_playtester_v1` in localStorage), not an account. It is a sign-up gate, not copy protection. Rename the key in `WE3D_PLAY.unlockKey` and re-sync to make everyone sign up again.
+- Every re-sync of changed media adds its full size to the git history for good. The audit prints how much room is left.
+
+---
+
 ## 2. Swap the Trailer Video
 
 `TRAILER` currently plays `/media/wolfepstein-preview.mp4`. To swap in a full gameplay trailer later:

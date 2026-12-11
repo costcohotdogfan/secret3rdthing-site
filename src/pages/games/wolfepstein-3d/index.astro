@@ -9,6 +9,8 @@ import {
   SIGNUP,
   STUDIO,
   TRAILER,
+  WE3D_PLAY,
+  WE3D_PLAYABLE_LIVE,
   WOLFEPSTEIN_FAQ,
   WOLFEPSTEIN_SHOTS,
 } from '../../../data/launch';
@@ -115,12 +117,17 @@ const breadcrumbSchema = {
           </p>
 
           <div class="cta-row">
+            {WE3D_PLAYABLE_LIVE && (
+              <a href={WE3D_PLAY.path} class="cta-primary" data-we3d-play-cta="game_page">
+                {WE3D_PLAY.ctaLabel}
+              </a>
+            )}
             {itchUrl && (
               <a
                 href={itchUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="cta-primary"
+                class={WE3D_PLAYABLE_LIVE ? 'cta-secondary' : 'cta-primary'}
                 onclick="window.S3T_ATTRIBUTION?.trackItchClick('wolfepstein_page')"
               >
                 {GAMES_LIVE ? 'Play Level 1 Free' : 'Follow on itch.io'}

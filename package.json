@@ -7,7 +7,10 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "we3d:check": "node tools/sync_we3d_build.mjs --check",
+    "we3d:sync": "node tools/sync_we3d_build.mjs",
+    "we3d:verify": "node tools/verify_we3d_gate.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.2.1",

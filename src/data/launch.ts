@@ -13,6 +13,41 @@ export type SignupProvider = 'loops' | 'web3forms' | 'json' | 'form';
  */
 export const GAMES_LIVE = false;
 
+/**
+ * WOLFEPSTEIN 3D — EARLY RELEASE PLAYTESTER GATE ("No Email, No Play")
+ *
+ * `WE3D_PLAYABLE_LIVE` is the single go-live switch for /play/wolfepstein-3d/.
+ *   false → the route is a sealed pre-launch page: emails are still collected
+ *           (and the browser is pre-cleared), but no game is ever loaded and
+ *           no site CTA points at it.
+ *   true  → the email gate unlocks the Level 1 browser build, and the home
+ *           page, /play/, and /games/wolfepstein-3d/ CTAs point at the route.
+ *
+ * Go-live order: 1) `node tools/sync_we3d_build.mjs`  2) flip this to `true`
+ * 3) `npm run build`  4) commit + push. See HOW-TO-UPDATE.md §1.
+ *
+ * Local preview without editing this file:
+ *   PUBLIC_WE3D_PLAYABLE_LIVE=true npm run build
+ */
+const WE3D_PLAYABLE_LIVE_SWITCH = false; // ← flip to `true` to go live
+
+const we3dLiveOverride: string | undefined = import.meta.env.PUBLIC_WE3D_PLAYABLE_LIVE;
+export const WE3D_PLAYABLE_LIVE: boolean =
+  we3dLiveOverride === 'true' ? true : we3dLiveOverride === 'false' ? false : WE3D_PLAYABLE_LIVE_SWITCH;
+
+export const WE3D_PLAY = {
+  /** Gated play route (this site). */
+  path: '/play/wolfepstein-3d/',
+  /** Game entry inside the synced build (tools/sync_we3d_build.mjs → public/play/wolfepstein-3d/game/). */
+  gameSrc: '/play/wolfepstein-3d/game/port3d/index.html',
+  /** localStorage key holding the playtester unlock flag. Bump the suffix to re-gate everyone. */
+  unlockKey: 's3t_we3d_playtester_v1',
+  /** Where playtest notes go once unlocked. */
+  notesEmail: 'hello@secret3rdthing.co',
+  ctaLabel: 'Play Level 1 — Playtester Access',
+  ctaLabelShort: 'Play Level 1',
+} as const;
+
 export const STUDIO = {
   name: 'Secret 3rd Thing',
   url: 'https://secret3rdthing.co',
@@ -109,10 +144,10 @@ export interface StudioGame {
 export const STUDIO_SLATE: StudioGame[] = [
   {
     slug: 'wolfepstein-3d',
-    badge: 'LEVEL 1 VERTICAL SLICE',
+    badge: WE3D_PLAYABLE_LIVE ? 'LEVEL 1 PLAYTEST · PLAYABLE IN BROWSER' : 'LEVEL 1 VERTICAL SLICE',
     title: 'Wolfepstein 3D',
     pagePath: '/games/wolfepstein-3d/',
-    playableUrl: '',
+    playableUrl: WE3D_PLAYABLE_LIVE ? WE3D_PLAY.path : '',
     actionLabel: 'Full game page & screenshots →',
     imageUrl: '/media/w3d-epk-01-drop.jpg',
     imageAlt: 'Wolfepstein 3D HALO parachute descent over Little St. Nick island',

@@ -1,5 +1,9 @@
 ---
-import { GAME, STUDIO } from '../../data/launch';
+import { GAME, STUDIO, WE3D_PLAY, WE3D_PLAYABLE_LIVE } from '../../data/launch';
+
+// /play/ forwards to the gated Level 1 playtest once it is live, and to the game page until then.
+const target = WE3D_PLAYABLE_LIVE ? WE3D_PLAY.path : '/games/wolfepstein-3d/';
+const linkLabel = WE3D_PLAYABLE_LIVE ? `Play ${GAME.title} Level 1` : `Go to ${GAME.title}`;
 ---
 
 <!DOCTYPE html>
@@ -9,8 +13,8 @@ import { GAME, STUDIO } from '../../data/launch';
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{GAME.title} | {STUDIO.name}</title>
   <meta name="robots" content="noindex" />
-  <link rel="canonical" href={`${STUDIO.url}/games/wolfepstein-3d/`} />
-  <meta http-equiv="refresh" content="0;url=/games/wolfepstein-3d/" />
+  <link rel="canonical" href={`${STUDIO.url}${target}`} />
+  <meta http-equiv="refresh" content={`0;url=${target}`} />
   <style>
     body {
       margin: 0;
@@ -28,6 +32,6 @@ import { GAME, STUDIO } from '../../data/launch';
   </style>
 </head>
 <body>
-  <p><a href="/games/wolfepstein-3d/">Go to {GAME.title}</a></p>
+  <p><a href={target}>{linkLabel}</a></p>
 </body>
 </html>

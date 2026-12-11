@@ -11,6 +11,8 @@ import {
   STUDIO,
   STUDIO_SLATE,
   TRAILER,
+  WE3D_PLAY,
+  WE3D_PLAYABLE_LIVE,
 } from '../data/launch';
 
 const itchUrl = LINKS.itchUrl.trim();
@@ -80,16 +82,22 @@ const itemListSchema = {
         <a href="/games/wolfepstein-3d/">Wolfepstein 3D</a>
         <a href="/games/a-reasonable-man/">A Reasonable Man</a>
         <a href="#support">Studio Pass</a>
-        {itchUrl && (
-          <a
-            href={itchUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="topnav-cta"
-            onclick="window.S3T_ATTRIBUTION?.trackItchClick('header')"
-          >
-            {GAMES_LIVE ? 'Play Level 1' : 'Follow on itch.io'}
+        {WE3D_PLAYABLE_LIVE ? (
+          <a href={WE3D_PLAY.path} class="topnav-cta" data-we3d-play-cta="header">
+            {WE3D_PLAY.ctaLabelShort}
           </a>
+        ) : (
+          itchUrl && (
+            <a
+              href={itchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="topnav-cta"
+              onclick="window.S3T_ATTRIBUTION?.trackItchClick('header')"
+            >
+              {GAMES_LIVE ? 'Play Level 1' : 'Follow on itch.io'}
+            </a>
+          )
         )}
       </nav>
     </header>
@@ -111,12 +119,17 @@ const itemListSchema = {
           <p class="game-summary">{GAME.summary}</p>
 
           <div class="action-row">
+            {WE3D_PLAYABLE_LIVE && (
+              <a href={WE3D_PLAY.path} class="cta-primary" data-we3d-play-cta="hero">
+                {WE3D_PLAY.ctaLabel}
+              </a>
+            )}
             {itchUrl && (
               <a
                 href={itchUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="cta-primary"
+                class={WE3D_PLAYABLE_LIVE ? 'cta-secondary' : 'cta-primary'}
                 onclick="window.S3T_ATTRIBUTION?.trackItchClick('hero')"
               >
                 {GAMES_LIVE ? 'Play Level 1 Free' : 'Follow on itch.io'}
@@ -184,6 +197,11 @@ const itemListSchema = {
                   <a href={item.pagePath}>{item.title}</a>
                 </h3>
                 <p class="slate-desc">{item.description}</p>
+                {item.playableUrl && item.playableUrl !== item.pagePath && (
+                  <a href={item.playableUrl} class="slate-link" data-we3d-play-cta="slate">
+                    {WE3D_PLAY.ctaLabelShort} — playtester access →
+                  </a>
+                )}
                 <a href={item.pagePath} class="slate-link">{item.actionLabel}</a>
               </div>
             </article>
