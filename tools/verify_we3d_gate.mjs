@@ -480,6 +480,7 @@ if (!browserType) {
 const browser = await browserType.launch({ headless: true });
 const shots = [];
 let mode = 'unknown';
+let gameNote = '';
 try {
   /* read the gate's own config off the page under test */
   const probe = await openSession(browser);
@@ -493,7 +494,8 @@ try {
   }));
   await probe.context.close();
   mode = config.live ? 'live' : 'sealed';
-  console.log(`Testing ${args.base}${GATE_PATH} — ${mode} build, ${args.browser} ${browser.version()}, game ${args.stubGame ? 'stubbed' : 'real files'}, Loops mocked\n`);
+  gameNote = !config.live ? 'never loaded (sealed build)' : args.stubGame ? 'stubbed' : 'real synced build';
+  console.log(`Testing ${args.base}${GATE_PATH} — ${mode} build, ${args.browser} ${browser.version()}, game ${gameNote}, Loops mocked\n`);
 
   if (config.live) await liveSuite(browser, config, shots);
   else await sealedSuite(browser, config, shots);
@@ -503,7 +505,7 @@ try {
     await writeProofSheet(
       browser,
       shots,
-      `${stamp} UTC · ${args.base}${GATE_PATH} · ${mode} build · headless ${args.browser} ${browser.version()} · game ${args.stubGame ? 'stubbed' : 'real synced build'} · Loops mocked (no real sign-ups sent)`
+      `${stamp} UTC · ${args.base}${GATE_PATH} · ${mode} build · headless ${args.browser} ${browser.version()} · game ${gameNote} · Loops mocked (no real sign-ups sent)`
     );
     console.log(`\nProof sheet: ${args.proof}`);
   }
