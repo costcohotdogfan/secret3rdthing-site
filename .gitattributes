@@ -1,0 +1,3 @@
+# The synced Wolfepstein 3D build is stored byte for byte (tools/sync_we3d_build.mjs verifies every byte);
+# no line-ending conversion, so what deploys is exactly what was verified.
+public/play/wolfepstein-3d/game/** -text

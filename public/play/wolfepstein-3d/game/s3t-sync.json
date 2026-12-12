@@ -1,0 +1,17 @@
+{
+  "tool": "tools/sync_we3d_build.mjs",
+  "syncedAt": "2026-12-12T19:07:48.658Z",
+  "files": 924,
+  "bytes": 287262626,
+  "builtAt": "2026-12-11T20:38:31.216Z",
+  "sourceCommit": "ecf1fed",
+  "sourceUncommittedFiles": 1,
+  "gateGuard": {
+    "unlockKey": "s3t_we3d_playtester_v1",
+    "gatePath": "/play/wolfepstein-3d/",
+    "pages": [
+      "index.html",
+      "port3d/index.html"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+Tencent Hunyuan3D 2.0 Attribution Notice
+
+The 3D character meshes under assets/chars3d/ (and their packed script
+representations under assets/chars3d/pack/) were generated using
+Tencent Hunyuan3D 2.0 (Hunyuan3D-2) for this free, non-commercial release.
+
+This distribution is provided in accordance with the Tencent Hunyuan3D 2.0
+Community License Agreement:
+https://github.com/Tencent/Hunyuan3D-2/blob/main/LICENSE
+
+Built with Tencent Hunyuan3D 2.0.

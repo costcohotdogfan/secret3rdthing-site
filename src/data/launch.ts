@@ -8,8 +8,11 @@ export type TrailerMediaKind = 'ident' | 'trailer';
 export type SignupProvider = 'loops' | 'web3forms' | 'json' | 'form';
 
 /**
- * Flip to `true` once playable builds are uploaded on itch.io / embedded live.
- * Controls button labels ("Follow on itch.io" vs "Play Level 1 Free").
+ * Flip to `true` once playable builds are uploaded on itch.io.
+ * Controls the itch.io button labels only ("Follow on itch.io" vs "Play Level 1 Free").
+ *
+ * Stays `false` while the only playable build is the email-gated browser playtest
+ * (`WE3D_PLAYABLE_LIVE` below): itch.io has no build yet, so its buttons must not say "Play".
  */
 export const GAMES_LIVE = false;
 
@@ -29,7 +32,7 @@ export const GAMES_LIVE = false;
  * Local preview without editing this file:
  *   PUBLIC_WE3D_PLAYABLE_LIVE=true npm run build
  */
-const WE3D_PLAYABLE_LIVE_SWITCH = false; // ← flip to `true` to go live
+const WE3D_PLAYABLE_LIVE_SWITCH = true; // live since 2026-12-12 — set to `false` to re-seal
 
 const we3dLiveOverride: string | undefined = import.meta.env.PUBLIC_WE3D_PLAYABLE_LIVE;
 export const WE3D_PLAYABLE_LIVE: boolean =
@@ -76,6 +79,8 @@ export const GAME = {
 export const LINKS = {
   itchUrl: 'https://secret3rdthing.itch.io',
   patreonUrl: 'https://www.patreon.com/Secret3rdThing',
+  xHandle: '@secret3rdthingx',
+  xUrl: 'https://x.com/secret3rdthingx',
   steamUrl: '',
 } as const;
 
@@ -240,6 +245,8 @@ export const WOLFEPSTEIN_SHOTS: GameScreenshot[] = [
 export interface GameFaqItem {
   question: string;
   answer: string;
+  /** Optional on-site link shown under the answer (not part of the FAQ schema text). */
+  link?: { href: string; label: string };
 }
 
 export const WOLFEPSTEIN_FAQ: GameFaqItem[] = [
@@ -250,13 +257,16 @@ export const WOLFEPSTEIN_FAQ: GameFaqItem[] = [
   },
   {
     question: 'How much does Wolfepstein 3D cost?',
-    answer:
-      'Level 1 (The Pier & the Yacht) is launching on itch.io, with ongoing Levels 2–4 work-in-progress builds shared early through the Secret 3rd Thing Patreon Studio Pass.',
+    answer: WE3D_PLAYABLE_LIVE
+      ? 'Level 1 (The Pier & the Yacht) is free to play right now as an early-release browser playtest at secret3rdthing.co/play/wolfepstein-3d/. The only price is your email: sign up for playtester access and Level 1 unlocks instantly. No email, no play. Ongoing Levels 2–4 work-in-progress builds are shared early through the Secret 3rd Thing Patreon Studio Pass.'
+      : 'Level 1 (The Pier & the Yacht) is launching on itch.io, with ongoing Levels 2–4 work-in-progress builds shared early through the Secret 3rd Thing Patreon Studio Pass.',
+    ...(WE3D_PLAYABLE_LIVE ? { link: { href: WE3D_PLAY.path, label: `${WE3D_PLAY.ctaLabel} →` } } : {}),
   },
   {
     question: 'Can I play Wolfepstein 3D in a web browser or on PC?',
-    answer:
-      'Yes. Level 1 runs in modern desktop browsers and desktop builds with full Mouse + Keyboard or auto-detected Gamepad support, plus live 3D toon vs. pixel-sprite switches (K / G).',
+    answer: WE3D_PLAYABLE_LIVE
+      ? 'Yes. Level 1 is live in your browser now at secret3rdthing.co/play/wolfepstein-3d/, behind the early-release playtester email sign-up. It runs in modern desktop browsers on PC with full Mouse + Keyboard or auto-detected Gamepad support, plus live 3D toon vs. pixel-sprite switches (K / G).'
+      : 'Yes. Level 1 runs in modern desktop browsers and desktop builds with full Mouse + Keyboard or auto-detected Gamepad support, plus live 3D toon vs. pixel-sprite switches (K / G).',
   },
   {
     question: 'Is Wolfepstein 3D based on real living people?',

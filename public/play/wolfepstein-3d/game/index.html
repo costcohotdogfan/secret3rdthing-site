@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script data-s3t-gate-guard>/* Secret 3rd Thing playtester gate (tools/sync_we3d_build.mjs) */(function(){var k="s3t_we3d_playtester_v1",g="/play/wolfepstein-3d/",readable=false,pass=false;["localStorage","sessionStorage"].forEach(function(n){try{var s=window[n],d=JSON.parse(s.getItem(k)||"null");readable=true;if(d&&d.v===1)pass=true}catch(e){}});if(pass||!readable)return;try{window.stop()}catch(e){}try{window.top.location.replace(g)}catch(e){window.location.replace(g)}})();</script>
+  <meta charset="UTF-8">
+  <title>Wolfepstein 3D</title>
+  <!-- The game is the 3D one (task 130): this opens port3d/index.html, keeping any
+       #flags. The classic 2D raycaster is index2d.html. -->
+  <script>location.replace('port3d/index.html' + location.search + location.hash);</script>
+  <meta http-equiv="refresh" content="0; url=port3d/index.html">
+  <style>html, body { margin: 0; height: 100%; background: #000; }</style>
+</head>
+<body></body>
+</html>

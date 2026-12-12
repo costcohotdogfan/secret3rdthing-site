@@ -1,0 +1,1420 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script data-s3t-gate-guard>/* Secret 3rd Thing playtester gate (tools/sync_we3d_build.mjs) */(function(){var k="s3t_we3d_playtester_v1",g="/play/wolfepstein-3d/",readable=false,pass=false;["localStorage","sessionStorage"].forEach(function(n){try{var s=window[n],d=JSON.parse(s.getItem(k)||"null");readable=true;if(d&&d.v===1)pass=true}catch(e){}});if(pass||!readable)return;try{window.stop()}catch(e){}try{window.top.location.replace(g)}catch(e){window.location.replace(g)}})();</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wolfepstein 3D</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preload" as="image" href="../assets/ui/wolfepstein3d_logo_doom.png" fetchpriority="high">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #090d15; color: #e9dcc2; font: 13px monospace; }
+    #game, #elfcom { display: block; position: absolute; top: 50%; left: 50%; width: min(100vw, 177.7778vh); height: min(100vh, 56.25vw); transform: translate(-50%, -50%); image-rendering: pixelated; }
+    #elfcom { pointer-events: none; }
+    #hud { position: absolute; inset: 0; pointer-events: none; text-shadow: 1px 2px #080a10; }
+    /* The floor's name stops short of the health bar and its portrait (top centre; #hp is 470px wide with the face, so its
+       left edge is 235px short of the middle): a long one ends in an ellipsis 9px before it. 220px here left 35px under the face. */
+    #title { position: absolute; left: 20px; top: 18px; max-width: calc(50% - 264px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #e6cc91; letter-spacing: .18em; }
+    /* The minimal HUD: the floor's name fades a few seconds into play (the frame loop), the phase is said only when it is
+       ALERT (bold red, top right), and the controls list is out of sight until F1 / ? asks for it (.open). */
+    #state { position: absolute; right: 20px; top: 18px; display: none; color: #ff5a4a; font-weight: bold; letter-spacing: .15em; }
+    #help { position: absolute; left: 20px; top: 48px; max-width: 340px; display: none; padding: 8px 10px; background: rgba(7, 13, 21, .72); line-height: 1.45; white-space: pre-line; }
+    #help.open { display: block; }
+    /* The counters, bottom right: one tight line (.22 6/10  COAL 3  COOKIE 2). The pistol's goes red at nothing; a spent throwable dims. */
+    #ammo { position: absolute; right: 20px; bottom: 18px; max-width: 48%; color: #e6cc91; text-align: right; font-weight: bold; letter-spacing: .06em; white-space: nowrap; }
+    #ammo b { margin-left: 6px; }
+    #ammo b:first-child { margin-left: 0; }
+    #ammo b.dim { opacity: .45; }
+    #ammo b.out { color: #ff5a4a; }
+    #info { position: absolute; right: 20px; top: 48px; text-align: right; }
+    /* Debug readouts stay off during trailer capture. */
+    body:not(.debug) #info, body:not(.debug) #rain-audio { display: none; }
+    body[data-hud="minimal"] #hud > :not(#hp):not(#objective),
+    body[data-hud="clean"] #hud, body:not([data-hud="full"]) #rain-audio { display: none !important; }
+    #throw-meter { position:absolute; left:50%; top:74%; transform:translateX(-50%); width:112px; padding:4px 8px; color:#fff2bd; background:#171119df; font:bold 12px monospace; text-align:center; pointer-events:none; }
+    #throw-meter i { display:block; height:3px; margin-top:3px; background:#ffd468; transform-origin:left; }
+    #hud-flash { position: absolute; bottom: 4%; left: 50%; transform: translateX(-50%); padding: 4px 8px; background: #090d15; pointer-events: none; opacity: 0; }
+    /* Task 167: a health bar, top centre (a number was hard to read mid-game). The pale lag shows the hit. */
+    #hp { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; color: #e6cc91; font-weight: bold; letter-spacing: .15em; }
+    #hp-track { position: relative; width: min(320px, 34vw); height: 16px; border: 2px solid #e6cc91; background: rgba(7, 13, 21, .78); box-shadow: 1px 2px #080a10; }
+    #hp-lag, #hp-fill { position: absolute; left: 0; top: 0; bottom: 0; }
+    #hp-lag { background: #fff3d6; }
+    #hp-fill { background: #5fd27a; }
+    #hp.low #hp-track { animation: hp-pulse .6s steps(2) infinite; }
+    @keyframes hp-pulse { 50% { border-color: #ff5a4a; } }
+    /* Task 178: exposure, a thin red bar under the phase (Stealth.exposure 0..1; full = the guns come out). Hook for task 180's HUD. */
+    #exposure { position: absolute; right: 20px; top: 36px; width: 132px; height: 5px; background: rgba(7, 13, 21, .78); outline: 1px solid rgba(255, 90, 74, .55); display: none; }
+    #exposure-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #ff3b2f; }
+    #exposure.full { animation: exposure-full .25s steps(2) infinite; }
+    @keyframes exposure-full { 50% { outline-color: #fff; } }
+    #error { position: absolute; left: 20%; right: 20%; top: 30%; display: none; padding: 20px; background: #301819; border: 2px solid #f76; color: #fff; white-space: pre-wrap; }
+    #keypad { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; min-width: 280px; padding: 20px; border: 2px solid #d8ad62; background: #111927; color: #e9dcc2; text-align: center; white-space: pre-line; line-height: 2; font-size: 17px; }
+    #keypad { width: min(440px, 96vw); max-height: 96vh; overflow: auto; }
+    .keypad-keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; white-space: normal; }
+    .keypad-keys button { padding: 8px 2px; border: 1px solid #d8ad62; background: #223047; color: #e9dcc2; font: inherit; cursor: pointer; }
+    .keypad-keys button:nth-last-child(-n+3) { grid-column: span 2; }
+    .keypad-keys button:hover, .keypad-keys button:focus-visible { outline: 2px solid #8ff0b0; background: #385449; }
+    #control-mode { display:none; position:absolute; left:50%; top:25%; transform:translateX(-50%); z-index:5; padding:7px 14px; border:2px solid #d8ad62; background:#172238; color:#ffe08a; font:bold 14px monospace; cursor:pointer; }
+    #rain-audio { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); z-index:5; padding:6px 10px; border:1px solid #d8ad62; background:#172238; color:#ffe08a; font:bold 12px monospace; cursor:pointer; }
+  </style>
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+  <script>window.WE_ASSET_BASE = '../';</script>
+  <script src="../levels.js"></script>
+  <script src="../stealth.js"></script>
+  <script src="../dialogue.js"></script>
+  <script src="../cutscenes.js"></script>
+  <script src="../elfcom.js"></script>
+  <script src="../sound.js"></script>
+  <script src="../stats.js"></script>
+  <script src="../saves.js"></script>
+  <script src="world.js"></script>
+  <script src="visuals.js"></script>
+  <script src="camera.js"></script>
+  <script src="player.js"></script>
+  <script src="gamepad.js"></script>
+  <script src="moves.js"></script>
+  <script src="level.js"></script>
+  <script src="combat.js"></script>
+  <script src="sack.js"></script>
+  <script src="play.js"></script>
+  <script src="trail.js"></script>
+  <script src="drop.js"></script>
+  <script src="heli.js"></script>
+  <script src="boss.js"></script>
+  <script src="guns.js"></script>
+  <script src="death.js"></script>
+  <script src="part3.js"></script>
+  <script src="ending.js"></script>
+  <script src="fps.js"></script>
+  <script src="waves.js"></script>
+  <script src="../assets/tiles/tiles.js"></script>   <!-- task 235: Luke's wall and floor tiles and furniture (tools/gen_tiles.py) -->
+  <script src="props.js"></script>       <!-- task 235: furniture and wall fittings from those sheets (look only) -->
+  <script src="continue.js"></script>    <!-- Luke's CONTINUE? card after a death cutscene (Y / N) -->
+  <script src="music.js"></script>       <!-- Luke's three background tracks, very quiet, one after another -->
+  <script src="giftbox.js"></script>     <!-- Santa's hiding box, Luke's striped present -->
+  <script src="shrine.js"></script>      <!-- task 235: the set for the Dock Manager's Office and its shrine (look only) -->
+  <script src="atmosphere.js"></script>
+  <script src="doomrooms.js"></script>   <!-- task 220: Doom Rooms (a sneak room that goes first person) -->
+  <script src="galleychef.js"></script>  <!-- Playtest 7: Yacht Galley Head Chef dodge-roll knife fight mini-boss -->
+  <script src="redacted.js"></script>
+  <script src="rudolf.js"></script>
+  <script src="blackout.js"></script>
+  <script src="nose.js"></script>
+  <script src="chimney.js"></script>
+  <script src="ornaments.js"></script>
+  <script src="hazards.js"></script>
+  <script src="island.js"></script>
+  <script src="yacht.js"></script>
+  <script src="stairs.js"></script>
+  <script src="keypad.js"></script>
+  <script src="keypad-demo.js"></script>
+  <script src="fx.js"></script>
+  <script src="fx/burst.js"></script>
+  <script src="fx/glow.js"></script>
+  <script src="fx/chimney.js"></script>
+  <script src="fx/snowglobe.js"></script>
+  <script src="fx/finale.js"></script>
+  <script src="fx/rain.js"></script>
+  <script src="fx/fog.js"></script>
+  <script src="fx/fire.js"></script>
+  <script src="fx/frost.js"></script>
+  <script src="fx/ornament.js"></script>
+  <script src="fx/eggnog.js"></script>
+  <script src="fx/toss.js"></script>
+  <!-- Task 180: Luke's sprite pack (assets/sprites_luke) in the 3D game: the switches, the pack, the sprite system -->
+  <script src="gfx.js"></script>
+  <script src="../assets/sprites_luke/pack/manifest.js"></script>
+  <script src="spritepack.js"></script>
+  <script src="sprites3d.js"></script>
+  <script src="post.js"></script>
+  <script src="hud.js"></script>
+  <script src="flourish.js"></script>
+  <script src="overlays.js"></script>
+  <script src="look.js"></script>
+  <!-- Tasks 182 / 188: generated 3D characters (off by default: K or #chars3d=on turns them on): the pack list, the outline, the toon material, the swap -->
+  <script src="../assets/chars3d/pack/manifest.js"></script>
+  <script src="fx/toon_outline.js"></script>
+  <script src="toon.js"></script>
+  <script src="anim3d.js"></script>   <!-- task 187: the clip player chars3d.js poses the meshes with -->
+  <script src="chars3d.js"></script>
+  <script src="shiv.js"></script>     <!-- task 237: the candy cane shiv in his hand during the stab (look only) -->
+  <script src="minimap.js"></script>
+  <!-- Task 227: the cutscene pipeline. The list tools/pack_videos.py writes from assets/video/ (fine if it is missing), and the director -->
+  <script src="../assets/video/manifest.js"></script>
+  <script src="videos.js"></script>
+  <script src="lights.js"></script>     <!-- the Christmas Lights String: Level 1 completion (live strand, pause drawer, end card) -->
+  <script src="pause.js"></script>      <!-- sleek ESC pause, audio/mute, fullscreen & controls drawer -->
+  <script src="frontend.js"></script>   <!-- task 214: the title, content, difficulty and end cards; task 222's video slot -->
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <canvas id="elfcom"></canvas>
+  <div id="hud">
+    <div id="title">THE PIER &amp; THE YACHT</div>
+    <div id="state">ALERT</div>
+    <div id="exposure"><div id="exposure-fill"></div></div>
+    <div id="help">WASD MOVE · SHIFT RUN · Z BOX · C ELFCOM · SPACE ACTION</div>
+    <div id="objective" style="position:absolute;left:20px;bottom:18px;max-width:calc(52% - 40px);color:#e6cc91"></div>
+    <div id="ammo"></div>
+    <div id="info">LOADING…</div>
+    <div id="hp"><div id="hp-track"><div id="hp-lag"></div><div id="hp-fill"></div></div></div>
+    <div id="notice" style="position:absolute;left:50%;top:36%;transform:translateX(-50%);max-width:80%;display:none;white-space:pre-line;padding:8px 16px;background:rgba(40,8,12,.82);border:2px solid #ff5a4a;color:#ffd9d2;font:bold 18px monospace;letter-spacing:.08em;text-align:center"></div>
+  </div>
+  <div id="throw-meter" hidden><span></span><i></i></div>
+  <div id="hud-flash"></div>
+  <div id="error"></div>
+  <div id="keypad"></div>
+  <button id="control-mode" type="button">CONTROLS: KEYBOARD</button>
+  <button id="rain-audio" type="button" title="Cycle rain audio (F8)">RAIN AUDIO: QUIET</button>
+  <script type="module">
+    import * as THREE from 'three';
+    const canvas = document.querySelector('#game');
+    const info = document.querySelector('#info');
+    const hud = document.querySelector('#hud');
+    const objectiveText = document.querySelector('#objective');
+    const noticeBox = document.querySelector('#notice');
+    const ammoText = document.querySelector('#ammo');
+    const helpText = document.querySelector('#help');
+    const controlModeButton = document.querySelector('#control-mode');
+    const gamepad = PortGamepad;
+    const rainAudioButton = document.querySelector('#rain-audio');
+    const rainLevels = {quiet: .12, off: 0, full: 1};
+    let rainLevel = 'quiet';
+    try { const saved = localStorage.getItem('wolf3d-rain-audio'); if (saved in rainLevels) rainLevel = saved; } catch (_) {}
+    function setRainLevel(level) {
+      rainLevel = level;
+      WE.sfx.setRainVolume(rainLevels[level]);
+      rainAudioButton.textContent = 'RAIN AUDIO: ' + level.toUpperCase();
+      try { localStorage.setItem('wolf3d-rain-audio', level); } catch (_) {}
+    }
+    function cycleRainLevel() { setRainLevel({quiet: 'off', off: 'full', full: 'quiet'}[rainLevel]); }
+    rainAudioButton.addEventListener('click', () => { cycleRainLevel(); rainAudioButton.blur(); });
+    window.addEventListener('keydown', e => { if (e.code === 'F8') { if (!e.repeat) cycleRainLevel(); e.preventDefault(); e.stopImmediatePropagation(); } });
+    setRainLevel(rainLevel);
+    function controlLabel() { controlModeButton.textContent = 'CONTROLS: ' + (gamepad.enabled ? 'LOGITECH GAMEPAD' : 'KEYBOARD') + (gamepad.enabled && !gamepad.connected ? ' (CONNECT IT)' : ''); }
+    controlModeButton.addEventListener('click', () => { gamepad.setEnabled(!gamepad.enabled); controlLabel(); controlModeButton.blur(); });
+    controlLabel();
+    const state = document.querySelector('#state');
+    const exposureBar = document.querySelector('#exposure'), exposureFill = document.querySelector('#exposure-fill');
+    const hpBox = document.querySelector('#hp'), hpFill = document.querySelector('#hp-fill'), hpLag = document.querySelector('#hp-lag');
+    let hpShown = 100;   // the pale lag segment drains after the fill, so a hit reads as a chunk lost
+    const error = document.querySelector('#error');
+    const title = document.querySelector('#title');
+    const elfCanvas = document.querySelector('#elfcom');
+    const elfCtx = elfCanvas.getContext('2d');
+    const query = new URLSearchParams(location.search);
+    const hash = new URLSearchParams(location.hash.slice(1));
+    if (query.has('debug') || hash.has('debug')) document.body.classList.add('debug');   // task 229
+    const param = name => query.get(name) ?? hash.get(name);
+    const hudModes = ['full', 'minimal', 'clean'];
+    const elfcomOff = param('elfcom') === 'off';
+    let hudMode = 'full';
+    function setHudMode(m) {
+      if (hudModes.includes(m)) {
+        document.body.dataset.hud = hudMode = m;
+        Elfcom.setHidden?.(m === 'clean' || elfcomOff);
+      }
+      return hudMode;
+    }
+    setHudMode(hudModes.includes(param('hud')) ? param('hud') : 'full');
+    const renderWidth = [480, 640, 800, 1200, 1600].includes(Number(param('res'))) ? Number(param('res')) : 1600;   // task 180: 1600, one sprite pixel to the screen pixel
+    const floorIndex = Math.max(0, Math.min(Levels.count - 1, (Number(param('floor')) || 1) - 1));
+    const level = Levels.load(floorIndex);
+    // The Galley Overhaul: the yacht galley's five "counter" wall tiles become open floor in this page's loaded level
+    // (galleychef.js builds the counters as waist-high fixtures instead). Here, before anything is built from the level.
+    if (window.PortGalleyChef && PortGalleyChef.extend) PortGalleyChef.extend(level);
+    title.textContent = level.name.toUpperCase();
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x111927);
+    scene.fog = new THREE.Fog(0x111927, 22, 58);
+    const renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'});
+    renderer.setPixelRatio(1);
+    renderer.setSize(renderWidth, renderWidth * 9 / 16, false);
+    elfCanvas.width = renderWidth; elfCanvas.height = renderWidth * 9 / 16;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    const cameraRig = PortCamera.create(THREE);
+    let def = Levels.LEVELS[floorIndex];
+    let codeDemo = null;
+    if (param('codedemo') !== null && floorIndex === 0) {
+      for (let y = 40; y < 56 && !codeDemo; y++) for (let x = 56; x < 64; x++) {
+        if (level.tileAt(x, y).door) { codeDemo = {...PortCodeDemo, x, y}; break; }
+      }
+      if (codeDemo) def = {...def, codes: [...(def.codes || []), codeDemo]};
+    }
+    const world = PortWorld.create(THREE, scene, level, def);
+    const mat = (color) => new THREE.MeshLambertMaterial({color, flatShading: true});
+    const player = {...level.player, running: false, moving: false, inBox: false};
+    const visuals = PortVisuals.create(THREE, scene, world, def, renderer);
+    const santa = visuals.character('santa');
+    const island = PortIsland.create(THREE, scene, {level});   // Little St. Nick beyond the docks (island.js): scenery only
+    scene.add(santa);
+    const box = PortGiftBox.create(THREE);   // Santa's hiding box: Luke's striped present (giftbox.js)
+    box.visible = false; scene.add(box);
+    PortRedacted.extend(def);   // task 160: the shed's redacted emails, before level.js places evidence
+    PortBlackout.extend(def);   // task 175: the Rudolph Protocol's zone, console, shed-door lock and call
+    PortWaves.extend(level, def);   // yacht security for the finale (waves.js), offstage until their wave
+    PortDoomRooms.extend(level, def);   // task 220: a Doom Room's mercenaries and door lock (doomrooms.js)
+    PortChimney.extend?.(def);   // the save chimneys' own additions to the floor (chimney.js), before the sack and the chimneys are made
+    Stealth.init(level);
+    Stealth.tuning = {suspicion: 1, patrolSpeed: 1, ...(Levels.LEVELS[floorIndex].tuning || {})};
+    Stealth.weather = Levels.LEVELS[floorIndex].weather || {};
+    Stealth.alarms = (Levels.LEVELS[floorIndex].alarms || []).map(a => ({x: a.x + .5, y: a.y + .5, zone: a.zone}));
+    const actorMeshes = Stealth.guards.map(g => {
+      const group = visuals.character(g.type);
+      scene.add(group);
+      const segments = 10;
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(segments * 9), 3));
+      const cone = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({color: 0xffd37b, transparent: true, opacity: .22, depthWrite: false, side: THREE.DoubleSide}));
+      cone.renderOrder = 3; scene.add(cone);
+      return {group, cone, segments};
+    });
+    const coneEnv = {n: -1, props: []};   // wave 4: the vision cones' environment stamp (see the frame loop)
+    const adapter = {
+      player, presents: [], treats: [],
+      lineOfSight: world.lineOfSight,
+      canOccupy: world.canOccupy,
+      passDoor: (x, y, o) => world.passDoor(x, y, o),
+      nearestDoor: world.nearestDoor,
+      isLocked: world.isLocked,
+      codeAt: world.codeAt,
+      pickUp(present) { this.presents.splice(this.presents.indexOf(present), 1); },
+      eatTreat() {}, boxFound() { player.inBox = false; },
+      // Task 178: real bullets for the armed guards in the sneak (guns.js); the finale keeps its own gunfights.
+      get guns() { return mode === 'sneak' && !ending.showing; },
+      shoot(g, round) { guns.shoot(g, round); },
+      hurtPlayer(damage, cause, by) {
+        if (ending.showing || death.active) return;   // task 173: the walk off the yacht; task 178: already going down
+        if (dodged(damage, cause)) return;   // task 235: mid-roll, it misses
+        lastHurt = {cause: cause || (mode === 'finale' ? 'finale' : 'hit'), by: by || null};
+        // task 168: everything hits half as hard in first person (it was ~5 s from full to down with four mercs on Nice)
+        damage = Math.ceil(damage * difficulty.damage * (mode === 'finale' ? FINALE_DAMAGE : 1));
+        const blocked = mode !== 'finale' && moves.can('fight', mode) && isBlocking();
+        const before = health;
+        health = Math.max(0, health - (blocked ? Math.ceil(damage * .5) : damage));
+        hitNote(before - health, by, cause);   // where it came from on screen, for the hit flash
+      },
+      healPlayer(n) {
+        if (health > 0 && n > 0) health = Math.min(100, health + n);
+      },
+      meleeHit(damage, guard) {
+        if (dodged(damage, 'melee')) return;   // task 235
+        if (moves.can('fight', mode) && isBlocking()) {
+          if (performance.now() - blockPressedAt < 250) { Stealth.parry(guard); WE.sfx.parry(); return; }
+          damage = Math.ceil(damage * .2); WE.sfx.block();
+        }
+        if (death.active) return;
+        lastHurt = {cause: guard && guard.type === 'dog' ? 'bite' : 'melee', by: guard || null};
+        const before = health;
+        health = Math.max(0, health - Math.ceil(damage * difficulty.damage));
+        hitNote(before - health, guard, 'melee');
+      },
+      lob() {},
+    };
+    let health = 100, difficulty = Saves.difficulty(param('diff'));
+    let lastHurt = {cause: 'hit', by: null}, downed = false, cited = null;   // task 178: what killed him, and whether this death has been staged
+    // Task 235: a dodge roll's middle (player.dodging) takes no rockets, gun lines, rounds, harpoons, blasts or blows. Hazards
+    // (a laser's shock, his own barrel) still land; so does a scripted death (deaths.js / minimap.js send 1e5 and more).
+    let dodges = 0;
+    function dodged(damage, cause) {
+      if (!player.dodging || !(damage > 0) || damage >= 1e5 || cause === 'shock' || cause === 'barrel') return false;
+      dodges++; flash('DODGED!', .7); WE.sfx.swing();
+      return true;
+    }
+    // The hit flash says where the hit came from (hud.js: update(dt, health, dir)). Whoever shot or struck him (`by`: a
+    // guard, a dog, anything with a place {x, y} in the level) and Santa himself are both put through the overhead camera,
+    // and the way from him to them on screen is the way the flash takes: radians, 0 right, PI / 2 down. That camera is
+    // orthographic and only ever slides (camera.js), so the angle is exact wherever the view stands or leans. null: nobody
+    // to point at (a blast, a fire, a shock, the barrel he shot himself), or first person, which has its own flash (fps.js).
+    // The Galley Chef's blows come without him (galleychef.js sends the damage alone): his place is asked for instead.
+    const hitAt = new THREE.Vector3(), hitBy = new THREE.Vector3();
+    let hitFrom = null, hitSeen = null;   // this frame's hardest hit {lost, dir}, handed to the HUD by the frame loop and cleared; the last one handed over (Port3D.hitDir)
+    function screenDir(by) {
+      if (!by || !Number.isFinite(by.x) || !Number.isFinite(by.y) || (mode === 'finale' && !overheadFight())) return null;
+      const ov = cameraRig.overhead; ov.updateMatrixWorld();
+      hitAt.set(player.x, 1, player.y).project(ov); hitBy.set(by.x, 1, by.y).project(ov);
+      // NDC to the picture's own proportions (y down), so the angle is the one seen
+      const dx = (hitBy.x - hitAt.x) * (ov.right - ov.left), dy = (hitAt.y - hitBy.y) * (ov.top - ov.bottom);
+      return Math.hypot(dx, dy) > 1e-4 ? Math.atan2(dy, dx) : null;
+    }
+    function hitNote(lost, by, cause) {
+      if (!(lost > 0)) return;   // a heal comes through hurtPlayer too (play.js), and a blocked graze can come to nothing
+      if (hitFrom && hitFrom.lost > lost) return;   // several in one frame: the hardest says where
+      let from = by && Number.isFinite(by.x) && Number.isFinite(by.y) ? by : null;
+      if (!from && cause === 'melee') { try { if (galleyChef.active && galleyChef.state === 'fight') from = galleyChef.pos; } catch (e) { from = null; } }
+      let dir = null;
+      try { dir = screenDir(from); } catch (e) { dir = null; }   // a flash from nowhere is better than a hit that throws
+      hitFrom = {lost, dir, cause: cause || null};
+    }
+    // the roll itself: right click on the canvas, or Ctrl (gamepad.js: L3 in the sneak, B in the finale)
+    function tryRoll() {
+      if (drop.active || !!Elfcom.view || sack.active || sack.dead || sack.rebirth > 0 || keypad.active || !!play.reading || !!beat || !!doom.card || death.active || ending.showing || stairs.busy) return false;   // task 240: .view, not .active: a live call never holds the roll, even with a full-screen one queued behind it
+      if (mode === 'finale' && shooter.busy()) return false;   // a briefing card is up
+      const ok = controller.roll(mode, null, overheadFight());
+      if (ok) { WE.sfx.swing(); }
+      return ok;
+    }
+    const controller = PortPlayer.create(THREE, player, world, cameraRig, {
+      onBreach: (d, dx, dy) => combat.breachDoor(d, dx, dy),
+      onDoorOpen: () => WE.sfx.poof?.(),
+      onDoorClose: () => WE.sfx.thunk?.(),
+    });
+    const isBlocking = () => controller.keys.has('KeyB') || controller.keys.has('AltLeft');
+    let mode = 'sneak';
+    // Task 240: a handoff (a call or the dial opening or closing, the beat, the keypad) lets go of every key but the ones
+    // that move him: a direction (or Shift) held down through it walks (and runs) him again the moment play resumes, with
+    // no letting go and pressing again (Jamie, 2026-11-19; the pad's stick: gamepad.js repeats it). Space, B and the rest
+    // go, so a held one can't carry a hold action or a block across. Each key's keyup still takes it out (the keyup
+    // listener below hears every key, whoever had its keydown). WASD + Arrows move in every mode.
+    const MOVE_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Comma', 'Period', 'ShiftLeft', 'ShiftRight'];
+    const isMove = code => MOVE_KEYS.includes(code);
+    function letGo() { for (const code of [...controller.keys]) if (!isMove(code)) controller.keys.delete(code); }
+    // A direction pressed while something else has the keys (the Drop, a call or the dial, a card, the beat: the handler
+    // below gives them the keydown) is his too. Every one of those holds the game, so it waits in controller.keys and
+    // walks him the moment they let go: off the Drop's landing, out of a call. Before, only a key the OS was still
+    // repeating got through, and a stick never did.
+    window.addEventListener('keydown', e => { if (isMove(e.code)) controller.keys.add(e.code); });
+    window.addEventListener('blur', () => controller.keys.clear());   // focus gone (another window): its keyups won't come here
+    const FINALE_DAMAGE = .5;   // task 168: hits taken in first person, on top of the difficulty's
+    const flags = new Set();
+    const triggered = new Set();
+    // Task 165: the yacht dressed as a yacht, the winch on the pier and the gangplank (yacht.js; render, plus the winch's collider)
+    const yacht = PortYacht.create(THREE, scene, {def, level, world, visuals, flags, sfx: WE.sfx, player, island, renderer, getMode: () => mode});
+    const allMoves = query.has('all') || hash.has('all');
+    const moves = PortMoves.create(Levels.LEVELS, floorIndex, allMoves);
+    let blackout = null;   // task 175 (blackout.js), made once the Drop's nose exists
+    const levelController = PortLevel.create(THREE, scene, def, level, world, player, flags, triggered,
+      name => { Elfcom.event('flag', name); play.onFlag(name); levelCheckpoint(name); yacht.onFlag(name); if (blackout) blackout.onFlag(name); });   // play: Evidence cards; yacht: the gangplank runs out
+    visuals.addOccluders(levelController.props);
+    const keypad = PortKeypad.create(def, world, document.querySelector('#keypad'),
+      code => { if (code.hintEvent) Elfcom.event('trigger', code.hintEvent); });
+    const feel = {
+      startStomp: dir => controller.startStomp?.(dir),
+      detachWall: () => controller.detachWall?.(),
+      shiftDown: () => controller.keys.has('ShiftLeft') || controller.keys.has('ShiftRight'),
+      wireNear: (x, y, r) => !!hazards.wires?.list.some(w => Math.hypot(w.fx - x, w.fy - y) <= r),
+    };   // play.js fills in the remaining combat hooks
+    // The silenced pistol's round against the hazards (hazards.js is only read): combat.js hands over the shot as a line on
+    // the deck, muzzle (x0, y0) to where it stops (x1, y1). The first camera lens, drone or laser panel within
+    // PISTOL_HAZARD tiles of that line (the one nearest the muzzle) takes it, as W coal does to each: the lens is shot out,
+    // the drone drops, the grid is cut. Returns that hazard's place {x, y} (the round stops there), or null.
+    const PISTOL_HAZARD = .45;
+    feel.onPistolRay = (x0, y0, x1, y1) => {
+      const dx = x1 - x0, dy = y1 - y0, len2 = dx * dx + dy * dy;
+      let best = null, at = Infinity;
+      const consider = (kind, list, live) => {
+        for (const t of list || []) {
+          if (!live(t)) continue;
+          const k = len2 > 1e-9 ? Math.max(0, Math.min(1, ((t.x - x0) * dx + (t.y - y0) * dy) / len2)) : 0;
+          if (Math.hypot(t.x - x0 - dx * k, t.y - y0 - dy * k) > PISTOL_HAZARD) continue;
+          const along = k * Math.sqrt(len2);
+          if (along < at) { at = along; best = {kind, t}; }
+        }
+      };
+      consider('camera', hazards.cameras, c => !c.broken);
+      consider('drone', hazards.drones, d => d.alive && !d.falling);
+      consider('laser', hazards.lasers, l => !l.cut);
+      if (!best) return null;
+      const t = best.t;
+      if (best.kind === 'camera') {
+        const c = t;
+        c.broken = true; c.catching = false; c.cone.visible = false; c.led.visible = false;
+        c.head.rotation.x = .55; c.glass.visible = false;   // the head sags, the lens is gone (hazards.js breakCamera)
+        window.FX?.spawn?.('ornament', {x: c.x + Math.cos(c.angle) * .4, y: c.height, z: c.y + Math.sin(c.angle) * .4}, {size: .6, colors: ['red', 'glass']});
+        WE.sfx.smash?.();
+        play.say('CAMERA OUT', '#8ef', 1.4);
+      } else if (best.kind === 'drone') {
+        const d = t;
+        d.falling = true; d.catching = false; d.vy = 1.5; d.light.visible = false; d.beam.visible = false; d.cone.visible = false;   // hazards.js lands it, burns it and says DRONE DOWN
+        window.FX?.spawn?.('glow', {x: d.x, y: d.h, z: d.y}, {color: 'gold', size: .9, life: .4});
+        WE.sfx.thunk?.();
+      } else {
+        const l = t;
+        l.cut = true; l.live = false; l.beams.visible = false; l.lamp.material.color.setHex(0x40ff70);   // until the next checkpoint restart (hazards.reset)
+        WE.sfx.smash?.();
+        play.say('LASERS OFF', '#8ef', 1.4);
+      }
+      return {x: t.x, y: t.y};
+    };
+    const combat = PortCombat.create(THREE, scene, def, player, adapter, flags,
+      name => levelController.setFlag(name), WE.sfx, moves, feel);
+    const play = PortPlay.create(THREE, scene, {def, player, world: adapter, combat, moves, sfx: WE.sfx,
+      flags, triggered, levelController, world3d: world, getMode: () => mode});
+    const stairs = window.PortStairs
+      ? PortStairs.create(THREE, scene, {def, level, player, cameraRig, flags, sfx: WE.sfx, say: play.say,
+          onTeleport: () => { controller.keys.clear(); }})
+      : {update() {}, draw() {}, travel() { return false; }, reset() {}, get busy() { return false; }, root: null};
+    const trail = PortTrail.create(THREE, scene, {def, level, flags});   // task 162: gold dots to the marker indoors
+    Object.assign(feel, play.hooks);
+    // Every way back (R, a cookie rebirth, a load, a free restart) puts the guards back at their posts (play.respawn).
+    // The boss fight (boss.js): bottles through the adapter's lob, the helipad and the chopper.
+    // Task 177: grenade tennis, then the chopper. Its beats go out as window events and Elfcom triggers (boss:part1_won, boss:chopper_hit:3 ...)
+    // so cutscenes can hang off them; a scored hit is a slow-mo (play.slow) and a camera push.
+    // The fight is played from the overhead camera by default (boss.js VIEW; #bossview=firstperson for the old view).
+    // `mode` stays 'finale'; overheadFight() swaps the camera, Santa's rig and the controls, and the mouse aims him.
+    // Task 192 (Jamie): the overhead camera is the game. First person is only the deck gauntlet (waves.js); from the
+    // moment its last merc falls (waves.over) the view is from above again, through the Yachtmaster and the ending.
+    // (V was a debug toggle between the two; it is gone: Y on the pad is V, bag him, in every mode.) Going in and coming out
+    // are each a beat: a camera move and a card (BEAT, below).
+    const viewDir = new THREE.Vector3();
+    const boss = PortBoss.create(THREE, scene, {def, player, world: adapter, world3d: world, combat, sfx: WE.sfx, say: play.say,
+      view: param('bossview'), santa, viewDir: () => cameraRig.overhead.getWorldDirection(viewDir),
+      afterGauntlet: () => waves.over, sprites: () => sprites,   // task 192: overhead once the gauntlet's won; Luke's frag_grenade for the grenades
+      flags, setFlag: name => levelController.setFlag(name), cameraRig, slowmo: t => play.slow(t),
+      difficulty: () => difficulty, health: () => health, heal: n => { if (health > 0) health = Math.min(100, health + n); },
+      save: (id, x, y) => sack.save({id, x: x - .5, y: y - 1.3}),   // take-off is a checkpoint, like a won deck fight
+      dropShell: (type, x, y) => shooter.dropBox(type, x, y),
+      onEvent: (name, d) => { Elfcom.event('trigger', name); if (d.n != null) Elfcom.event('trigger', name + ':' + d.n); }});
+    adapter.lob = (g, atk, i) => boss.lob(g, atk, i);
+    // The finale as a shooter (fps.js): arms and arsenal, projectiles, the status bar.
+    // Golden ornaments (ornaments.js): the shotgun's level, 1 to 5, kept for good.
+    const ornaments = PortOrnaments.create(THREE, scene, {def, player, say: play.say, sfx: WE.sfx, param});
+    const props = PortProps.create(THREE, scene, {def, world});   // task 235: Luke's furniture and wall fittings (props.js)
+    const shrineSet = PortShrine.create(THREE, scene, {def, flags, world, player, holding: () => levelController.holding});   // task 235: the office and shrine dressing (shrine.js)
+    const shooter = PortFPS.create(THREE, scene, {cameraRig, player, combat, world: adapter, world3d: world, sfx: WE.sfx, canvas, say: play.say,
+      gunLevel: () => ornaments.level, targets: () => boss.targets(), boss, heal: n => { if (health > 0) health = Math.min(100, health + n); },
+      holding: () => !!beat, roll: () => tryRoll()});   // task 235: right click in the finale
+    feel.finaleKey = shooter.key;
+    const overheadFight = () => mode === 'finale' && boss.overhead && !ending.showing;
+    // The cursor, as a point on the deck plane at chest height (boss.js VIEW.aimH). Port3D.aimAt(x, y) stands in for the mouse (the self-test).
+    const aimNdc = new THREE.Vector2(), aimRay = new THREE.Raycaster();
+    let aimMouse = false, aimForced = null;
+    function cursorAt(e) {   // the cursor in the canvas's own -1..1 (false: the canvas has no size yet)
+      const r = canvas.getBoundingClientRect(); if (!r.width || !r.height) return false;
+      aimNdc.set(Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1)), Math.max(-1, Math.min(1, 1 - (e.clientY - r.top) / r.height * 2)));
+      return true;
+    }
+    window.addEventListener('mousemove', e => {
+      if (!cursorAt(e)) return;
+      aimMouse = overheadFight(); aimForced = null;
+      if (mode === 'sneak') sneakMouse = true;   // the sneak's cursor (below)
+    });
+    // The sneak's cursor, Hotline Miami's: once the mouse has moved, Santa faces the point under it (on the plane at chest
+    // height, so a click on a man's body aims at him) and the view leans that way: player.lookAhead, {x, z} in tiles, at
+    // most LOOK.reach, which camera.js adds to what it follows. The lean is the cursor's place from the middle of the
+    // screen (carried down to the deck), not from Santa: the view moving under a still cursor then changes nothing, so it
+    // can't feed on itself. dead: tiles round the middle with no lean; gain: lean per tile past it; ease: per second.
+    // The right stick does the same from gamepad.js, and has it while the pad is aiming (gamepad.directionAim: the stick,
+    // RB or RT since the mouse last moved). Outside the sneak, or with anything holding the game, the lean is zero.
+    const LOOK = {reach: 2.8, dead: 1.1, gain: .34, ease: 9, aimH: 1, near: .25, walkNear: 1.4};   // walkNear (Playtest 2, 08:45 dark pier): on the move, a cursor parked this close to him leaves him facing his heading
+    let sneakMouse = false;
+    const lookNdc = new THREE.Vector2(), lookPoint = new THREE.Vector3(), lookMid = new THREE.Vector3();
+    const padRight = new THREE.Vector3(), padForward = new THREE.Vector3();
+    function deckPoint(x, y, out) {   // the point under (x, y) of the overhead view, LOOK.aimH above the deck; null if the view is level
+      cameraRig.overhead.updateMatrixWorld(); aimRay.setFromCamera(lookNdc.set(x, y), cameraRig.overhead);
+      const o = aimRay.ray.origin, d = aimRay.ray.direction;
+      if (d.y > -.01) return null;
+      const t = (LOOK.aimH - o.y) / d.y;
+      return out.set(o.x + d.x * t, LOOK.aimH, o.z + d.z * t);
+    }
+    // Something else has his facing: the box, a wall he has his back to, a roll, a leap, a stab, the sack going on or coming round.
+    const sneakBusy = () => player.inBox || !!player.wall || !!player.roll || !!player.stomp || !!player.shiv || !!player.bagging || !!player.choking || !!combat.swing || !!combat.shiv;
+    function faceCursor(moving) {   // turn him to the cursor now; false if he can't be turned
+      if (sneakBusy()) return false;
+      const p = deckPoint(aimNdc.x, aimNdc.y, lookPoint);
+      // a cursor resting on or beside him (the camera drifting under it as he runs) would swing him round frame to frame
+      if (!p || Math.hypot(p.x - player.x, p.z - player.y) <= (moving ? LOOK.walkNear : LOOK.near)) return false;
+      player.angle = Math.atan2(p.z - player.y, p.x - player.x);
+      return true;
+    }
+    // Each frame, after the walk: player.js turns him to his heading as he moves, and this has the last word, so he never
+    // flickers between the two. live: the sneak is being played (nothing has the screen or holds the game).
+    function aimSneak(dt, live) {
+      const lean = player.lookAhead || (player.lookAhead = {x: 0, z: 0});
+      if (!live) { lean.x = lean.z = 0; return; }
+      if (gamepad.directionAim) {   // the pad's: gamepad.js has leaned the view already; hold him to the stick
+        const a = gamepad.stickAim;
+        if (a != null && !sneakBusy()) player.angle = a;
+        return;
+      }
+      let tx = 0, tz = 0;
+      if (sneakMouse) {
+        const p = deckPoint(aimNdc.x, aimNdc.y, lookPoint), mid = p && deckPoint(0, 0, lookMid);
+        if (mid) {
+          const wx = p.x - mid.x, wz = p.z - mid.z, far = Math.hypot(wx, wz);
+          const reach = Math.min(LOOK.reach, Math.max(0, far - LOOK.dead) * LOOK.gain);
+          if (far > 1e-3) { tx = wx / far * reach; tz = wz / far * reach; }
+        }
+        faceCursor(!!player.moving);
+      }
+      const k = 1 - Math.exp(-dt * LOOK.ease);
+      lean.x += (tx - lean.x) * k; lean.z += (tz - lean.z) * k;
+      if (!tx && !tz && Math.hypot(lean.x, lean.z) < .01) lean.x = lean.z = 0;
+    }
+    function aimSanta() {
+      if (!overheadFight() || !boss.fighting) { aimMouse = false; player.aim = null; return; }   // task 192: after the fight he faces the way he walks
+      let pt = aimForced;
+      if (!pt && aimMouse && !gamepad.directionAim) {
+        cameraRig.overhead.updateMatrixWorld(); aimRay.setFromCamera(aimNdc, cameraRig.overhead);
+        const o = aimRay.ray.origin, d = aimRay.ray.direction;
+        if (d.y < -.01) { const t = (PortBoss.VIEW.aimH - o.y) / d.y; pt = {x: o.x + d.x * t, y: o.z + d.z * t}; }
+      }
+      player.aim = pt || null; player.pitch = 0;
+      if (pt && !player.shiv && Math.hypot(pt.x - player.x, pt.y - player.y) > .15) player.angle = Math.atan2(pt.y - player.y, pt.x - player.x);   // task 237: a stab faces its man (player.js), paused or not
+    }
+    // Task 192: the two beats that frame first person. IN (the sun deck's trigger): the camera comes down from above into
+    // Santa's eyes under a KILL LIST card. OUT (the gauntlet's last merc falls): it lifts back off under THE YACHTMASTER.
+    // The game is paused for BEAT.time; Space / Enter cuts it short. view: which way the world is drawn (walls cut away
+    // and Santa in the shot from above; full walls and no Santa from his eyes), switched BEAT.cut of the way down.
+    const BEAT = {time: 1.9, cut: .78,
+      in: {title: 'KILL LIST', sub: 'FIRST PERSON · HIS MERCENARIES, AND NOBODY ELSE', color: '#ff5a4a'},
+      out: {title: 'THE YACHTMASTER', sub: 'ONE ON ONE · FROM ABOVE', color: '#ffe08a'}};
+    const beatCam = new THREE.PerspectiveCamera(40, 16 / 9, .05, 120), beatAt = new THREE.Vector3();
+    let beat = null, pendingOut = false, beatHid = false, lastAt = {x: player.x, y: player.y};
+    function startBeat(kind) { beat = {kind, t: 0, swept: false}; letGo(); (WE.sfx.stamp || WE.sfx.checkpoint || (() => {}))(); }
+    const beatView = () => { const k = beat.t / BEAT.time; return beat.kind === 'in' ? (k < BEAT.cut ? 'sneak' : 'finale') : (k < 1 - BEAT.cut ? 'finale' : 'sneak'); };
+    function beatShot(F) {
+      const k = Math.min(1, beat.t / BEAT.time), s = k * k * (3 - 2 * k), e = beat.kind === 'in' ? s : 1 - s;   // 0: from above, 1: his eyes
+      const C = PortCamera.SETTINGS, az = C.angleDeg * Math.PI / 180, ov = cameraRig.overhead;
+      const ox = F.x + Math.sin(az) * C.followDistance, oy = C.height, oz = F.y + Math.cos(az) * C.followDistance;
+      const ex = player.x, ey = C.eyeHeight, ez = player.y, mix = (a, b) => a + (b - a) * e;
+      beatCam.position.set(mix(ox, ex), mix(oy, ey), mix(oz, ez));
+      beatCam.lookAt(mix(F.x, ex + Math.cos(player.angle) * 4), mix(0, ey), mix(F.y, ez + Math.sin(player.angle) * 4));
+      const far = Math.hypot(C.followDistance, C.height), fov0 = 2 * Math.atan(C.viewHeight / 2 / ov.zoom / far) * 180 / Math.PI;   // the overhead view's framing, as a lens
+      beatCam.fov = mix(fov0, C.firstPersonFov); beatCam.aspect = (ov.right - ov.left) / (ov.top - ov.bottom); beatCam.updateProjectionMatrix();
+      const half = Math.tan(beatCam.fov * Math.PI / 360) * Math.max(1, beatCam.position.distanceTo(beatAt.set(F.x, 0, F.y)));
+      beatCam.top = half; beatCam.bottom = -half;   // visuals.js and sprites3d.js size things off the overhead camera's frustum
+      beatCam.updateMatrixWorld();
+      return beatCam;
+    }
+    function drawBeat(ctx, w, h) {
+      const t = beat.t, left = BEAT.time - t, C = BEAT[beat.kind], fs = Math.max(14, Math.floor(h / 26));
+      const bar = h * .12 * Math.max(0, Math.min(1, t / .3, left / .25)), a = Math.max(0, Math.min(1, (t - .12) / .22, left / .3));
+      ctx.save();
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, bar); ctx.fillRect(0, h - bar, w, bar);
+      ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(6,10,20,.8)'; ctx.fillRect(0, h * .37, w, h * .26);
+      ctx.fillStyle = C.color; ctx.fillRect(0, h * .37, w, 4); ctx.fillRect(0, h * .63 - 4, w, 4);
+      const grow = 1 + .5 * Math.max(0, 1 - (t - .12) / .25);   // it lands like a stamp
+      ctx.font = `bold ${Math.floor(fs * 3.6 * grow)}px monospace`;
+      try { ctx.letterSpacing = Math.floor(fs * .5) + 'px'; } catch (err) { /* older canvas: no tracking */ }
+      ctx.fillStyle = '#000'; ctx.fillText(C.title, w / 2 + 4, h * .475 + 4, w - 40);
+      ctx.fillStyle = C.color; ctx.fillText(C.title, w / 2, h * .475, w - 40);
+      try { ctx.letterSpacing = Math.floor(fs * .12) + 'px'; } catch (err) { /* as above */ }
+      ctx.font = `bold ${Math.floor(fs * .95)}px monospace`; ctx.fillStyle = '#f2e6c4'; ctx.fillText(C.sub, w / 2, h * .575, w - 40);
+      try { ctx.letterSpacing = '0px'; } catch (err) { /* as above */ }
+      ctx.restore();
+    }
+    const waves = PortWaves.create(THREE, scene, {player, combat, boss, say: play.say, sfx: WE.sfx, world, flags, getMode: () => mode, onGauntletEnd: () => { pendingOut = true; },
+      setFlag: name => levelController.setFlag(name),
+      save: (id, x, y) => sack.save({id, x: x - .5, y: y - 1.3})});   // a won deck fight is a checkpoint, like a save bag
+    // Task 173: after the Yachtmaster: the keycard, the charges, the countdown and the walk off (ending.js).
+    const ending = PortEnding.create(THREE, scene, {def, player, combat, flags, setFlag: name => levelController.setFlag(name), say: play.say,
+      sfx: WE.sfx, world, cameraRig, save: (id, x, y) => sack.save({id, x: x - .5, y: y - 1.3}),
+      kill: reason => { sack.deathReason = reason; cited = 'blast'; health = 0; }});
+    // Task 170: what to do now on the sun deck, and where; fps.js draws it under the health bar with a gold arrow.
+    shooter.setGuide(() => {
+      const room = doom.guide(); if (room) return room;   // task 220: in a Doom Room
+      const after = ending.guide();
+      if (after) return after;
+      const F = PortWaves.FIGHTS;
+      if (waves.stage < F.length) {
+        if (waves.live) {
+          const left = waves.crews[waves.stage].filter(g => !Stealth.isDown(g) && !g.bagged);
+          const near = left.reduce((a, g) => !a || Math.hypot(g.x - player.x, g.y - player.y) < Math.hypot(a.x - player.x, a.y - player.y) ? g : a, null);
+          return {text: `FIGHT ${waves.stage + 1} OF ${F.length} · ${left.length} LEFT`, target: near, color: '#ff8a5a'};
+        }
+        return {text: `DECK CLEAR · GO NORTH TO FIGHT ${waves.stage + 1} OF ${F.length}`, target: {x: 136.5, y: F[waves.stage].start - 1.5}, color: '#ffe08a'};
+      }
+      const b = combat.boss;
+      if (b && !Stealth.isDown(b)) return boss.guide() || {text: 'LAST FIGHT · TAKE DOWN THE YACHTMASTER', target: b.offstage ? null : b, color: '#ff5a4a'};
+      return null;
+    });
+    // Cameras, drones and laser grids (hazards.js, task 14); #hazards dresses the depot as a test range.
+    const hazards = PortHazards.create(THREE, scene, {def, player, world: adapter, world3d: world, combat, moves, sfx: WE.sfx, say: play.say,
+      getMode: () => mode, test: hash.has('hazards') || query.has('hazards')});
+    // Task 164: every step runs even if one throws, so a bad reset can't leave Santa dead or half back
+    // (sack.restore clears `dead` only after this returns). Errors land in Port3D.respawnErrors.
+    const respawnErrors = [];
+    const respawnError = err => { respawnErrors.push(String(err && err.stack || err)); console.error('respawn:', err); };
+    const respawned = () => {
+      for (const reset of [() => keypad.close(), () => combat.letGo(), () => play.respawn(), () => waves.reset(), () => boss.reset(),
+        () => shooter.reset(), () => guns.reset(), () => hazards.reset(), () => ending.reset(), () => blackout.reset(), () => doom.reset(), () => galleyChef.reset(), () => stairs.reset(), () => PortNose.current && PortNose.current.reset(), () => { player.inBox = false; player.bagging = false; },
+        () => window.PortLights && PortLights.current && PortLights.current.rebase(),   // what a restore lit or unlit is not news (no pop, no chime)
+        () => { beat = null; pendingOut = false; }]) {   // shooter: the shell's lost; task 192: no card-and-camera beat on a way back
+        try { reset(); } catch (err) { respawnError(err); }
+      }
+    };
+    const sack = PortSack.create(THREE, scene, def, floorIndex, player, santa, levelController, combat, moves,
+      restoredMode => { applyDifficulty(Saves.difficulty()); mode = restoredMode; controller.setMode(mode); health = 100; respawned(); }, WE.sfx);
+    // The chosen difficulty (saves.js, task 153), scaled from each guard's own health.
+    function applyDifficulty(d) {
+      difficulty = d;
+      Stealth.noticing = d.notice;
+      Stealth.difficulty = d.level;   // task 178: easy / normal / hard, for the exposure and gun tables
+      for (const g of Stealth.guards) {
+        const base = g.baseHp ??= g.maxHp, full = g.hp === g.maxHp;
+        g.maxHp = Math.round(base * d.guardHp);
+        if (full) g.hp = g.maxHp;
+      }
+    }
+    // Task 164: a level checkpoint (levels.js checkpoints: the mast cut, the sun deck) is also the sack's
+    // checkpoint, as a won deck fight is (waves.js). R used to go back to the last save bag even when a
+    // level checkpoint came after it: bag on the walkway, cut the mast, die on the yacht, R, and the mast
+    // was up again with the yacht door locked. Now R and the cookie rebirth go to whichever came last.
+    function levelCheckpoint(when) {
+      const at = (def.checkpoints || []).find(c => c.when === when);
+      if (at) sack.save({id: 'cp_' + when, x: at.x, y: at.y - .8});   // sack.save stands him at y + 1.3: the checkpoint tile's centre
+    }
+    // Back from SANTA DOWN with R: a cookie's rebirth at the last checkpoint (sack.key), else the same
+    // checkpoint for free, else the level's own. If a restore throws part way, the next way back runs, and
+    // the last one can't fail to stand him up.
+    function backFromDeath() {
+      try { if (sack.key('KeyR', mode) && !sack.dead) return; } catch (err) { respawnError(err); }
+      try { if (sack.checkpoint && sack.restore(sack.checkpoint) && !sack.dead) return; } catch (err) { respawnError(err); }
+      try { const restored = levelController.restore(); if (restored) { mode = restored; controller.setMode(mode); } } catch (err) { respawnError(err); }
+      sack.revive(); health = 100; respawned();
+    }
+    // Task 178 (guns.js, death.js): the armed guards' rounds, and Santa's death and rebirth from the saved bag.
+    const guns = PortGuns.create(THREE, scene, {player, world: adapter, world3d: world, sfx: WE.sfx, getMode: () => mode});
+    const death = PortDeath.create(THREE, scene, {player, santa, sfx: WE.sfx, def, getMode: () => mode,
+      checkpoint: () => sack.checkpoint, grace: () => play.grace,
+      restart: () => mode === 'finale' && boss.fighting,   // task 177: in the fight, back to the current part, not out of a bag
+      dark: () => !!blackout && blackout.engaged && blackout.inZone(player.x, player.y),   // task 189: santa:reborn says so
+      rebirth: () => { try { const cp = sack.checkpoint; if (cp && sack.restore(cp) && !sack.dead) return cp; } catch (err) { respawnError(err); } return null; },
+      gameOver: () => {}});   // no bag: sack.js sees the zero health next frame, SANTA DOWN as before
+    // Task 220, Doom Rooms (doomrooms.js): a sneak room that goes first person on the finale's machinery until it is cleared.
+    const doom = PortDoomRooms.create(THREE, scene, {def, player, world, flags, combat, sack, shooter, canvas, say: play.say, sfx: WE.sfx,
+      setFlag: name => levelController.setFlag(name), getMode: () => mode, setMode: m => { mode = m; controller.setMode(m); }, health: () => health});
+    // Playtest 7: Yacht Galley Head Chef dodge-roll knife-fight mini-boss (galleychef.js)
+    const galleyChef = window.PortGalleyChef
+      ? PortGalleyChef.create(THREE, scene, {player, world, level, adapter, combat, flags, setFlag: name => levelController.setFlag(name),
+          say: play.say, flash: (...a) => flash(...a), sfx: WE.sfx, heal: n => { if (health > 0) health = Math.min(100, health + n); },
+          getMode: () => mode, tryRoll, play,
+          notice: () => (noticeTime > 0 ? {text: notice, left: noticeTime, centre: noticeCentre} : null)})   // the HUD's one notice as it stands (galleychef.js: tendToast)
+      : {update() {}, draw() {}, key() { return false; }, reset() {}, active: false};
+    if (param('diff')) Saves.setDifficulty(param('diff'));   // a test link's choice survives a checkpoint restore
+    applyDifficulty(difficulty); combat.ammo.cookie = difficulty.cookies;
+    let pendingFinale = false;
+    let notice = '', noticeTime = 0, noticeCentre = false;
+    let helpPinned = false;   // F1 / ?: the controls list, hidden until asked for and until it's pressed again (a new move flashes instead)
+    const TITLE = {hold: 3.2, fade: .9};   // s: the floor's name stays this long once play starts, then fades out for good
+    let titleLeft = TITLE.hold + TITLE.fade;
+    let ammoShown = null;   // the counters as last written (the ammo line is only rebuilt when one changes)
+    let helpPlaced = '', resizes = 0;   // task 238: what the list was last placed clear of the health bar for (review: in the frame); window resizes so far
+    window.addEventListener('resize', () => { resizes++; });
+    const flash = (text, t, centre = false) => { notice = text; noticeTime = t; noticeCentre = centre; };
+    let blockPressedAt = 0;
+    const shortMove = {lure: 'G / J LURE', coal: 'E THROW · HOLD TO CHARGE', cookie: 'X COOKIE', dust: 'E DUST',
+      grab: 'F SWING · V BAG', hook: 'Q HOOK', fight: 'Q MELEE · B/ALT BLOCK'};
+    // The pad's names for the moves, by gamepad.js's one layout (B is Q, RB is E, D-pad up J, D-pad left X, X F, Y V).
+    const padMove = {lure: 'D-PAD UP LURE', coal: 'RB THROW · HOLD TO CHARGE', cookie: 'D-PAD LEFT COOKIE', dust: 'RB DUST',
+      grab: 'X SWING · Y BAG', hook: 'B CANE HOOK', fight: 'B MELEE'};
+    // The objective line's prompts are cues of two words, the button and the verb (SPACE SAVE / A SAVE), as play.js's are.
+    const cue = (kb, pad, verb) => (gamepad.enabled ? pad : kb) + ' ' + verb;
+    const inputPrompt = text => gamepad.enabled ? text.replace(/\bSPACE\b/g, 'A') : text;   // the level's own lines (a lock's, a hold's) say SPACE
+    Elfcom.attach({
+      locate(name) { return name === 'santa' ? player : Stealth.guards.find(g => g.id === name) || null; },
+      near(x, y, range) { return Math.hypot(player.x - x - .5, player.y - y - .5) < range; },
+      onOpen() { letGo(); },
+      onClose() { letGo(); },   // also when a dialled call goes live (elfcom.js begin): the directions held stay his
+      // Task 238: the HUD a live call's corner panel keeps clear of, in the Elfcom canvas's pixels: the title, the controls
+      // list and the health bar with its portrait (and, for a top-right panel, the phase, the exposure bar and the minimap);
+      // in the finale, the guide's box under the health bar (fps.js draws it on this canvas) and (review) the Yachtmaster
+      // fight's bar under it (boss.js; the panel now draws after both); over the Drop (review), its WREATHS count, top left.
+      // Each box is the one drawn this frame, before the Elfcom (fps.js and boss.js clear theirs in update()).
+      // The bottom-left corner is the panel's own: the objective line while it says something (#objective), and the sack's
+      // count over it (play.js sackBox, drawn on this canvas just before the Elfcom). The panel goes above both.
+      liveAvoid() {
+        const c = elfCanvas.getBoundingClientRect();
+        if (!c.width || !c.height) return [];
+        const kx = elfCanvas.width / c.width, ky = elfCanvas.height / c.height;
+        return [title, helpText, hpBox, state, exposureBar, minimap.frame, objectiveText.textContent.trim() && objectiveText].filter(Boolean).map(el => el.getBoundingClientRect())
+          .filter(r => r.width && r.height).map(r => ({x: (r.left - c.left) * kx, y: (r.top - c.top) * ky, w: r.width * kx, h: r.height * ky}))
+          .concat([mode === 'finale' && shooter.guideBox, mode === 'finale' && boss.hudBox, drop.hudBox, mode === 'sneak' && play.sackBox].filter(Boolean));
+      },
+    });
+    // The Drop (drop.js): floor 1, a fresh start, not #nodrop / #finale. The floor's opening calls wait for it.
+    const drop = PortDrop.create(THREE, scene, {player, santa, sfx: WE.sfx, combat,
+      enabled: floorIndex === 0 && !query.has('nodrop') && !hash.has('nodrop') && !query.has('finale') && !hash.has('finale')},
+      () => {});
+    // Task 130, the opening in order: the title card over the storm, the briefing
+    // call (the cold open first, when cutscenes.js has it switched on), then the
+    // descent, THE DROP, Level 1. Without the Drop (#nodrop, #finale, a later
+    // floor) the floor's opening calls play straight away, as before.
+    // Task 175, the Rudolph Protocol: lights out from the shed's exit to the yacht, Rudolph's nose the only light (blackout.js).
+    blackout = PortBlackout.create(THREE, scene, {def, player, flags, triggered, visuals, cameraRig, drop, santa, actors: actorMeshes,
+      levelController, sfx: WE.sfx, world, trail, hud});   // task 179: RUDOLF, the chest lamp (rudolf.js), made inside
+    const atmosphere = window.PortAtmosphere ? PortAtmosphere.create(THREE, scene, {def, world, player, cameraRig, visuals, flags, getMode: () => mode}) : {update() {}, zone: null};
+    const nose = PortNose.create(THREE, scene, {player, santa, blackout, world: adapter, sfx: WE.sfx, say: play.say});   // task 219: Rudolph's nose, H to flash it (nose.js)
+    const chimney = PortChimney.create(THREE, scene, {def, player, sack, dark: () => blackout.amount});   // task 189: the save chimneys (chimney.js; look only)
+    // Task 180: Luke's sprites over the old models (sprites3d.js; G or #sprites=off for the old look)
+    const look = PortLook.create(THREE, {world, visuals});   // the wet pier (look.js; goes with the post pass switch)
+    const hudFace = PortHud.create({host: hpBox});   // Santa's health portrait beside the bar (hud.js)
+    const post = PortPost.create(THREE, renderer, {palette: SpritePack.palette});   // the pixel post pass (post.js; P or #post=off)
+    const sprites = PortSprites.create(THREE, scene, {player, santa, actors: actorMeshes, combat, sack, world, level, def, visuals, renderer,
+      levelController, flags, moves, shooter, ending, blackout, adapter, play, post, boss, getMode: () => mode});
+    // Task 180: the lunge tell, the parry beat, blood, chained barrels, the Santa cam (flourish.js; look only)
+    const flourish = PortFlourish.create(THREE, scene, {sprites, player, adapter, combat, shooter, play, moves, keys: controller.keys, getMode: () => mode});
+    const chars3d = PortChars3D.create(THREE, scene, {santa, actors: actorMeshes, sprites, visuals, world, renderer, post, combat, player, sack, levelController, moves, blackout, keys: controller.keys, palette: SpritePack.palette});   // tasks 182 / 188: generated 3D characters (chars3d.js; on by default, K or #chars3d=off)
+    // Task 191: the fog-of-war minimap, top right (minimap.js; M small / large / off, #map=off)
+    const shivProp = PortShiv.create(THREE, scene, {player, combat, chars3d: () => chars3d});   // task 237 (shiv.js)
+    const minimap = PortMinimap.create({hudVisible: () => hudMode === 'full', def, level, world, player, flags, triggered, visuals, play, sack, drop, keypad, ending, death, shooter, canvas, say: play.say,
+      getMode: () => mode, view: () => mode === 'finale' && !overheadFight() ? 'firstperson' : 'overhead'});
+    // Task 201: Luke's impact / blood / explosion overlay sheets, and Santa's blast_back (overlays.js; look only)
+    const overlays = PortOverlays.create(THREE, scene, {sprites, player, combat, flourish, getMode: () => mode});
+    let opening = drop.active ? 'title' : null, pick = 0;
+    function toggleFullscreen() {
+      try {
+        if (document.fullscreenElement) document.exitFullscreen && document.exitFullscreen().catch(() => {});
+        else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
+      } catch (_) {}
+      WE.sfx.tick && WE.sfx.tick();
+      setTimeout(() => { if (opening === 'difficulty') frontend.syncDifficulty(diffOpts()); }, 60);
+    }
+    function toggleMasterMute() {
+      if (WE.sfx && WE.sfx.setMuted) WE.sfx.setMuted(!WE.sfx.isMuted());
+      if (WE.sfx && (!WE.sfx.isMuted || !WE.sfx.isMuted())) WE.sfx.tick && WE.sfx.tick();
+      if (opening === 'difficulty') frontend.syncDifficulty(diffOpts());
+    }
+    function hasFloorSave() {
+      try { const s = Saves.load(); return !!(s && s.floor === floorIndex && s.levelState); } catch (_) { return false; }
+    }
+    function startDifficulty(idx) {
+      const list = Saves.DIFFICULTIES;
+      pick = Math.max(0, Math.min(list.length - 1, idx == null ? pick : idx));
+      const chosen = list[pick];
+      Saves.setDifficulty(chosen.id); applyDifficulty(chosen); combat.ammo.cookie = chosen.cookies;
+      frontend.hideDifficulty();
+      opening = drop.hold = 'video';
+      frontend.intro(() => { startCalls(); opening = drop.hold = 'call'; });   // task 222: halo_jump.mp4 / intro video first, if it exists
+    }
+    function continueSavedCheckpoint() {
+      let snap = null;
+      try { snap = Saves.load(); } catch (_) {}
+      if (!snap || snap.floor !== floorIndex || !snap.levelState) return;
+      WE.sfx.unlock && WE.sfx.unlock();
+      frontend.hideDifficulty();
+      opening = drop.hold = null;
+      if (drop.active) drop.finish();
+      Elfcom.newGame(); Elfcom.enterFloor(level.id);
+      if (sack.restore(snap)) flash('CHECKPOINT RESTORED', 2, true);
+    }
+    function diffOpts() {
+      return {
+        difficulties: Saves.DIFFICULTIES, pick, hasSave: hasFloorSave(),
+        gamepadEnabled: gamepad.enabled, gamepadConnected: gamepad.connected,
+        muted: !!(WE.sfx && WE.sfx.isMuted && WE.sfx.isMuted()), fullscreen: !!document.fullscreenElement,
+        onPick(i) { pick = i; frontend.syncDifficulty(diffOpts()); },
+        onStart(i) { startDifficulty(i); },
+        onContinue() { continueSavedCheckpoint(); },
+        onToggleControls() { gamepad.setEnabled(!gamepad.enabled); controlLabel(); frontend.syncDifficulty(diffOpts()); },
+        onToggleAudio() { toggleMasterMute(); },
+        onToggleFullscreen() { toggleFullscreen(); },
+      };
+    }
+    document.addEventListener('fullscreenchange', () => { if (opening === 'difficulty') frontend.syncDifficulty(diffOpts()); });
+    // Task 214 (frontend.js): its title, content and unified difficulty cards stand in for the canvas title/select; the end card follows the stats.
+    // The Christmas Lights String (lights.js): 13 bulbs of Level 1 completion. The slim strand under the health bar shows in
+    // the full HUD during live play only; the pause drawer and the end card draw the whole string from lights.snapshot().
+    const lights = PortLights.create({flags, sfx: WE.sfx, getHudMode: () => hudMode,
+      isHidden: () => !!opening || drop.active || frontend.active || !!frontend.card || frontend.difficultyOpen || !!(window.PortVideos && PortVideos.hold()) ||
+        !!Elfcom.view || pause.active || keypad.active || !!play.reading || sack.active || sack.dead || sack.rebirth > 0 || death.active ||
+        !!(window.PortContinue && PortContinue.active) || ending.showing || !!shooter.briefing || !!beat || !!doom.card || stairs.busy ||
+        mode === 'finale' || flags.has('floor_clear')});
+    const frontend = PortFrontend.create({sfx: WE.sfx, opening: !!opening, cleared: () => flags.has('floor_clear'), done: () => { if (opening === 'frontend') opening = drop.hold = 'difficulty'; },
+      getCompletion: () => lights.snapshot()});
+    const pause = PortPause.create({
+      sfx: WE.sfx,
+      getCompletion: () => lights.snapshot(),
+      canOpen: () => !opening && (!drop.active || drop.phase === 'fall' || drop.phase === 'chute') && !frontend.active && !(window.PortVideos && PortVideos.hold()) &&
+        !Elfcom.view && !Elfcom.active && !keypad.active && !play.reading && !sack.active && !sack.dead &&
+        !sack.rebirth && !death.active && !(window.PortContinue && PortContinue.active) && !ending.showing &&
+        !shooter.briefing && !beat && !doom.card && !stairs.busy && !flags.has('floor_clear'),
+      onOpen: () => { letGo(); cancelThrows(); if (document.pointerLockElement === canvas && document.exitPointerLock) document.exitPointerLock(); },
+      onClose: () => { letGo(); },
+      isGamepad: () => gamepad.enabled,
+      isGamepadConnected: () => gamepad.connected,
+      toggleControls: () => { gamepad.setEnabled(!gamepad.enabled); controlLabel(); },
+      hasCheckpoint: () => !!(sack.checkpoint || hasFloorSave()),
+      restartCheckpoint: () => {
+        if (sack.checkpoint) backFromDeath();
+        else if (!sack.key('KeyL', mode)) {
+          const restored = levelController.restore();
+          if (restored) { mode = restored; controller.setMode(mode); health = 100; respawned(); }
+        }
+      },
+    });
+    if (frontend.active) opening = 'frontend';
+    drop.hold = opening;
+    const startCalls = () => { Elfcom.newGame(); Elfcom.enterFloor(level.id); Elfcom.event('newgame'); Elfcom.event('start'); };
+    if (!drop.active) startCalls();
+    window.addEventListener('keydown', e => {
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.code === 'F9' || e.code === 'F1' || e.key === '?' || (e.code === 'Slash' && e.shiftKey))) {
+        e.preventDefault();
+        if (e.repeat) return;
+        if (e.code === 'F9') {
+          setHudMode(hudModes[(hudModes.indexOf(hudMode) + 1) % hudModes.length]);
+          const flash = document.querySelector('#hud-flash');
+          flash.textContent = 'HUD · ' + hudMode.toUpperCase();
+          flash.getAnimations().forEach(animation => animation.cancel());
+          flash.animate([{opacity: 1}, {opacity: 1, offset: .55}, {opacity: 0}], 1000);
+        } else {
+          helpPinned = !helpPinned;
+        }
+        return;
+      }
+      if (opening === 'title') {   // any key: the briefing (a key press also lets the audio start)
+        if (!e.repeat) { WE.sfx.unlock && WE.sfx.unlock(); opening = drop.hold = 'difficulty'; }
+        e.preventDefault(); return;
+      }
+      if (opening === 'difficulty') {   // the unified DOM select screen: Nice is the default
+        const list = Saves.DIFFICULTIES;
+        if (!e.repeat) {
+          if (e.code === 'KeyM') { gamepad.setEnabled(!gamepad.enabled); controlLabel(); frontend.syncDifficulty(diffOpts()); }
+          else if (['ArrowUp', 'ArrowLeft'].includes(e.code)) { pick = (pick + list.length - 1) % list.length; (WE.sfx.menuHo || WE.sfx.tick)?.(); frontend.syncDifficulty(diffOpts()); }
+          else if (['ArrowDown', 'ArrowRight'].includes(e.code)) { pick = (pick + 1) % list.length; (WE.sfx.menuHo || WE.sfx.tick)?.(); frontend.syncDifficulty(diffOpts()); }
+          else if (['Digit1', 'Digit2', 'Digit3'].includes(e.code)) { pick = Number(e.code.slice(5)) - 1; (WE.sfx.menuHo || WE.sfx.tick)?.(); frontend.syncDifficulty(diffOpts()); }
+          else if (['Enter', 'Space'].includes(e.code)) startDifficulty(pick);
+        }
+        e.preventDefault(); return;
+      }
+      if (opening === 'call') { if (Elfcom.key(e.code, e.repeat)) e.preventDefault(); return; }
+      if (drop.active && Elfcom.live && e.code === 'KeyC') { if (Elfcom.key(e.code, e.repeat)) e.preventDefault(); return; }   // task 238: C (the pad's BACK) skips the briefing over the Drop too
+      if (drop.key(e)) { e.preventDefault(); return; }   // the Drop has the keys while it runs
+      if (death.active) {   // task 178: his death and rebirth hold the keys; Space / Enter skips
+        if (!e.repeat && ['Space', 'Enter'].includes(e.code)) death.skip();
+        e.preventDefault(); return;
+      }
+      // Task 164: SANTA DOWN owns the keys. An Evidence card opened the frame he died (or the keypad)
+      // sat hidden under it and swallowed R, so he never got up. respawned() closes both.
+      if (sack.dead) {
+        if (!e.repeat && e.code === 'KeyR') backFromDeath();
+        else if (!e.repeat && e.code === 'KeyL') { try { sack.key('KeyL', mode); } catch (err) { respawnError(err); } }   // load the browser save
+        e.preventDefault(); return;
+      }
+      if (beat) {   // task 192: the KILL LIST / THE YACHTMASTER beat holds the keys; Space / Enter / Esc cuts it short
+        if (!e.repeat && ['Space', 'Enter', 'Escape'].includes(e.code)) beat.t = Math.max(beat.t, BEAT.time - .3);
+        e.preventDefault(); return;
+      }
+      if (ending.key(e)) { e.preventDefault(); return; }   // task 173: Space / Enter skips the walk off the yacht
+      if (Elfcom.view && Elfcom.key(e.code, e.repeat)) { e.preventDefault(); return; }   // Ensure START / Esc reaches full-screen cutscenes before gameplay handlers
+      if (doom.key(e)) { e.preventDefault(); return; }   // task 220: the DOOM ROOM card holds the keys
+      if (galleyChef.key(e)) { e.preventDefault(); return; }   // Playtest 7: Galley Chef intro skip / dodge roll
+      if (shooter.briefing) {   // task 168: the first-person controls card holds the keys; Enter / Space closes it (a click also grabs the mouse)
+        if (!e.repeat && ['Enter', 'Space'].includes(e.code)) shooter.dismissBriefing();
+        e.preventDefault(); return;
+      }
+      if (keypad.key(e)) { e.preventDefault(); return; }
+      if (play.key(e)) { e.preventDefault(); return; }   // an Evidence card is open: Space/Enter/Esc/E close it (after .5 s)
+      if (!e.repeat && e.shiftKey && !Elfcom.active && !sack.active && !e.ctrlKey && !e.metaKey && !e.altKey && PortGfx.key(e.code)) { e.preventDefault(); return; }   // task 180: Shift+G sprites, Shift+P post pass, Shift+B blood
+      if (!e.repeat && e.code === 'KeyO' && !Elfcom.active && !sack.active && !e.ctrlKey && !e.metaKey && !e.altKey) { post.setOutline(!post.outline); play.say(post.outline ? 'INK OUTLINES ON' : 'INK OUTLINES OFF', '#e6cc91', 1.2); e.preventDefault(); return; }   // task 181: O, the ink line on world geometry (post.js)
+      if (!e.repeat && !Elfcom.active && !sack.active && !e.ctrlKey && !e.metaKey && !e.altKey && PortChars3D.key(e.code)) { e.preventDefault(); return; }   // tasks 182 / 188: K, generated 3D characters
+      if (!e.repeat && blackout.key(e.code, mode)) { e.preventDefault(); return; }   // task 175: N, the nose off / on (in the dark)
+      if (!e.repeat && !Elfcom.active && !sack.active && nose.key(e.code, mode)) { e.preventDefault(); return; }   // task 219: H, the nose flash (in the dark)
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyZ', 'Tab', 'Backspace'].includes(e.code) || (e.code === 'AltLeft' && mode === 'sneak' && moves.can('fight', mode))) e.preventDefault();
+      // Task 237: the stab out of a roll owns him (combat.key turns its keys down until it's over): no gift box, no door,
+      // keypad, laser panel or save bag, no bagging (it would let go of the stab), and no coal or dust at a camera or
+      // drone. play.js holds the breaker. A full-screen call or the dial (Elfcom.active) has paused it and keeps its keys.
+      const stabbing = !!combat.shiv && !Elfcom.active;
+      if (stabbing && ['Space', 'KeyZ', 'KeyV'].includes(e.code)) return;
+      // No saving in an alert: Space at a save chimney while they're after him says so and does nothing else (the chimney
+      // opens again once the alert is over). sack.js is left alone: its other keys (V, L, the open menu's) go on as before.
+      if (!e.repeat && e.code === 'Space' && mode === 'sneak' && !sack.active && !player.inBox && sack.nearby() && Stealth.phase === 'alert') {
+        flash('NO SAVE · ALERT', 1.8, true);
+        WE.sfx.locked && WE.sfx.locked();
+        e.preventDefault(); return;
+      }
+      if (!e.repeat && sack.key(e.code, mode)) { e.preventDefault(); return; }
+      if (sack.active || sack.rebirth) { e.preventDefault(); return; }
+      if (Elfcom.key(e.code, e.repeat)) { e.preventDefault(); return; }
+      if (!e.repeat && e.code === 'Escape' && pause.canOpen()) { pause.open(); e.preventDefault(); return; }
+      if (flags.has('floor_clear')) {
+        // Playtest 8 (Yachtmaster 04:56 -> 05:04): after LEVEL ONE COMPLETE / FLOOR 1 CLEAR,
+        // NEVER restore the boss_down checkpoint back into SET THE CHARGES! Start a clean new run instead.
+        if (!e.repeat && ['KeyR', 'Enter', 'Space'].includes(e.code)) {
+          location.href = location.pathname + (location.search || '');
+        }
+        e.preventDefault();
+        return;
+      }
+      if (e.code === 'KeyR' && !e.repeat && !e.shiftKey) {
+        if (mode === 'finale' && !overheadFight() && shooter.magShots < shooter.MAG_SIZE) {
+          shooter.triggerReload?.();
+          e.preventDefault();
+        }
+        return;
+      }
+      if ((e.code === 'Backspace' || (e.code === 'KeyR' && e.shiftKey)) && !e.repeat) {
+        e.preventDefault();
+        const restored = levelController.restore();
+        if (restored) { mode = restored; controller.setMode(mode); health = 100; respawned(); }
+        return;
+      }
+      if (!e.repeat && !stabbing && e.code !== 'KeyW' && hazards.key(e.code, mode)) { e.preventDefault(); return; }   // Space at a laser panel. Coal resolves against all targets on release.
+      if (!e.repeat && (e.code === 'ControlLeft' || e.code === 'ControlRight')) { e.preventDefault(); tryRoll(); return; }   // task 235: the keyboard's roll
+      if (!e.repeat && e.code === 'Tab' && mode === 'sneak' && !stabbing) { e.preventDefault(); controller.toggleSneak(mode); return; }
+      if (!e.repeat) {
+        const acting = /^Key[QFEVXJNGBH]$/.test(e.code) || e.code === 'AltLeft';
+        const usesWall = player.wall && (e.code === 'KeyJ' || e.code === 'KeyG' || (e.code === 'KeyF' && player.wall.peek));
+        if (player.crouch && acting && !usesWall) controller.stand();
+        if (mode === 'finale' && boss.fighting && !stabbing && !player.bagging && e.code === 'KeyE') {
+          boss.startCharge(e.code); e.preventDefault(); return;
+        }
+        const action = combat.key(e.code, mode);
+        if (acting && e.code !== 'KeyJ' && e.code !== 'KeyG') {
+          controller.detachWall?.();
+          player.wall = null;
+        }
+        if (action === 'knock') flash('KNOCK KNOCK!', .8);
+        if (action === 'heal') health = Math.min(100, health + 25);
+        if ((e.code === 'KeyJ' || e.code === 'KeyG') && action === true) flash('JINGLE!', .8);
+        if (typeof action === 'string' && action.startsWith('locked:')) {
+          flash(action === 'locked:fight' ? 'NO CONTACT, KRINGLE.' : action === 'locked:present' ? 'ALERT ONLY' : 'NOT YET', 1.6);
+        }
+        if (e.code === 'KeyV' && mode === 'sneak' && !moves.can('grab', mode)) flash('NOT YET', 1.6);   // V bags, and only that (it also flipped the fight's view once: boss.view is still there for #bossview)
+        if ((e.code === 'KeyB' || e.code === 'AltLeft') && moves.can('fight', mode)) blockPressedAt = performance.now();
+      }
+      if (e.code === 'Space' && !e.repeat && mode === 'sneak' && !(levelController.stairHere && !levelController.stairLocked)) {   // task 156: a locked door says so, loudly (skipped on an unlocked staircase pad)
+        const door = world.nearestDoor(player.x, player.y);
+        const lock = door && (def.locks || []).find(k => k.x === door.x && k.y === door.y && !flags.has(k.needs));
+        if (lock) { flash(lock.text, 3, true); WE.sfx.locked && WE.sfx.locked(); play.lockedDoor(lock); }
+      }
+      if (e.code === 'Space' && !e.repeat && mode === 'finale' && !(levelController.stairHere && !levelController.stairLocked)) {   // task 173: and in first person (the keycard gate)
+        const door = world.nearestDoor(player.x, player.y);
+        const lock = door && (ending.lockText(door) || (def.locks || []).find(k => k.x === door.x && k.y === door.y && !flags.has(k.needs))?.text);
+        if (lock) { flash(lock, 3, true); WE.sfx.locked && WE.sfx.locked(); }
+      }
+      const code = controller.keyDown(e, mode);
+      if (code) { keypad.open(code); letGo(); }
+    });
+    const throwMeter = document.querySelector('#throw-meter');
+    function cancelThrows() { combat.cancelCoal(); boss.cancelCharge?.(); }
+    function throwBlocked() {
+      return opening || pause.active || drop.active || Elfcom.view || sack.active || sack.dead || sack.rebirth || beat || doom.card ||
+        keypad.active || play.reading || shooter.briefing || death.active || ending.showing || stairs.busy || flags.has('floor_clear');
+    }
+    window.addEventListener('blur', cancelThrows);
+    window.addEventListener('pointercancel', cancelThrows);
+    window.addEventListener('keyup', e => {
+      drop.keyUp(e); controller.keyUp(e);
+      if (throwBlocked()) { cancelThrows(); return; }
+      if (e.code === 'KeyE' && mode === 'sneak') combat.releaseCoal?.();
+      if (e.code === 'KeyE' && mode === 'finale') shooter.lobGrenade(e.code);
+    });
+    canvas.addEventListener('mousedown', e => {
+      if (mode === 'finale' && boss.phase === 2 && e.button === 0 && !throwBlocked() &&
+          (overheadFight() || document.pointerLockElement === canvas)) {
+        e.stopImmediatePropagation(); boss.startCharge('mouse');
+      }
+    }, true);
+    function releasePointer(e) {
+      if (e.button !== 0) return;
+      if (throwBlocked() || mode !== 'finale') boss.cancelCharge?.();
+      else shooter.lobGrenade('mouse');
+    }
+    window.addEventListener('pointerup', releasePointer);
+    window.addEventListener('mouseup', releasePointer);
+    canvas.addEventListener('mousedown', e => { if (e.button === 2 && mode === 'sneak') { e.preventDefault(); tryRoll(); } });   // task 235: right click rolls (fps.js takes the finale's)
+    // The silenced pistol (combat.js firePistol): left click on the canvas in the sneak, at the cursor; RT on the pad, the
+    // way he faces. Not while anything has the screen or holds the game (throwBlocked), nor mid-roll, leap, stab or
+    // bagging, nor from inside the box. A shot takes him off a wall he has his back to (his facing is the wall's there).
+    // Its rounds for the ammo line: combat.js's ammo.pistol, of pistolMax (ten if it doesn't say). null: this build has no pistol.
+    function pistolAmmo() {
+      const n = combat.ammo.pistol;
+      return typeof n === 'number' ? {n: Math.max(0, n), max: combat.pistolMax ?? combat.ammo.pistolMax ?? 10} : null;
+    }
+    function firePistol(atCursor) {
+      if (mode !== 'sneak' || throwBlocked() || player.inBox || player.bagging || player.roll || player.stomp || combat.shiv) return false;
+      if (player.wall) { controller.detachWall?.(); player.wall = null; }
+      if (atCursor) faceCursor();
+      return combat.firePistol?.(mode) ?? false;
+    }
+    canvas.addEventListener('mousedown', e => {
+      if (e.button !== 0 || mode !== 'sneak') return;
+      WE.sfx.unlock && WE.sfx.unlock();
+      const mouseAims = !gamepad.directionAim && cursorAt(e);   // a click with the pad aiming fires the way he faces
+      if (mouseAims) sneakMouse = true;
+      firePistol(mouseAims);
+    });
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    function drawDifficulty(ctx, w, h) {
+      const fs = Math.max(12, Math.floor(h / 28)), list = Saves.DIFFICULTIES, rowH = fs * 2.3, top = h * .34;
+      ctx.save();
+      ctx.fillStyle = 'rgba(4,8,18,.72)'; ctx.fillRect(0, 0, w, h);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `bold ${Math.floor(fs * 1.5)}px monospace`; ctx.fillStyle = '#ffe08a'; ctx.fillText('HOW HAVE YOU BEEN THIS YEAR?', w / 2, h * .2, w - 20);
+      list.forEach((d, i) => {
+        const y = top + i * rowH, on = i === pick;
+        if (on) { ctx.fillStyle = 'rgba(224,48,74,.9)'; ctx.fillRect(w * .12, y - rowH * .44, w * .76, rowH * .88); }
+        ctx.font = `bold ${Math.floor(fs * 1.1)}px monospace`; ctx.fillStyle = on ? '#fff' : '#9fb3d6';
+        ctx.fillText((i + 1) + '  ' + d.name, w / 2, y, w * .72);
+      });
+      ctx.font = `${Math.floor(fs * .95)}px monospace`; ctx.fillStyle = '#f2e6c4';
+      ctx.fillText(list[pick].blurb, w / 2, top + list.length * rowH + fs * .3, w - 20);
+      ctx.fillStyle = '#9fb3d6'; ctx.font = `${Math.floor(fs * .8)}px monospace`;
+      ctx.fillText(gamepad.enabled ? 'D-PAD TO CHOOSE · A TO START · M: CONTROLS' : 'UP / DOWN TO CHOOSE · ENTER TO START · M: CONTROLS', w / 2, h * .9, w - 20);
+      ctx.restore();
+    }
+    function doorPrompt() {   // what Space will do at the door Santa's beside
+      if (mode !== 'sneak' || player.inBox) return '';
+      const door = world.nearestDoor(player.x, player.y);
+      if (door) {
+        const code = world.codeAt(door.x, door.y);
+        if (code && !world.snapshotCodes().includes(code.id)) return 'SPACE KEYPAD';
+        const lock = (def.locks || []).find(k => k.x === door.x && k.y === door.y && !flags.has(k.needs));
+        if (lock) return lock.text;
+        return 'SPACE OPEN';
+      }
+      const openDoor = world.nearestOpenDoor?.(player.x, player.y, 1.35);
+      if (openDoor && openDoor.kind !== 'secret' && openDoor.kind !== 'bookcase') return 'SPACE CLOSE';
+      return '';
+    }
+    // Test the password door immediately; ordinary Level 1 has no code locks.
+    if (codeDemo) { player.x = codeDemo.x - .7; player.y = codeDemo.y + .5; }
+    // index.html#nodrop&all&galleychef: drop Santa right outside THE GALLEY door for the Head Chef knife fight!
+    if ((hash.has('galleychef') || query.has('galleychef')) && galleyChef.startAtGalley) {
+      galleyChef.startAtGalley();
+      triggered.add('t_op_cone');
+      if (Elfcom.clear) Elfcom.clear();
+    }
+    // index.html#nodrop&all&boss: start at the top of the sun deck stairs, floor 1's boss fight, for playtesting.
+    // index.html#nodrop&all&yachtmaster (or #nodrop&all&boss&deck=3): drop STRAIGHT into the Yachtmaster 1-on-1 Final Boss fight!
+    // index.html#nodrop&all&boss&end: the Yachtmaster already down, into cs02_confession -> Part 3.
+    if (hash.has('boss') || query.has('boss') || hash.has('yachtmaster') || query.has('yachtmaster')) {
+      flags.add('mast_cut'); flags.add('gangplank_out'); triggered.add('t_lower_decks'); triggered.add('t_op_cone');
+      const isEnd = hash.has('end') || query.has('end');
+      const skipToYachtmaster = !isEnd && (hash.has('yachtmaster') || query.has('yachtmaster') || Number(param('deck')) >= 3);
+      if (isEnd) {
+        flags.add('deck_1'); flags.add('deck_2'); flags.add('deck_3');
+        triggered.add('t_sun_deck'); triggered.add('t_deck_boss');
+        waves.reset(); waves.sweep();
+        player.x = 140.5; player.y = 15.5; player.angle = -Math.PI / 2;
+        mode = 'finale'; controller.setMode('finale');
+        pendingFinale = false; beat = null; pendingOut = false;
+        if (Elfcom.clear) Elfcom.clear();
+        setTimeout(() => {
+          const b = combat.boss;
+          if (!b) return;
+          Object.assign(b, {offstage: false, dormant: false, waiting: false, invuln: false});
+          combat.hit(b, 99999);
+        }, 150);
+      } else if (skipToYachtmaster) {
+        flags.add('deck_1'); flags.add('deck_2'); flags.add('deck_3');
+        triggered.add('t_sun_deck'); triggered.add('t_deck_boss');
+        waves.reset(); waves.sweep();
+        player.x = 136.5; player.y = 16.5; player.angle = -Math.PI / 2;
+        mode = 'finale'; controller.setMode('finale');
+        pendingFinale = false; beat = null; pendingOut = false;
+        if (Elfcom.clear) Elfcom.clear();
+        const b = combat.boss;
+        if (b) Object.assign(b, {offstage: false, dormant: false, waiting: false});
+        if (!levelController.checkpointWhen('deck_boss')) levelController.setCheckpoint(levelController.snapshot());
+      } else {
+        if (Elfcom.clear) Elfcom.clear();
+        player.x = 148.5; player.y = 32.5;
+        for (let i = 1; i <= Math.min(3, Number(param('deck')) || 0); i++) flags.add('deck_' + i);
+        waves.reset();
+      }
+    }
+    cameraRig.update(0, player, mode);
+    const clock = new THREE.Clock();
+    let frames = 0, elapsed = 0, fps = 0;
+    function frame() {
+      try {
+        const dt = Math.min(.05, clock.getDelta());
+        if (window.PortVideos && PortVideos.hold()) { requestAnimationFrame(frame); return; }   // task 227: a full-screen video is up (videos.js): the game's clock stops
+        controlModeButton.style.display = 'none';
+        if (opening === 'difficulty') {
+          if (!frontend.difficultyOpen) frontend.showDifficulty(diffOpts());
+          else frontend.syncDifficulty(diffOpts());
+        } else if (frontend.difficultyOpen) {
+          frontend.hideDifficulty();
+        }
+        // Task 240: Elfcom.view, not .active: a live call plays over the game with the pad's play mapping (run, punch, roll)
+        // even while a full-screen call or cutscene waits behind it (.active is true then); the dial and those still take the menu's.
+        gamepad.update(dt, {menu: !!opening || pause.active || drop.active || !!Elfcom.view || !!beat || keypad.active || !!play.reading || sack.active || sack.dead || sack.rebirth > 0 || ending.showing || death.active || stairs.busy || flags.has('floor_clear') || shooter.briefing,
+          opening, onAuto: () => { controlLabel(); if (opening === 'difficulty') frontend.syncDifficulty(diffOpts()); if (pause.active) pause.sync(); }, keypad: keypad.active && !opening && !pause.active && !death.active && !sack.dead && !sack.rebirth && !ending.showing && !shooter.briefing && !flags.has('floor_clear'),
+          dead: sack.dead && !death.active, completed: flags.has('floor_clear'), finale: mode === 'finale', firstPerson: mode === 'finale' && !overheadFight(), overhead: overheadFight(), player,
+          fire: () => shooter.fire(shooter.hasGun ? 'shotgun' : 'cane'),
+          pistol: () => firePistol(false),   // RT in the sneak: the silenced pistol, the way he faces
+          toWorld: (x, y) => {   // the right stick as a direction on the deck, off the overhead view as it stands (the sneak's aim and look-ahead)
+            cameraRig.overhead.updateMatrixWorld();
+            padRight.setFromMatrixColumn(cameraRig.overhead.matrixWorld, 0).setY(0).normalize();
+            cameraRig.overhead.getWorldDirection(padForward).setY(0).normalize();
+            return [padRight.x * x - padForward.x * y, padRight.z * x - padForward.z * y];
+          },
+          aim: (x, y) => {
+            if (x == null) { aimForced = null; aimSanta(); return; }
+            cameraRig.overhead.updateMatrixWorld();
+            const right = new THREE.Vector3().setFromMatrixColumn(cameraRig.overhead.matrixWorld, 0).setY(0).normalize();
+            const forward = new THREE.Vector3(); cameraRig.overhead.getWorldDirection(forward).setY(0).normalize();
+            aimForced = {x: player.x + (right.x * x - forward.x * y) * 5, y: player.y + (right.z * x - forward.z * y) * 5};
+            aimSanta();
+          }});
+        const elfFirst = opening === 'call';   // task 238: the Elfcom updates once a frame, here or under `paused` below
+        if (elfFirst && !Elfcom.update(dt)) opening = drop.hold = null;   // the briefing's over (or gone live): down he goes
+        if (drop.active) { if (!pause.active) drop.step(dt); } else drop.tick(dt);
+        death.update(dt);   // task 178: his death and rebirth, in real time
+        if (beat && !sack.active && !sack.dead && !death.active) {
+          beat.t += dt;
+          if (beat.kind === 'out' && beat.t >= BEAT.time * .5 && !beat.swept) { beat.swept = true; waves.sweep(); }   // the deck's cleared while the camera's on its way up
+          if (beat.t >= BEAT.time) beat = null;
+        }
+        // Task 238: the Elfcom runs under the Drop too while all it has is live calls, so the briefing plays over the fall
+        // (it sat frozen and faded out until the landing: drop.active cut it off here). Anything full screen still waits for the landing.
+        // Review: a live call keeps playing over the Drop with a full-screen one queued behind it (Elfcom.active); that one still waits.
+        // The transition owns the screen and input until it ends. Leave any newly queued Elfcom beats waiting.
+        const elfHolds = elfFirst || (!beat && ((drop.active && Elfcom.active && !Elfcom.live) || Elfcom.update(dt)));
+        if (pendingFinale && !Elfcom.active) {
+          pendingFinale = false;
+          mode = 'finale';
+          controller.setMode(mode);
+          startBeat(overheadFight() ? 'out' : 'in');   // task 192: KILL LIST (or, on a test link past the gauntlet, THE YACHTMASTER)
+        }
+        const over = overheadFight();
+        if (pendingOut && !beat && !Elfcom.active) { pendingOut = false; if (over) startBeat('out'); }   // waves.js: the last merc just fell
+        if (beat) { cameraRig.firstPerson.visible = false; beatHid = true; }   // his arms ride on that camera
+        else if (beatHid) { cameraRig.firstPerson.visible = true; beatHid = false; }
+        const paused = pause.active || drop.active || elfHolds || sack.active || sack.dead || sack.rebirth > 0 || keypad.active || !!play.reading || !!shooter.briefing || !!beat || !!doom.card || stairs.busy ||
+          (death.active && !death.scale);
+        const simDt = paused ? dt : death.active ? dt * death.scale : play.scale(dt);   // hitstop and slow-mo (play.js); the death's slow-mo
+        const view = beat ? beatView() : over ? 'sneak' : mode;   // task 177: what the camera, Santa's rig and the walls go by
+        aimSanta();
+        controller.update(simDt, mode, paused || ending.showing || death.active, over);
+        aimSneak(dt, mode === 'sneak' && !paused && !ending.showing && !death.active && !flags.has('floor_clear'));   // the cursor (or the right stick) turns him and leans the view
+        world.updateDoors(paused && !drop.active ? 0 : simDt, player, Stealth.guards);
+        if (over && !boss.fighting && !ending.showing && Math.hypot(player.x - lastAt.x, player.y - lastAt.y) > 1e-4) player.angle = Math.atan2(player.y - lastAt.y, player.x - lastAt.x);   // task 192: from above, after the fight
+        lastAt.x = player.x; lastAt.y = player.y;
+        if (!paused && !ending.showing) levelController.update(simDt, controller.keys);
+        yacht.update(paused ? 0 : simDt, levelController.holding);
+        santa.position.set(player.x, 0, player.y);
+        santa.rotation.y = Math.PI / 2 - player.angle;
+        santa.visible = (view === 'sneak' || ending.showing) && !player.inBox;   // task 173: he's in the shot
+        box.visible = mode === 'sneak' && player.inBox;
+        box.position.set(player.x, 0, player.y);
+        if (!paused && !ending.showing) Stealth.update(simDt, adapter);
+        blackout.unlight();   // task 179: RUDOLF's player.lit was for the guards' look just now; play.js's floodlights get theirs back
+        guns.update(dt, simDt, paused);   // task 178: the aim tell and the rounds in the air
+        if (!paused) hazards.update(simDt, mode);
+        else hazards.clearFlash?.();
+        // Task 178: zero health starts the death staging once (death.js): slow-mo, then stopped, then the bag or SANTA DOWN.
+        if (health > 0) { downed = false; cited = null; }
+        else if (!downed && !sack.dead) {
+          downed = true; play.closeCard(); keypad.close(); guns.reset(); Stealth.safe = true;
+          death.begin(cited || lastHurt.cause, cited ? null : lastHurt.by, !cited);
+        }
+        sack.update(dt, death.stage === 'dying' ? 1 : health);   // SANTA DOWN waits for the staging
+        if (!paused && !flags.has('floor_clear')) combat.update(simDt, mode, controller.keys, over, health <= 0 || death.stage === 'dying');   // task 237: over, the shiv works from above only; the last, he's going down and a stab stops
+        if (paused || ending.showing || death.active) cancelThrows();
+        boss.update(simDt, mode, paused);
+        const charging = combat.chargeThrow || boss.chargeThrow;
+        throwMeter.hidden = !charging;
+        if (charging) {
+          throwMeter.firstElementChild.textContent = charging.power >= .999 ? 'FASTBALL!' : 'THROW POWER';
+          throwMeter.lastElementChild.style.transform = 'scaleX(' + charging.power + ')';
+        }
+        if (!paused) waves.update(doom.active ? 'doom' : mode, simDt);   // task 220: a Doom Room is not the deck (no deck fight, its own bench)
+        ending.update(paused ? 0 : simDt, paused);
+        if (!paused) ornaments.update(simDt);
+        shrineSet.update(paused ? 0 : simDt);
+        visuals.observeBarks(Stealth.barks);
+        play.update(dt, paused, health);
+        trail.measure(dt, player, drop.active ? null : play.guide || play.marker, mode);   // task 189: to the save chimney, after a rebirth in the dark
+        trail.update(dt, play.trailRescue(paused ? 0 : dt, trail.distance, trail.live, trail.target) || !!play.guide);   // task 162: stuck-rescue only
+        // Staff killed. It was the end of this life (2D's wrong-kill citation: health = 0, cited = 'wrong_kill'). Jamie's
+        // playtest, 2026-11-26 ("let the santa players just wack away"): a light fine and a line now, his health is left
+        // alone and the game carries on. death.js's 'wrong_kill' and sack.deathReason are still there for a caller that cites one.
+        if (play.wrongKill) {
+          const g = play.clearWrongKill();
+          combat.stats.score -= 25;
+          flash(g && g.type === 'dog' ? 'WHOA — THAT WAS A GOOD BOY! (-25 PTS)' : 'WHOA — DOCK UNION! (-25 PTS)', 2.4, true);
+        }
+        Stealth.events.length = 0;
+        if (death.active) Stealth.safe = true;   // nobody shoots a dead man (play.update just set it from the room and the grace)
+        if (!paused) for (const trigger of def.triggers || []) {
+          if (triggered.has(trigger.id)) continue;
+          if (player.x < trigger.x || player.y < trigger.y || player.x >= trigger.x + trigger.w || player.y >= trigger.y + trigger.h) continue;
+          triggered.add(trigger.id);
+          if (trigger.id === 't_first_box') flash(cue('Z', 'R3', 'GIFT BOX'), 5);   // task 229: Jamie had to ask which button
+          const granted = moves.onTrigger(def, trigger.id);
+          if (granted.length) {   // a new move: said in the middle of the screen (it used to open the whole controls list for 4 s)
+            const id = granted[0], move = Saves.MOVES[id];
+            // saves.js sets a move's parts apart with runs of spaces, which the notice box folds into one: a dot between them instead
+            flash('NEW MOVE · ' + (gamepad.enabled ? padMove[id] : (shortMove[id] || move.key + ' ' + move.name.toUpperCase().replace(/ {2,}/g, ' · '))), 3, true);
+            WE.sfx.checkpoint();
+          }
+          levelController.checkpointWhen(trigger.id); levelCheckpoint(trigger.id);
+          Elfcom.event('trigger', trigger.id);
+          if (trigger.id === def.finale?.trigger) pendingFinale = true;
+        }
+        if (mode === 'finale' && flags.has(def.finale?.until) && !ending.enabled) {   // task 173: floor 1 stays first person to the end
+          mode = 'sneak'; controller.setMode(mode);
+        }
+        doom.update(simDt, paused);   // task 220: into a Doom Room (first person) and back out when it's cleared
+        galleyChef.update(paused ? 0 : simDt, paused);   // Playtest 7: Yacht Galley Head Chef knife fight
+        // wave 4: one number for everything that can change what a guard sees (every door, the prop walls waves.js opens and the count of solids)
+        if (coneEnv.n !== world.solids.length) { coneEnv.n = world.solids.length; coneEnv.props = world.solids.filter(q => q.prop); }
+        let envStamp = coneEnv.n;
+        for (const d of world.doors.values()) envStamp = (envStamp * 2 + (d.open ? 1 : 0)) % 1000003;
+        for (const q of coneEnv.props) envStamp = (envStamp * 2 + (q.open ? 1 : 0)) % 1000003;
+        Stealth.guards.forEach((g, i) => {
+          const visual = actorMeshes[i];
+          visual.group.position.set(g.x, 0, g.y);
+          visual.group.rotation.y = Math.PI / 2 - g.angle;
+          visual.group.visible = (g.state !== 'dead' || !!g.shivBody) && !g.bagged && !g.offstage;   // shivBody: task 237, the man with the cane in his neck is seen to clutch it, drop and lie there
+          visual.cone.visible = g.state !== 'dead' && g.state !== 'ko' && !g.bagged && !g.offstage && !(g.isBoss && mode === 'finale');
+          if (!visual.cone.visible) return;
+          // Wave 4: the cone is only rebuilt when it can have changed (the guard, his sight, or a door), and not while far off screen
+          const half = g.vision.halfAngle, range = g.vision.range, c = visual._coneCache;
+          if (c && (g.x - player.x) ** 2 + (g.y - player.y) ** 2 > 28 * 28) return;
+          if (c && Math.abs(g.x - c.x) < 1e-4 && Math.abs(g.y - c.y) < 1e-4 && Math.abs(g.angle - c.a) < 1e-4 && range === c.r && half === c.h && envStamp === c.env) return;
+          visual._coneCache = {x: g.x, y: g.y, a: g.angle, r: range, h: half, env: envStamp};
+          const a = visual.cone.geometry.attributes.position.array;
+          let at = 0, px = 0, pz = 0;   // segments + 1 rays: each triangle's far edge starts where the last one ended
+          for (let j = 0; j <= visual.segments; j++) {
+            const angle = g.angle - half + 2 * half * j / visual.segments, reach = world.sightDistance(g.x, g.y, angle, range);
+            const hx = g.x + Math.cos(angle) * reach, hz = g.y + Math.sin(angle) * reach;
+            if (j > 0) { a[at++] = g.x; a[at++] = .025; a[at++] = g.y; a[at++] = px; a[at++] = .025; a[at++] = pz; a[at++] = hx; a[at++] = .025; a[at++] = hz; }
+            px = hx; pz = hz;
+          }
+          visual.cone.geometry.attributes.position.needsUpdate = true;
+          visual.cone.geometry.computeBoundingSphere();
+        });
+        blackout.update(dt, drop.active ? 'drop' : mode, paused || ending.showing);   // task 175: before the camera, lights and render
+        atmosphere.update(paused && !drop.active ? 0 : simDt, dt, drop.active ? 'drop' : mode, paused || ending.showing);
+        stairs.update(dt);
+        nose.update(dt, drop.active ? 'drop' : mode, paused || ending.showing);   // task 219: the nose and its flash
+        chimney.update(dt, cameraRig.active);   // task 189: the save chimneys' embers, pulse and light
+        // (the Galley Overhaul: in the galley the overhead camera holds the room as an arena, galleyChef.focus(); null anywhere else)
+        const camTarget = Elfcom.camera || (over && boss.focus()) || (galleyChef.focus && galleyChef.focus()) || player;
+        let camera = drop.active ? drop.camera : ending.shot(cameraRig.update(dt, camTarget, view));
+        if (beat && !drop.active) camera = beatShot((over && boss.focus()) || player);   // task 192
+        shooter.update(dt, paused ? 0 : simDt, mode, health, mode === 'finale' && !over && !paused && !ending.showing ? camera : null);
+        props.update(camera);
+        if (box.visible && box.tick) box.tick(paused ? 0 : simDt, player, camera);   // Luke's walking box sprite (giftbox.js): after the camera
+        visuals.update(paused && !drop.active ? 0 : simDt, dt, camera, view, player, santa, actorMeshes, combat, sack, play);
+        FX.update(paused && !drop.active ? 0 : simDt, scene, THREE);   // Christmas FX (fx.js), frozen by pauses and hitstop like visuals
+        death.pose();   // task 178: he staggers, kneels, goes down; climbs out of the bag
+        drop.pose(pause.active ? 0 : dt);   // lifts Santa into the sky while it runs
+        play.shakeCamera(camera);
+        death.shot(camera);   // task 178: the push in as he goes down
+        play.prepareRender(); // Update ground ring before the scene is drawn.
+        if (!drop.active && !death.active) santa.position.y = player.jumpY || 0;
+        sprites.update(paused && !drop.active ? 0 : simDt, dt, camera, {mode, health, paused, drop: drop.active, ending: ending.showing});
+        chars3d.update(paused && !drop.active ? 0 : simDt, dt, {mode, camera, health, drop: drop.active, dropPhase: drop.active ? drop.phase : null, ending: ending.showing,
+          wall: player.wall, stomp: player.stomp, wallKnock: player.wallKnock, melee: combat.melee});   // tasks 182 / 188: after the sprites, before the render
+        shivProp.update();   // task 237: the candy cane in his fist while the stab runs (after the rigs are posed)
+        flourish.update(paused ? 0 : simDt, dt, {mode, health}); overlays.update(paused ? 0 : simDt, dt, camera, {mode, health}); look.update(dt);   // task 180: after every pose, before the render
+        post.render(() => visuals.render(camera, drop.active ? 'drop' : view, player, santa, actorMeshes, combat, box), dt, camera);   // task 180: through the pixel post pass (181: the camera, for the ink line)
+        elfCtx.clearRect(0, 0, elfCanvas.width, elfCanvas.height);
+        play.draw(elfCtx, elfCanvas.width, elfCanvas.height, camera,
+          hudMode !== 'full' || drop.active || Elfcom.active || sack.active || sack.dead || sack.rebirth > 0 || keypad.active || flags.has('floor_clear') || ending.showing || death.active || !!beat);
+        if (drop.showing && (hudMode === 'full' || opening === 'title')) drop.draw(elfCtx, elfCanvas.width, elfCanvas.height);
+        if (beat && !sack.dead && !death.active) drawBeat(elfCtx, elfCanvas.width, elfCanvas.height);   // task 192: the card
+        else if ((hudMode === 'full' || shooter.briefing) && mode === 'finale' && !Elfcom.active && !sack.dead && !flags.has('floor_clear') && !ending.showing && !death.active) { shooter.draw(elfCtx, elfCanvas.width, elfCanvas.height, camera, health); if (!shooter.briefing) { boss.draw(elfCtx, elfCanvas.width, elfCanvas.height, camera); flourish.drawCam(elfCtx, elfCanvas.width, elfCanvas.height); } }
+        doom.draw(elfCtx, elfCanvas.width, elfCanvas.height, camera);   // task 220: the DOOM ROOM card (the camera: for anything it pins to the world)
+        galleyChef.draw(elfCtx, elfCanvas.width, elfCanvas.height);   // Playtest 7: Galley Chef boss bar & intro card
+        // Task 238 (review): the Elfcom after the finale's HUD, so that no longer paints over a live call's panel (which keeps
+        // clear of the guide's and the boss's boxes instead). The cards above that take the screen (the beat's, the first-person
+        // briefing, the DOOM ROOM card) hold a live call instead: it waits under them, voice and all, and carries on after. Set
+        // here, once this frame's cards are known (the DOOM ROOM card and the briefing come up in doom.update / shooter.update).
+        // The minimal HUD: the floor's name holds for TITLE.hold s of play (not of calls, cards or menus), fades over
+        // TITLE.fade and is gone; the controls list is shown only while F1 / ? has it open.
+        if (titleLeft > 0 && !paused && !ending.showing && !death.active) titleLeft = Math.max(0, titleLeft - dt);
+        title.style.display = drop.active || titleLeft <= 0 ? 'none' : '';
+        title.style.opacity = Math.min(1, titleLeft / TITLE.fade).toFixed(2);
+        helpText.style.display = drop.active || mode === 'finale' ? 'none' : '';
+        helpText.classList.toggle('open', helpPinned);
+        Elfcom.hold(!!beat || !!shooter.briefing || !!doom.card);
+        if (!beat && (hudMode !== 'clean' || Elfcom.view)) Elfcom.draw(elfCtx, {x: 0, y: 0, w: elfCanvas.width, h: elfCanvas.height}, Math.max(12, Math.floor(elfCanvas.height / 28)));
+        if (!flags.has('floor_clear')) ending.draw(elfCtx, elfCanvas.width, elfCanvas.height);
+        if (flags.has('floor_clear')) Stats.draw(elfCtx, elfCanvas.width, elfCanvas.height,
+          {...combat.stats, floor: def.floor, par: def.par,
+            // the page's foot (stats.js): single unified CRT prompt (includes credits cue once frontend 'more' is ready)
+            final: true, prompt: frontend.card === 'more'
+              ? (gamepad.enabled ? 'A / START · NEW OPERATION · ANY BUTTON · CREDITS' : 'R · NEW OPERATION · ANY KEY · CREDITS')
+              : (gamepad.enabled ? 'A / START' : 'R / ENTER / SPACE') + ' · NEW OPERATION',
+            evidenceFound: (def.artifacts || []).filter(a => !a.redacted && a.id !== 'yacht_hostess_scarf' && !levelController.evidence.get(a.id).visible).length,
+            evidenceTotal: (def.artifacts || []).filter(a => !a.redacted && a.id !== 'yacht_hostess_scarf').length});
+        chimney.titled(elfCtx, () => sack.draw(elfCtx, elfCanvas.width, elfCanvas.height));   // task 189: its screen is the SAVE CHIMNEY's
+        death.draw(elfCtx, elfCanvas.width, elfCanvas.height);
+        stairs.draw(elfCtx, elfCanvas.width, elfCanvas.height);
+        death.unshot(camera);
+        play.unshakeCamera(camera); // Scene and projected overlays share the shaken camera.
+        // Elfcom.letterbox: a cutscene's black bars, heading and skip line have the screen (a live call hasn't: the HUD stays under it)
+        hud.style.display = sack.active || sack.dead || sack.rebirth || keypad.active || flags.has('floor_clear') || ending.showing || death.active || beat || Elfcom.letterbox ? 'none' : 'block';
+        exposureBar.style.display = mode === 'sneak' && (Stealth.exposure > .01 || Stealth.shooter) ? 'block' : 'none';
+        exposureFill.style.width = Math.round(Stealth.exposure * 100) + '%';
+        exposureBar.classList.toggle('full', Stealth.exposure >= 1);
+        state.style.display = mode === 'sneak' && Stealth.phase === 'alert' ? 'block' : 'none';   // the phase is said only when it is ALERT (bold red)
+        noticeTime = Math.max(0, noticeTime - dt);
+        noticeBox.style.display = noticeTime && noticeCentre ? 'block' : 'none';
+        if (noticeCentre) noticeBox.textContent = notice;
+        const knock = cue('G', 'D-UP', 'KNOCK');
+        const wallPrompt = player.wall ? (player.wall.peek ? cue('F', 'X', 'AMBUSH') + ' · ' + knock : knock) : '';
+        // The chimney's line says so while an alert shuts it (the key handler above). V BAG is offered as play.js offers
+        // its own (sackCanBagPrompt): in the sneak, with room in the sack, and not in an alert with a man on him.
+        objectiveText.textContent = inputPrompt(noticeTime && !noticeCentre ? notice : sack.nearby() ? (Stealth.phase === 'alert' ? 'NO SAVE · ALERT' : 'SPACE SAVE') :
+          mode === 'sneak' && moves.can('grab', mode) && play.sackCanBagPrompt ? cue('V', 'Y', 'BAG') : (hazards.prompt() && 'SPACE CUT') || levelController.stairPrompt || levelController.prompt || doorPrompt() || wallPrompt);
+        ammoText.style.display = mode === 'finale' ? 'none' : '';
+        const pad = gamepad.enabled, hasPistol = typeof combat.firePistol === 'function';
+        helpText.textContent = [
+            pad ? 'L-STICK MOVE · R-STICK AIM · LT RUN' : 'WASD MOVE · SHIFT RUN · MOUSE AIM',
+            pad ? 'A ACT · B MELEE · X GRAB · Y BAG' : 'SPACE ACT · TAB SNEAK/COVER · Z BOX',
+            (pad ? 'LB ROLL · RB THROW · R3 BOX' : 'R-CLICK/CTRL ROLL · C ELFCOM') + (combat.hasShiv ? ' · INTO MERC: SHIV' : ''),
+            ...(hasPistol ? [pad ? 'RT .22 PISTOL' : 'LMB .22 PISTOL'] : []),
+            ...(blackout.amount > 0 ? [(pad ? 'D-PAD RIGHT ' : '2/N ') + (blackout.light === 'rudolf' ? 'RUDOLF ' : 'NOSE ') + (blackout.nose ? 'OFF' : 'ON')] : []), ...(!pad && nose.canFlash(mode) ? [nose.ready ? '1/H NOSE FLASH' : '1/H NOSE …'] : []),
+            // on the pad the second line already has B MELEE · X GRAB · Y BAG: those rows aren't said twice
+            ...moves.controls('sneak').map(m => pad ? (m.id === 'grab' || m.id === 'fight' ? '' : padMove[m.id]) : shortMove[m.id]).filter(Boolean),
+            ...(Stealth.phase === 'alert' && combat.ammo.present > 0 ? [(pad ? 'RB ' : 'E ') + 'PRESENT GRENADE'] : []),
+            ...(pad ? [] : ['[F1/?] HIDE'])].join('\n');   // F1 and ? are keys: the pad has no button for the list
+        // Task 238: a narrow window (a phone held upright) brings the health bar and its portrait down over the controls
+        // list; the list drops under them, as the minimap does. Review: worked out again only when something it goes by
+        // changes (the window's size, the mode, the list's text, fold or display, the health bar's or its portrait's display),
+        // not twice a second: reading the boxes straight after this frame's HUD writes forced a layout each time.
+        const helpSig = !helpPinned ? 'hidden' : [resizes, hudMode, mode, helpText.style.display, helpText.className, helpText.textContent, hpBox.style.display, hudFace.canvas ? hudFace.canvas.style.display : ''].join('|');
+        if (helpSig !== helpPlaced) {
+          helpPlaced = helpSig; helpText.style.top = '';
+          const hr = helpText.getBoundingClientRect(), pr = hpBox.getBoundingClientRect();
+          if (hr.width && pr.width && hr.left < pr.right && hr.right > pr.left && hr.top < pr.bottom && hr.bottom > pr.top) helpText.style.top = Math.round(pr.bottom - hud.getBoundingClientRect().top + 8) + 'px';
+        }
+        // The counters, one tight line: the pistol's rounds first (.22 6/10; red at nothing), then what he can throw or eat.
+        // A spent throwable dims. Rebuilt only when one changes.
+        const shots = pistolAmmo(), counters = [];
+        if (shots) counters.push(['.22 ' + shots.n + '/' + shots.max, shots.n <= 0 ? 'out' : '']);
+        if (moves.can('coal')) counters.push(['COAL ' + combat.ammo.coal, combat.ammo.coal > 0 ? '' : 'dim']);
+        if (combat.ammo.present > 0 || Stealth.phase === 'alert') counters.push(['GIFT ' + combat.ammo.present, combat.ammo.present > 0 ? '' : 'dim']);
+        if (moves.can('cookie')) counters.push(['COOKIE ' + combat.ammo.cookie, combat.ammo.cookie > 0 ? '' : 'dim']);
+        if (moves.can('dust')) counters.push(['DUST ' + combat.ammo.dust, combat.ammo.dust > 0 ? '' : 'dim']);
+        const ammoNow = counters.map(c => c.join(':')).join('|');
+        if (ammoNow !== ammoShown) {
+          ammoShown = ammoNow;
+          ammoText.replaceChildren(...counters.flatMap(([text, tone], i) => { const b = document.createElement('b'); b.textContent = text; b.className = tone; return i ? [' ', b] : [b]; }));
+        }
+        minimap.update(dt);   // task 191: reveals and redraws at 10 Hz
+        lights.update();      // the lights strand: reads 4x a second, touches the DOM only when a bulb (or its visibility) changes
+        frames++; elapsed += dt;
+        if (elapsed >= 1) { fps = Math.round(frames / elapsed); frames = 0; elapsed = 0; }
+        {
+          const hp = Math.max(0, Math.min(100, health));
+          hpShown = hp >= hpShown ? hp : Math.max(hp, hpShown - dt * 40);
+          hpFill.style.width = hp + '%'; hpLag.style.width = hpShown + '%';
+          hpFill.style.background = hp > 60 ? '#5fd27a' : hp > 30 ? '#f2b84b' : '#ff5a4a';
+          hpBox.classList.toggle('low', hp > 0 && hp <= 30);
+          // the hit flash's way: this frame's hardest hit, as hitNote() saw it (null: all four corners); then it is spent
+          if (hitFrom) hitSeen = hitFrom;
+          hudFace.update(dt, health, hitFrom ? hitFrom.dir : null); hitFrom = null;
+          hudFace.setVisible(mode !== 'finale' || over);   // task 180: the portrait; in first person it's the status bar's face
+          hudFace.setShiv(combat.hasShiv && (mode === 'sneak' || over));   // task 237: the shiv's icon while he carries it (not in first person: no shiv there)
+          hpBox.style.display = mode === 'finale' && (!over || shooter.briefing) ? 'none' : 'flex';
+        }
+        info.textContent = `HEALTH ${health} ·${Stealth.guards.length} GUARDS · ${renderWidth}×${renderWidth * 9 / 16} · FPS ${fps || '…'}`;
+        window.Port3D = {get hudMode() { return hudMode; }, setHudMode, pause, frontend, lights, get beat() { return beat && {kind: beat.kind, t: beat.t, title: BEAT[beat.kind].title, view: beatView(), camera: beatCam}; }, BEAT, chars3d, overlays, doom, galleyChef, stairs, aimAt(x, y) { aimForced = x == null ? null : {x, y}; aimSanta(); }, get view() { return overheadFight() ? 'overhead' : mode === 'finale' ? 'firstperson' : 'overhead'; }, santa, world, yacht, adapter, level, levelController, combat, sack, moves, player, controller, get dodges() { return dodges; }, get hitDir() { return hitSeen; }, screenDir, tryRoll, firePistol, pistolRay: feel.onPistolRay, shivProp, play, trail, drop, boss, shooter, waves, ornaments, hazards, visuals, ending, blackout, atmosphere, chimney, guns, death, sprites, post, hud: hudFace, flourish, look, box, actors: actorMeshes, guards: Stealth.guards, scene, camera, cameraRig, renderer, health, fps, respawnErrors,
+          get mode() { return mode; }, get difficulty() { return difficulty.id; }, setDifficulty(id) { applyDifficulty(Saves.difficulty(id)); }, flags, triggered, setFlag(name) { levelController.setFlag(name); }};
+        requestAnimationFrame(frame);
+      } catch (e) {
+        error.style.display = 'block'; error.textContent = e.stack || String(e);
+        console.error(e);
+      }
+    }
+    frame();
+    // index.html#nodrop&selftest: walk Level 1 end to end and report (selftest.js, task 125). Local hosts only.
+    const isLocalHost = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if (isLocalHost && (hash.has('selftest') || query.has('selftest'))) { const t = document.createElement('script'); t.src = 'selftest.js'; document.body.appendChild(t); }
+  </script>
+</body>
+</html>

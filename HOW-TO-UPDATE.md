@@ -19,6 +19,8 @@ Right now `LINKS` points to your verified creator hubs (`https://secret3rdthing.
 
 ## 1b. Wolfepstein 3D Browser Playtest — Email Gate Go-Live ("No Email, No Play")
 
+**Status: LIVE since 2026-12-12** (`WE3D_PLAYABLE_LIVE_SWITCH = true`). To ship a newer build, repeat steps 1, 2, 4 and 5. To re-seal, set the switch back to `false`, commit, push.
+
 `/play/wolfepstein-3d/` is the gated Level 1 playtest. It ships **sealed** until you flip one switch: while sealed, the page still collects playtester emails (and pre-clears that browser), but it never loads a game and no site button points at it.
 
 Go live, in this order:
