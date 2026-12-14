@@ -36,15 +36,21 @@ window.PortHud = (function () {
       stages: [[70, 'stoic'], [40, 'scowl'], [20, 'hurt'], [0, 'frantic']],   // health at or over the number wears the name; 0 is 'down'
       flash: .28,              // s: the hit flash, from the hit to nothing
       flashMin: .5, flashPer: 60,   // its strength: flashMin + damage / flashPer, capped at 1 (a graze reads, a blast fills the corners)
-      // the crescent of a hit that came from somewhere: three layers hugging the screen's edge, each cut to a wedge about
-      // the way it came and each shallower and wider than the last, so the red is deep and hot where the hit came in and
-      // thins out along the edge to nothing. glow / core / line: how far along the edge the layer runs either side of
-      // that point, in parts of the screen's short side: [all of it, the part at full strength] (hit() turns them into
-      // the wedge's angles, so a hit from above runs as far along the top as one from the side does down the side).
-      // glowBox / coreBox: [blur, spread] of the red in vmin; lineBox: the hard hot line on the very edge, vmin; deep:
-      // those depths at a graze and at a heavy hit (x); lift: how much stronger than the corners' flash it starts (it is
-      // a fraction of their area); swell: how far the red is pushed off the edge as it goes.
-      arc: {glow: [1.05, .5], core: [.62, .25], line: [.44, .3], glowBox: [11, 1.2], coreBox: [24, 3.4], lineBox: .5, deep: [.8, 1.3], lift: .3, swell: 1.07},
+      // the crescent of a hit that came from somewhere: three layers hugging the screen's edge about the point the hit
+      // came in by, each shallower and wider than the last, so the red is deep and hot there and thins out along the
+      // edge to nothing. glow / core / line: how far along the edge the layer runs either side of that point, in parts
+      // of the screen's short side: [all of it, the part at full strength] (the same on every edge, so a hit from above
+      // runs as far along the top as one from the side does down the side, and round the corner onto the next edge).
+      // glowBox / coreBox: [blur, spread] of the red in vmin (the depth it reaches in from the edge: a soft edge `blur`
+      // wide about a line `spread` in); lineBox: the hard hot line on the very edge, vmin; deep: those depths at a graze
+      // and at a heavy hit (x); lift: how much stronger than the corners' flash it starts (it is a fraction of their
+      // area); swell: how far the red is pushed off the edge as it goes (1.07: 3.5% of the screen that way).
+      // The engine overhaul: the layers are drawn ONCE, when the HUD is made, into two small strips (stripPx / linePx:
+      // their pixels; depth / lineDepth: the vmin in from the edge each covers), one pair per edge of the screen. A hit
+      // only moves, turns and fades them (transform and opacity, the compositor's work). Before, each hit re-cut three
+      // full-screen blurred inset shadows under conic-gradient masks: about five frames lost at the moment of the hit.
+      arc: {glow: [1.05, .5], core: [.62, .25], line: [.44, .3], glowBox: [11, 1.2], coreBox: [24, 3.4], lineBox: .5, deep: [.8, 1.3], lift: .3, swell: 1.07,
+        depth: 30, stripPx: [512, 160], lineDepth: 2.5, linePx: [512, 32]},
       kick: .2,                // s: the face and the bar jolt on a hit
     }};
   // The way a hit came, as an angle on screen (radians: 0 right, PI / 2 down), or null for none: 'left' / 'right' / 'up' /
@@ -61,9 +67,65 @@ window.PortHud = (function () {
     const ux = Math.cos(ang), uy = Math.sin(ang);
     return Math.abs(ux) * h >= Math.abs(uy) * w ? (ux > 0 ? 'right' : 'left') : (uy > 0 ? 'down' : 'up');
   }
-  // Can a layer be cut to a wedge (a conic gradient for a mask)? Without it a hit's way weights the corners instead.
-  const WEDGE = 'conic-gradient(from 0deg at 50% 50%,#000 0deg,transparent 90deg)';
-  const wedges = () => { try { return !!(window.CSS && CSS.supports && (CSS.supports('mask-image', WEDGE) || CSS.supports('-webkit-mask-image', WEDGE))); } catch (e) { return false; } };
+  // ---- the hit's crescent, drawn once (SETTINGS.life.arc)
+  // The red an inset shadow of `blur` and `spread` (vmin) lays `v` vmin in from the edge, 0..1: a soft step, half way at
+  // `spread` (CSS blurs a shadow with a Gaussian of deviation blur / 2).
+  const erf = x => { const s = x < 0 ? -1 : 1, a = Math.abs(x), t = 1 / (1 + .3275911 * a);
+    return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-a * a)); };
+  const inset = (v, blur, spread) => blur > 0 ? .5 * (1 - erf((v - spread) / (blur * .5 * Math.SQRT2))) : v <= spread ? 1 : 0;
+  // Along the edge: full within `full` of the point the hit came in by, then evenly down to nothing at `all`.
+  const along = (u, all, full) => u <= full ? 1 : u >= all ? 0 : (all - u) / (all - full);
+  // One strip: `px` pixels over `len` (the short side's parts, either side of its middle) by `depth` vmin, the edge
+  // of the screen along its top. layers: [[r, g, b, a], [all, full], [blur, spread]], laid one over the other.
+  function strip(px, len, depth, layers) {
+    const cv = document.createElement('canvas'); cv.width = px[0]; cv.height = px[1];
+    const c = cv.getContext('2d'), img = c.createImageData(px[0], px[1]), d = img.data;
+    for (let y = 0; y < px[1]; y++) {
+      const v = (y + .5) / px[1] * depth, tail = Math.min(1, (depth - v) / (depth * .15));   // (the last of the depth runs out to nothing)
+      for (let x = 0; x < px[0]; x++) {
+        const u = Math.abs((x + .5) / px[0] * 2 - 1) * len;
+        let r = 0, g = 0, b = 0, a = 0;
+        for (const [col, [all, full], [blur, spread]] of layers) {
+          const k = col[3] * along(u, all, full) * inset(v, blur, spread) * tail;
+          if (k <= 0) continue;
+          const o = k + a * (1 - k);   // this layer over what is under it
+          r = (col[0] * k + r * a * (1 - k)) / o; g = (col[1] * k + g * a * (1 - k)) / o; b = (col[2] * k + b * a * (1 - k)) / o; a = o;
+        }
+        const i = (y * px[0] + x) * 4; d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = Math.round(a * 255);
+      }
+    }
+    c.putImageData(img, 0, 0);
+    return cv;
+  }
+  // The two strips: the glow with the core over it (they are pushed off the edge together), and the hot line.
+  function strips() {
+    const A = SETTINGS.life.arc;
+    return {
+      glow: strip(A.stripPx, Math.max(A.glow[0], A.core[0]), A.depth, [[[206, 6, 8, .86], A.glow, A.glowBox], [[255, 26, 14, .94], A.core, A.coreBox]]),
+      line: strip(A.linePx, A.line[0], A.lineDepth, [[[255, 44, 26, .7], A.line, [A.lineBox * 1.6, A.lineBox * 1.5]], [[255, 128, 98, .98], A.line, [0, A.lineBox]]]),
+    };
+  }
+  const EDGES = ['up', 'right', 'down', 'left'];
+  // Where each edge's strips go for a hit that leaves a screen w x h by `edge` at (ex, ey): the middle of the strip
+  // on that edge at the point itself; on the two edges beside it, as far past their shared corner as the point is from
+  // it (off the screen: what shows is the strip's tail, carrying the red on round the corner); nothing on the far
+  // edge. -> {up, right, down, left}: {x, y, turn (degrees: the strip's top lies on the edge), from: px along the
+  // perimeter from the point to where this edge's strip comes onto the screen} or null.
+  function layout(edge, ex, ey, w, h) {
+    const at = {up: null, right: null, down: null, left: null};
+    const turn = {up: 0, right: 90, down: 180, left: -90};
+    if (edge === 'up' || edge === 'down') {
+      const y = edge === 'up' ? 0 : h, out = edge === 'up' ? -1 : 1;
+      at[edge] = {x: ex, y, from: 0};
+      at.left = {x: 0, y: y + out * ex, from: ex}; at.right = {x: w, y: y + out * (w - ex), from: w - ex};
+    } else {
+      const x = edge === 'left' ? 0 : w, out = edge === 'left' ? -1 : 1;
+      at[edge] = {x, y: ey, from: 0};
+      at.up = {x: x + out * ey, y: 0, from: ey}; at.down = {x: x + out * (h - ey), y: h, from: h - ey};
+    }
+    for (const e of EDGES) if (at[e]) at[e].turn = turn[e];
+    return at;
+  }
   const stageOf = hp => { if (hp > 0) for (const [min, name] of SETTINGS.life.stages) if (hp >= min) return name; return 'down'; };
   const level = hp => Math.min(20, Math.max(0, Math.ceil((100 - hp) / 5)));
   function create(opts = {}) {
@@ -138,7 +200,7 @@ window.PortHud = (function () {
     // ---- Playtest 8: the life bar and the hit flash
     function lifeInstall() {
       life = {style: document.createElement('style'), num: document.createElement('span'), flash: document.createElement('div'), corners: {}, arc: document.createElement('span'),
-        wedges: wedges(), track: host.querySelector('#hp-track'), anim: null, anims: [], until: 0, looked: -1, bottom: -1, shownHp: -1};
+        cornerBox: document.createElement('s'), strips: null, wedges: false, track: host.querySelector('#hp-track'), anim: null, anims: [], until: 0, looked: -1, bottom: -1, shownHp: -1};
       life.style.id = 'hud-life'; life.style.textContent = lifeCss(); document.head.appendChild(life.style);
       host.classList.add('hk-life'); host.dataset.stage = st.stage;
       canvas.style.border = canvas.style.background = canvas.style.boxShadow = canvas.style.alignSelf = '';   // the frame is #hud-life's now
@@ -147,11 +209,25 @@ window.PortHud = (function () {
       // the flash: its own layer on the page (not in #hp, which is moved by a transform, nor in #hud, which a HUD mode can
       // hide down to the bar). Nothing in it takes a click, and it is at opacity 0 except while an animation runs.
       life.flash.id = 'hud-hit'; life.flash.setAttribute('aria-hidden', 'true');
-      for (const c of ['tl', 'tr', 'bl', 'br']) { const q = life.corners[c] = document.createElement('i'); q.dataset.c = c; life.flash.appendChild(q); }
-      // the crescent of a hit that came from somewhere: its three layers (#hud-hit[data-dir] shows them for the corners; hit() turns them by --hk-a)
-      for (const k of ['glow', 'core', 'line']) { const q = document.createElement('b'); q.dataset.k = k; life.arc.appendChild(q); }
+      // (the corners in a box of their own, so showing them or the crescent is one opacity each and nothing is repainted)
+      for (const c of ['tl', 'tr', 'bl', 'br']) { const q = life.corners[c] = document.createElement('i'); q.dataset.c = c; life.cornerBox.appendChild(q); }
+      life.flash.appendChild(life.cornerBox);
+      // the crescent of a hit that came from somewhere: a glow strip and a line strip for each edge of the screen, drawn
+      // here once (#hud-hit[data-dir] shows them for the corners; hit() puts them on the edge with a transform each)
+      try {
+        const made = strips();
+        life.strips = {glow: {}, line: {}};
+        for (const k of ['glow', 'line']) for (const e of EDGES) {
+          const q = document.createElement('canvas'); q.width = made[k].width; q.height = made[k].height; q.dataset.k = k; q.dataset.e = e;
+          q.getContext('2d').drawImage(made[k], 0, 0);
+          life.strips[k][e] = q; life.arc.appendChild(q);
+        }
+        life.wedges = true;
+      } catch (e) { life.strips = null; life.wedges = false; }   // no 2D canvas: a hit's way weights the corners instead (as it did before the crescent)
       life.flash.appendChild(life.arc);
       document.body.appendChild(life.flash);
+      // their first trip to the screen (the strips' upload) is made now, under the loading, at next to nothing, not on the first hit
+      try { if (life.wedges && life.flash.animate) { life.flash.dataset.dir = 'up'; place(0, -1, 1); const w = life.flash.animate([{opacity: .004}, {opacity: 0}], {duration: 400}); w.onfinish = w.oncancel = () => { if (!life.anim) delete life.flash.dataset.dir; }; } } catch (e) { /* the first hit pays for it */ }
       anchor(L.anchor === 'bottom' ? 'bottom' : 'top');
     }
     const fightAbove = () => { try { const P = window.Port3D; return !!(P && P.boss && P.boss.overhead); } catch (e) { return false; } };
@@ -201,15 +277,12 @@ window.PortHud = (function () {
       const arc = ang != null && life.wedges, ms = L.flash * 1000;
       const a = Math.min(1, L.flashMin + lost / L.flashPer + (arc ? L.arc.lift : 0));
       flashOff();
+      let placed = null;
       if (arc) {
-        const A = L.arc, css = life.flash.style, deg = r => (r * 180 / Math.PI).toFixed(2) + 'deg';
-        const w = innerWidth || 16, h = innerHeight || 9, ux = Math.abs(Math.cos(ang)), uy = Math.abs(Math.sin(ang));
-        const far = Math.min(ux > 1e-6 ? w / 2 / ux : Infinity, uy > 1e-6 ? h / 2 / uy : Infinity), short = Math.min(w, h);   // px from the middle of the screen to its edge that way
-        life.flash.dataset.dir = st.edge;
-        css.setProperty('--hk-a', deg(ang + Math.PI / 2));   // a conic gradient's 0 is up, and it turns clockwise
-        for (const k of ['glow', 'core', 'line']) { css.setProperty(`--hk-${k}-all`, deg(Math.atan(A[k][0] * short / far))); css.setProperty(`--hk-${k}-full`, deg(Math.atan(A[k][1] * short / far))); }
+        const A = L.arc;
         const s0 = Math.min(1, L.flashMin + lost / L.flashPer), k0 = L.flashMin < 1 ? Math.max(0, (s0 - L.flashMin) / (1 - L.flashMin)) : 1;
-        css.setProperty('--hk-deep', (A.deep[0] + (A.deep[1] - A.deep[0]) * k0).toFixed(3));
+        life.flash.dataset.dir = st.edge;
+        placed = place(Math.cos(ang), Math.sin(ang), A.deep[0] + (A.deep[1] - A.deep[0]) * k0);
       } else delete life.flash.dataset.dir;
       // no wedges (an old browser): the way weights the corners, as it did before the crescent
       for (const [c, x, y] of [['tl', -1, -1], ['tr', 1, -1], ['bl', -1, 1], ['br', 1, 1]])
@@ -220,11 +293,32 @@ window.PortHud = (function () {
         life.anims = [mine];
         mine.onfinish = mine.oncancel = () => { if (life.anim === mine) { life.anim = null; life.anims = []; } };
         // the red is pushed off the edge it came in by as it goes (the hot line stays put and only fades)
-        if (arc && !still()) for (const q of life.arc.children) if (q.dataset.k !== 'line') life.anims.push(q.animate([{transform: 'none'}, {transform: `scale(${L.arc.swell})`}], {duration: ms, easing: 'cubic-bezier(.3,0,.7,1)'}));
+        if (placed && !still()) for (const p of placed) life.anims.push(p.el.animate([{transform: p.from}, {transform: p.to}], {duration: ms, easing: 'cubic-bezier(.3,0,.7,1)'}));
         const kick = L.kick * 1000;
         canvas.animate([{transform: 'scale(1.16) rotate(-4deg)', filter: 'brightness(1.7) saturate(1.5)'}, {transform: 'scale(.97) rotate(1.5deg)', filter: 'none', offset: .55}, {transform: 'none', filter: 'none'}], {duration: kick, easing: 'ease-out'});
         if (life.track) life.track.animate([{transform: 'translateX(-4px)'}, {transform: 'translateX(3px)', offset: .35}, {transform: 'translateX(-1px)', offset: .7}, {transform: 'none'}], {duration: kick, easing: 'ease-out'});
       } catch (e) { flashOff(); /* no flash is better than one that stays */ }
+    }
+    // The crescent's strips, put on the screen's edge for a hit that came the way (ux, uy) (screen space, y down): each
+    // edge's pair gets a transform (where its middle goes, turned so its top lies on the edge, the glow's depth times
+    // `deep`) or is switched off. Nothing here is painted: the strips are what strips() drew. -> the glow strips in
+    // view, each with its transform now and at the end of the flash (pushed L.arc.swell off the edge), for hit() to run.
+    function place(ux, uy, deep) {
+      const A = L.arc, w = innerWidth || 16, h = innerHeight || 9, short = Math.min(w, h);
+      const ax = Math.abs(ux), ay = Math.abs(uy);
+      const far = Math.min(ax > 1e-6 ? w / 2 / ax : Infinity, ay > 1e-6 ? h / 2 / ay : Infinity);   // px from the middle of the screen to its edge that way
+      const ex = Math.max(0, Math.min(w, w / 2 + ux * far)), ey = Math.max(0, Math.min(h, h / 2 + uy * far));
+      const at = layout(edgeOf(Math.atan2(uy, ux), w, h), ex, ey, w, h), out = [];
+      const reach = {glow: Math.max(A.glow[0], A.core[0]) * short, line: A.line[0] * short};   // px along the perimeter each strip carries the red
+      for (const k of ['glow', 'line']) for (const e of EDGES) {
+        const q = life.strips[k][e], p = at[e];
+        if (!p || p.from >= reach[k]) { q.style.opacity = '0'; continue; }
+        const half = reach[k], sy = k === 'glow' ? ` scaleY(${deep.toFixed(3)})` : '';
+        const t = push => `translate(${(p.x - half).toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${p.turn}deg)${push ? ` translateY(${(-push).toFixed(1)}px)` : ''}${sy}`;
+        q.style.opacity = '1'; q.style.transform = t(0);
+        if (k === 'glow') out.push({el: q, from: t(0), to: t((A.swell - 1) / 2 * (e === 'up' || e === 'down' ? h : w))});
+      }
+      return out;
     }
     const still = () => { try { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } };
     // Whatever of the flash is running is stopped; the layer is back at its sheet's opacity, 0.
@@ -282,13 +376,9 @@ window.PortHud = (function () {
   function lifeCss() {
     const ink = '#080a10', cane = 'repeating-linear-gradient(-45deg,#f6efe6 0 6px,#d3202e 6px 12px)';
     const frame = (glow) => `0 0 0 2px ${ink},2px 4px 0 ${ink}` + (glow ? ',' + glow : '');
-    // a layer of the hit's crescent, cut to a wedge about the way it came: hit() sets --hk-a (the way), --hk-<layer>-all
-    // and -full (degrees either side: all of it, and the part at full strength) and --hk-deep (how deep the red goes)
-    const A = SETTINGS.life.arc, deep = v => `calc(${v}vmin * var(--hk-deep,1))`, wedge = k => {
-      const all = `var(--hk-${k}-all,50deg)`, full = `var(--hk-${k}-full,25deg)`;
-      const g = `conic-gradient(from calc(var(--hk-a,0deg) - ${all}) at 50% 50%,transparent 0deg,#000 calc(${all} - ${full}),#000 calc(${all} + ${full}),transparent calc(${all} * 2),transparent 360deg)`;
-      return `-webkit-mask-image:${g};mask-image:${g}`;
-    };
+    // the hit's crescent: the strips strips() drew, sized here in vmin (twice each one's reach along the edge, by its
+    // depth). hit() moves them with a transform about the middle of their top edge, which is the edge of the screen.
+    const A = SETTINGS.life.arc, glowLen = Math.max(A.glow[0], A.core[0]) * 200, lineLen = A.line[0] * 200;
     return `
       #hp.hk-life{gap:10px;transition:bottom .18s ease-out}
       #hp.hk-life.hk-bottom{top:auto}
@@ -317,15 +407,15 @@ window.PortHud = (function () {
       @media (prefers-reduced-motion:reduce){#hp[data-stage="frantic"] #hp-face,#hp[data-stage="frantic"] #hp-fill{animation:none}}
       /* the hit flash: a quarter of the screen from each corner, the middle left clear; or (data-dir: the hit came from
          somewhere) one crescent on that side, painted by hit() */
-      #hud-hit{position:fixed;inset:0;z-index:6;pointer-events:none;opacity:0;contain:strict}
+      #hud-hit{position:fixed;inset:0;z-index:6;pointer-events:none;opacity:0;contain:strict;overflow:hidden;will-change:opacity}
+      #hud-hit s,#hud-hit span{position:absolute;inset:0;will-change:opacity;text-decoration:none}
       #hud-hit i{position:absolute;width:50%;height:50%}
-      #hud-hit span{position:absolute;inset:0;display:none}
-      #hud-hit[data-dir] span{display:block}
-      #hud-hit[data-dir] i{display:none}
-      #hud-hit b{position:absolute;inset:0}
-      #hud-hit b[data-k="glow"]{box-shadow:inset 0 0 ${deep(A.glowBox[0])} ${deep(A.glowBox[1])} rgba(206,6,8,.86);${wedge('glow')}}
-      #hud-hit b[data-k="core"]{box-shadow:inset 0 0 ${deep(A.coreBox[0])} ${deep(A.coreBox[1])} rgba(255,26,14,.94);${wedge('core')}}
-      #hud-hit b[data-k="line"]{box-shadow:inset 0 0 0 ${A.lineBox}vmin rgba(255,128,98,.98),inset 0 0 ${A.lineBox * 1.6}vmin ${A.lineBox * 1.5}vmin rgba(255,44,26,.7);${wedge('line')}}
+      #hud-hit span{opacity:0}
+      #hud-hit[data-dir] span{opacity:1}
+      #hud-hit[data-dir] s{opacity:0}
+      #hud-hit canvas{position:absolute;left:0;top:0;opacity:0;transform-origin:50% 0;will-change:transform,opacity;pointer-events:none}
+      #hud-hit canvas[data-k="glow"]{width:${glowLen}vmin;height:${A.depth}vmin}
+      #hud-hit canvas[data-k="line"]{width:${lineLen}vmin;height:${A.lineDepth}vmin}
       #hud-hit i[data-c="tl"]{left:0;top:0;background:radial-gradient(farthest-corner at 0 0,rgba(255,22,14,.95) 0,rgba(240,14,10,.6) 24%,rgba(190,0,0,.2) 54%,rgba(190,0,0,0) 76%)}
       #hud-hit i[data-c="tr"]{right:0;top:0;background:radial-gradient(farthest-corner at 100% 0,rgba(255,22,14,.95) 0,rgba(240,14,10,.6) 24%,rgba(190,0,0,.2) 54%,rgba(190,0,0,0) 76%)}
       #hud-hit i[data-c="bl"]{left:0;bottom:0;background:radial-gradient(farthest-corner at 0 100%,rgba(255,22,14,.95) 0,rgba(240,14,10,.6) 24%,rgba(190,0,0,.2) 54%,rgba(190,0,0,0) 76%)}

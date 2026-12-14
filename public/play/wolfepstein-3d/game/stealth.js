@@ -320,6 +320,11 @@
     unaware: (g) => unaware(g),   // defined further down
     alarms: [],         // [{ x, y, zone: [x0, y0, x1, y1] }] alarm panels on this floor
     quiet: [],          // [{ zone: [x0, y0, x1, y1], factor }] loud rooms: Santa's sounds carry factor x as far (task 76)
+    // Furniture the tile grid knows nothing of: [{ x0, x1, y0, y1 }] rectangles on the deck, in tiles, that feet go
+    // round. Whoever builds them says so here after init() (port3d/galleychef.js: the galley's counters, islands and
+    // range, which stand on open floor tiles). walkable() keeps a guard's path off any tile whose middle is in one or
+    // within FIXTURE_CLEAR of it. Empty (the 2D game, every other room): paths are the grid's own, as before.
+    fixtures: [],
     isDown,
     // Task 178 (lit too long): the HUD and the art read these.
     exposure: 0,        // 0..1; at 1 the guns come out
@@ -406,6 +411,7 @@
     }));
     Stealth.alarms = [];
     Stealth.quiet = [];
+    Stealth.fixtures = [];
     Stealth.tuning = { suspicion: 1, patrolSpeed: 1, brawlNoise: 1, brawlSuspicion: 1 };
     Stealth.barks = [];
     Stealth.weather = {};
@@ -579,7 +585,7 @@
   function noticeBodies(g, world) {
     if (g.state === 'greedy') return;
     for (const h of Stealth.guards) {
-      if (h === g || !isDown(h) || h.found) continue;
+      if (h === g || !isDown(h) || h.found || h.offstage) continue;   // off the stage: nobody is lying there to find
       if (!canSeePoint(g, h, world)) continue;
       h.found = true;
       Stealth.events.push('body');
@@ -643,11 +649,14 @@
   // A sound at (x, y). Walls muffle it to half the radius.
   // fromSanta: the guards learn where he is (sleigh bells), and a quiet zone
   // shrinks it. Coal landing and barrels going up are not his, so they don't.
+  // A man who is asleep (dormant) or off the stage (offstage: a set piece has him out of the scene, as the galley's
+  // bench does for its duel) hears nothing: update() never acts on him, so all a sound could do was make him say
+  // his "?" over the spot where he is not, and leave him 'suspicious' for whenever he is woken.
   function noise(x, y, radius, world, fromSanta) {
     if (Stealth.phase === 'alert' && fromSanta) Stealth.lastKnown = { x, y };
     if (fromSanta) radius *= muffle(x, y);
     for (const g of Stealth.guards) {
-      if (isDown(g) || g.state === 'greedy' || g.state === 'chase' || onTheRadio(g)) continue;
+      if (isDown(g) || g.dormant || g.offstage || g.state === 'greedy' || g.state === 'chase' || onTheRadio(g)) continue;
       const d = Math.hypot(x - g.x, y - g.y);
       const r = world.lineOfSight(g.x, g.y, x, y) ? radius : radius * 0.5;
       if (d > r) continue;
@@ -669,7 +678,7 @@
     const radius = (BRAWL_NOISE[kind] || 0) * (Stealth.tuning.brawlNoise ?? 1) * muffle(x, y);
     if (radius <= 0) return;
     const bump = BRAWL_SUSPICION * (Stealth.tuning.brawlSuspicion ?? 1);
-    const heard = Stealth.guards.filter((g) => !isDown(g) && g.state !== 'chase' && !onTheRadio(g) &&
+    const heard = Stealth.guards.filter((g) => !isDown(g) && !g.dormant && !g.offstage && g.state !== 'chase' && !onTheRadio(g) &&
       Math.hypot(x - g.x, y - g.y) <= (world.lineOfSight(g.x, g.y, x, y) ? radius : radius * 0.5));
     noise(x, y, radius / muffle(x, y), world, true);   // noise() muffles it once itself
     for (const g of heard) g.suspicion = Math.min(1, g.suspicion + bump);
@@ -820,8 +829,12 @@
     bark(h, 'sacked');
   }
 
+  // A man who is down, not in the sack, and within reach. Not one who is off the stage (offstage): he is out of
+  // Santa's hands as much as out of sight, so F does not take an unseen body by the collar and V (canBag asks this
+  // first) does not stuff one in the sack. Everything that offers or starts a drag or a bag asks here: combat.js's F,
+  // sack.js's V, play.js's prompts and lessons.
   function canDrag(h, p) {
-    return isDown(h) && !h.bagged && Math.hypot(p.x - h.x, p.y - h.y) <= DRAG_RANGE;
+    return isDown(h) && !h.bagged && !h.offstage && Math.hypot(p.x - h.x, p.y - h.y) <= DRAG_RANGE;
   }
 
   // Let go (thrown, or Santa just lets him go): he turns round, "!!".
@@ -1542,38 +1555,87 @@
 
   // ------------------------------------------------------------ paths
 
-  function walkable(x, y) {
+  // The grid's own answer: open floor, or a door.
+  function openTile(x, y) {
     const t = level.tileAt(x, y);
     return !t.solid || !!t.door;
   }
 
+  // Is the point (x, y) in a fixture (Stealth.fixtures), or within `clear` tiles of one?
+  function inFixture(x, y, clear) {
+    for (const f of Stealth.fixtures) {
+      if (x > f.x0 - clear && x < f.x1 + clear && y > f.y0 - clear && y < f.y1 + clear) return true;
+    }
+    return false;
+  }
+
+  // A tile a guard may walk through: the grid's answer, less any tile with furniture over its middle. A path goes
+  // from tile centre to tile centre, so a tile whose centre is in a fixture, or closer to one than a man's half
+  // width (FIXTURE_CLEAR), would walk him through it or along it with a shoulder in the steel.
+  const FIXTURE_CLEAR = 0.25;
+  function walkable(x, y) {
+    if (!openTile(x, y)) return false;
+    return !Stealth.fixtures.length || !inFixture(x + 0.5, y + 0.5, FIXTURE_CLEAR);
+  }
+
   // Breadth-first search over the tile grid; guards open doors on the way.
   // The path is a list of tile centres ending exactly at the target.
+  // The target's own tile only has to be open floor: Santa can stand against a counter, and a man sent to where he
+  // was seen has to get there. If the target itself is inside a fixture (coal that came down on the range), the path
+  // stops a tile short of it, beside the fixture, instead of walking into its body.
   function findPath(from, to) {
     const w = level.width, h = level.height;
     const sx = Math.floor(from.x), sy = Math.floor(from.y);
     const tx = Math.floor(to.x), ty = Math.floor(to.y);
-    if (!walkable(tx, ty)) return null;
+    if (!openTile(tx, ty)) return null;
     const start = sy * w + sx, goal = ty * w + tx;
     const prev = new Int32Array(w * h).fill(-1);
     prev[start] = start;
     const queue = [start];
-    for (let qi = 0; qi < queue.length && prev[goal] === -1; qi++) {
-      const cur = queue[qi];
-      const cx = cur % w, cy = (cur / w) | 0;
-      for (const [dx, dy] of NEIGHBOURS) {
-        const nx = cx + dx, ny = cy + dy;
-        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
-        const n = ny * w + nx;
-        if (prev[n] !== -1 || !walkable(nx, ny)) continue;
-        prev[n] = cur;
-        queue.push(n);
+    for (let qi = 0, pass = 0; pass < 2; pass++) {
+      for (; qi < queue.length && prev[goal] === -1; qi++) {
+        const cur = queue[qi];
+        const cx = cur % w, cy = (cur / w) | 0;
+        for (const [dx, dy] of NEIGHBOURS) {
+          const nx = cx + dx, ny = cy + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          const n = ny * w + nx;
+          if (prev[n] !== -1 || !(n === goal || walkable(nx, ny))) continue;
+          prev[n] = cur;
+          queue.push(n);
+        }
+      }
+      // The same pocket from the inside: a man standing where two counters meet has no neighbour to step to,
+      // so every path out of it came back empty and he stood there for good. He leaves by the open diagonal,
+      // never through a wall or a closed door. Only then, and only with fixtures on the floor.
+      if (pass || queue.length > 1 || prev[goal] !== -1 || !Stealth.fixtures.length || !inFixture(sx + .5, sy + .5, FIXTURE_CLEAR)) break;
+      for (const dx of [-1, 1]) for (const dy of [-1, 1]) {
+        const x = sx + dx, y = sy + dy;
+        if (x < 0 || y < 0 || x >= w || y >= h || !walkable(x, y)) continue;
+        if (level.tileAt(x, sy).solid || level.tileAt(sx, y).solid) continue;
+        prev[y * w + x] = start;
+        queue.push(y * w + x);
       }
     }
-    if (prev[goal] === -1) return null;
+    const blocked = Stealth.fixtures.length && inFixture(to.x, to.y, 0);
+    let end = goal;
+    if (prev[goal] === -1 && Stealth.fixtures.length && inFixture(tx + .5, ty + .5, FIXTURE_CLEAR)) {
+      // Where two counters meet, both neighbouring tile centres can be blocked.
+      // Approach from the open diagonal, never through a wall or a closed door.
+      for (const dx of [-1, 1]) for (const dy of [-1, 1]) {
+        const x = tx + dx, y = ty + dy;
+        if (x < 0 || y < 0 || x >= w || y >= h || prev[y * w + x] === -1) continue;
+        if (level.tileAt(x, ty).solid || level.tileAt(tx, y).solid) continue;
+        if (!blocked && ((to.x - tx - .5) * dx < 0 || (to.y - ty - .5) * dy < 0)) continue;
+        end = y * w + x;
+      }
+    }
+    if (prev[end] === -1) return null;
     const path = [];
-    for (let c = goal; c !== start; c = prev[c]) path.push({ x: (c % w) + 0.5, y: ((c / w) | 0) + 0.5 });
+    for (let c = end; c !== start; c = prev[c]) path.push({ x: (c % w) + 0.5, y: ((c / w) | 0) + 0.5 });
     path.reverse();
+    if (blocked) { if (end === goal) path.pop(); return path; }
+    if (end !== goal) { path.push({ x: to.x, y: to.y }); return path; }
     if (path.length) path[path.length - 1] = { x: to.x, y: to.y };
     else path.push({ x: to.x, y: to.y });
     return path;

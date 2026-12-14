@@ -1,5 +1,33 @@
 # HANDOFF — secret3rdthing-site
 
+## 2026-12-13 — Slimmed Wolfepstein 3D (`722f1d3`) + A Reasonable Man Acts 1–3 gated ship
+
+**Status:** live. Both playable web builds are synced into the repo and gated behind the "No Email, No Play" Loops playtester sign-up, and `main` is pushed to GitHub Pages. Total published site footprint is ~267.45 MB (26.7% of GitHub Pages' 1 GB limit).
+
+### 1. Wolfepstein 3D Level 1 (`722f1d3` slim build)
+- Re-synced from `wolf-epstein-3d` commit `722f1d3` (`launch/nov27-polish`): **918 files, 220.19 MB** (down from 287.26 MB; title-load script gzip payload cut from 78.56 MB to 24.43 MB, zero early first-person/tween fetches, shader-link stalls resolved).
+- Gate guard active on `index.html` and `port3d/index.html` (`unlockKey: s3t_we3d_playtester_v1`, `gate: /play/wolfepstein-3d/`).
+- Verified `npm run we3d:check` → `RESULT: FITS GITHUB PAGES`, `npm run we3d:verify` → **50 / 50** (Loops mocked).
+
+### 2. A Reasonable Man Acts 1–3 (`53bfdd8`, 100% `commercial_ok: true`)
+- Synced from merged `a-reasonable-man` commit `53bfdd8` (`master`): **70 files, 5.59 MB**, all 16 shipped media assets cleared `commercial_ok: true` in `assets/LICENSES.json`.
+- `ARM_PLAYABLE_LIVE_SWITCH = true` in `src/data/launch.ts`.
+- New gated route `https://secret3rdthing.co/play/a-reasonable-man/` (`unlockKey: s3t_arm_playtester_v1`, `userGroup: "A Reasonable Man Updates"`, `source: secret3rdthing.co|arm-play-gate`).
+- Direct-link bounce guard injected into all three entry pages (`index.html`, `act2.html`, `drive/dist/index.html`); `/play/a-reasonable-man/game/` disallowed in `public/robots.txt`; `.gitattributes` keeps binary/text bytes exact.
+- Preview image `public/media/reasonable-man-preview.png` replaced with 100% commercial-clean `static_1_act1_materials.png`; `privacy/index.astro`, home slate, and crosslinks updated.
+- Verified `npm run arm:check` → `RESULT: FITS GITHUB PAGES`, `npm run arm:verify` → **53 / 53** (Loops mocked, 0 console/page errors, 0 404s, 0 external requests, direct-link bounce on all 3 acts).
+
+**Touched paths (2026-12-13 ship):**
+- `src/data/launch.ts`, `src/pages/index.astro`, `src/pages/games/a-reasonable-man/index.astro`, `src/pages/games/wolfepstein-3d/index.astro`, `src/pages/privacy/index.astro`
+- `src/pages/play/a-reasonable-man/index.astro` (new)
+- `tools/sync_arm_build.mjs` (new), `tools/verify_arm_gate.mjs` (new), `package.json`
+- `public/play/wolfepstein-3d/game/**`, `public/play/a-reasonable-man/game/**`, `public/media/reasonable-man-preview.png`
+- `public/robots.txt`, `.gitattributes`, `HANDOFF.md`, `HOW-TO-UPDATE.md`
+
+**Left alone on purpose:** untracked `public/lab/` and `screenshots/*.png` (never committed).
+
+---
+
 ## 2026-12-12 — Wolfepstein 3D Level 1 SHIPPED LIVE behind the email gate
 
 **Status:** live. `WE3D_PLAYABLE_LIVE_SWITCH = true` in `src/data/launch.ts`, the Level 1 build is synced into the repo, and `main` is pushed (a push to `main` deploys to GitHub Pages; check the run with `gh run list --workflow deploy.yml`). Authorized by Jamie from the Captain thread ("launch it to the emailgated website"). The gate is unchanged: no email, no play. `GAMES_LIVE` stays `false` on purpose (it only relabels the itch.io buttons, and itch.io has no build yet).

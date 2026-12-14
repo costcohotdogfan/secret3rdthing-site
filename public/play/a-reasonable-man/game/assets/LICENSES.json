@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "policy": "Zero non-commercial or geographically restricted assets. Every file shipped under assets/ or public/ must have an entry here.",
+  "assets": [
+    {
+      "path": "assets/icon.svg",
+      "source": "Repository template icon",
+      "license": "Project-owned (Secret 3rd Thing)",
+      "commercial_ok": true,
+      "date": "2026-11-25"
+    },
+    {
+      "path": "assets/offices/assessor.png",
+      "source": "tools/gen_commercial_art.py (original procedural generator in this repo: tools/commercial_art/offices.py; no AI image generator, no source pictures)",
+      "license": "Project-owned (Secret 3rd Thing)",
+      "commercial_ok": true,
+      "date": "2026-12-13"
+    },
+    {
+      "path": "assets/offices/planning.png",
+      "source": "tools/gen_commercial_art.py (original procedural generator in this repo: tools/commercial_art/offices.py; no AI image generator, no source pictures)",
+      "license": "Project-owned (Secret 3rd Thing)",
+      "commercial_ok": true,
+      "date": "2026-12-13"
+    },
+    {
+      "path": "assets/offices/records.png",
+      "source": "tools/gen_commercial_art.py (original procedural generator in this repo: tools/commercial_art/offices.py; no AI image generator, no source pictures)",
+      "license": "Project-owned (Secret 3rd Thing)",
+      "commercial_ok": true,
+      "date": "2026-12-13"
+    },
+    {
+      "path": "assets/offices/sanitation.png",
+      "source": "tools/gen_commercial_art.py (original procedural generator in this repo: tools/commercial_art/offices.py; no AI image generator, no source pictures)",
+      "license": "Project-owned (Secret 3rd Thing)",
+      "commercial_ok": true,
+      "date": "2026-12-13"
+    },
+    {
+      "path": "assets/offices/treasurer.png",
+      "source": "tools/gen_commercial_art.py (original procedural generator in this repo: tools/commercial_art/offices.py; no AI image generator, no source pictures)",
+      "license": "Project-owned (Secret 3rd Thing)",
+      "commercial_ok": true,
+      "date": "2026-12-13"
+    },
+    {
+      "path": "assets/maps/map_act1_postcard.png",
+      "source": "tools/gen_commercial_art.py (original procedural generator in this repo: tools/commercial_art/maps.py; no AI image generator, no source pictures)",
+      "license": "Project-owned (Secret 3rd Thing)",
+      "commercial_ok": true,
+      "date": "2026-12-13"
+    },
+    {
+      "path": "assets/maps/map_pause_tourism_level.png",
+      "source": "tools/gen_commercial_art.py (original procedural generator in this repo: tools/commercial_art/maps.py; no AI image generator, no source pictures)",
+      "license": "Project-owned (Secret 3rd Thing)",
+      "commercial_ok": true,
+      "date": "2026-12-13"
+    },
+    {
+      "path": "assets/cutscenes/loading_00_bay2_welding_saved.png",
+      "source": "tools/gen_commercial_art.py (original procedural generator in this repo: tools/commercial_art/noir.py; no AI image generator, no source pictures)",
+      "license": "Project-owned (Secret 3rd Thing)",
+      "commercial_ok": true,
+      "date": "2026-12-13"
+    },
+    {
+      "path": "assets/cutscenes/noir_01_lockout.png",
+      "source": "tools/gen_commercial_art.py (original procedural generator in this repo: tools/commercial_art/noir.py; no AI image generator, no source pictures)",
+      "license": "Project-owned (Secret 3rd Thing)",
+      "commercial_ok": true,
+      "date": "2026-12-13"
+    },
+    {
+      "path": "assets/cutscenes/noir_02_streetlight_walk.png",
+      "source": "tools/gen_commercial_art.py (original procedural generator in this repo: tools/commercial_art/noir.py; no AI image generator, no source pictures)",
+      "license": "Project-owned (Secret 3rd Thing)",
+      "commercial_ok": true,
+      "date": "2026-12-13"
+    },
+    {
+      "path": "assets/cutscenes/noir_03_montage_hoist.png",
+      "source": "tools/gen_commercial_art.py (original procedural generator in this repo: tools/commercial_art/noir.py; no AI image generator, no source pictures)",
+      "license": "Project-owned (Secret 3rd Thing)",
+      "commercial_ok": true,
+      "date": "2026-12-13"
+    },
+    {
+      "path": "assets/cutscenes/noir_04_montage_closeup.png",
+      "source": "tools/gen_commercial_art.py (original procedural generator in this repo: tools/commercial_art/noir.py; no AI image generator, no source pictures)",
+      "license": "Project-owned (Secret 3rd Thing)",
+      "commercial_ok": true,
+      "date": "2026-12-13"
+    },
+    {
+      "path": "assets/cutscenes/noir_05_montage_rollout.png",
+      "source": "tools/gen_commercial_art.py (original procedural generator in this repo: tools/commercial_art/noir.py; no AI image generator, no source pictures)",
+      "license": "Project-owned (Secret 3rd Thing)",
+      "commercial_ok": true,
+      "date": "2026-12-13"
+    },
+    {
+      "path": "assets/intro_sunrise.png",
+      "source": "tools/gen_commercial_art.py (original procedural generator in this repo: tools/commercial_art/intro.py; no AI image generator, no source pictures)",
+      "license": "Project-owned (Secret 3rd Thing)",
+      "commercial_ok": true,
+      "date": "2026-12-13"
+    },
+    {
+      "path": "assets/intro_sunrise_16bit.png",
+      "source": "tools/gen_commercial_art.py (original procedural generator in this repo: tools/commercial_art/intro.py; no AI image generator, no source pictures)",
+      "license": "Project-owned (Secret 3rd Thing)",
+      "commercial_ok": true,
+      "date": "2026-12-13"
+    }
+  ],
+  "libraries": [
+    {
+      "name": "three",
+      "license": "MIT",
+      "commercial_ok": true,
+      "date": "2026-11-25"
+    },
+    {
+      "name": "@dimforge/rapier3d-compat",
+      "license": "Apache-2.0",
+      "commercial_ok": true,
+      "date": "2026-11-25"
+    }
+  ]
+}

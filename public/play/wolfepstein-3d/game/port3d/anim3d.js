@@ -770,7 +770,8 @@
   // Script tags for every character's rig and clips (task 182's manifest, or a list of names).
   function load(names, base) {
     if (typeof document === 'undefined') return Promise.resolve({loaded: Object.keys(RIGS), failed: []});
-    names = names || Object.keys((root.CHARS3D_PACK && root.CHARS3D_PACK.characters) || {});
+    // The comparison mesh has no rig or clips (also excluded by build_release.py).
+    names = names || Object.keys((root.CHARS3D_PACK && root.CHARS3D_PACK.characters) || {}).filter(n => n !== 'yachtmaster_frame');
     base = base || (root.WE_ASSET_BASE || '') + 'assets/chars3d/';
     const failed = [];
     return Promise.all(names.flatMap(n => ['rig.js', 'clips.js'].map(f => new Promise(res => {

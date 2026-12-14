@@ -1,0 +1,2509 @@
+{
+  "meta": {
+    "title": "A Reasonable Man — Act 2",
+    "workbookName": "sewer_hookup_tracking.xls",
+    "handoffStorageKey": "arm.act1.handoff",
+    "resultStorageKey": "arm.act2.result",
+    "stateStorageKey": "arm.act2.state",
+    "startRoom": "house",
+    "startDay": 3,
+    "startMinute": 1110,
+    "dayStartMinute": 420,
+    "dayEndMinute": 1320,
+    "startingCash": 212.4,
+    "leaveLabel": "Leave it where it is",
+    "openingLine": "Home. You left the computer on. The Materials tab has five rows and a total at the bottom.",
+    "narrator": "",
+    "defaultHandoff": {
+      "version": 1,
+      "totalPaid": 348,
+      "finesCount": 1,
+      "rejections": 12,
+      "day": 2,
+      "minute": 780,
+      "receipts": [
+        {
+          "id": "27-B",
+          "name": "Commercial Sewer Hookup Application",
+          "office": "Sanitation",
+          "feePaid": 45,
+          "isCitation": false
+        },
+        {
+          "id": "104-L",
+          "name": "Assessor Parcel Seal Request",
+          "office": "Assessor",
+          "feePaid": 60,
+          "isCitation": false
+        },
+        {
+          "id": "14-Z",
+          "name": "Zoning Conformance Verification",
+          "office": "Planning",
+          "feePaid": 50,
+          "isCitation": false
+        },
+        {
+          "id": "8-R",
+          "name": "Certified 1994 Parcel Plat Extract",
+          "office": "Records",
+          "feePaid": 18.5,
+          "isCitation": false
+        },
+        {
+          "id": "33-T",
+          "name": "Non-Refundable Fee Receipt Voucher",
+          "office": "Treasurer",
+          "feePaid": 22,
+          "isCitation": false
+        },
+        {
+          "id": "6-N",
+          "name": "Counter-Attestation of Original Ink",
+          "office": "Records",
+          "feePaid": 15,
+          "isCitation": false
+        },
+        {
+          "id": "52-M",
+          "name": "Municipal Payee Nomenclature Correction",
+          "office": "Treasurer",
+          "feePaid": 12.5,
+          "isCitation": false
+        },
+        {
+          "id": "4-F",
+          "name": "Municipal Decorum Citation (Ord. 4-F)",
+          "office": "Treasurer",
+          "feePaid": 35,
+          "isCitation": true
+        },
+        {
+          "id": "88-V",
+          "name": "Reinstatement of Voided Refusal Chain",
+          "office": "Planning",
+          "feePaid": 55,
+          "isCitation": false
+        },
+        {
+          "id": "19-E",
+          "name": "Lateral Trench Easement Waiver",
+          "office": "Planning",
+          "feePaid": 35,
+          "isCitation": false
+        }
+      ]
+    }
+  },
+  "rooms": {
+    "house": {
+      "id": "house",
+      "name": "Residence — 14B Mill Rd (rear)",
+      "enterLine": "The living room. Everything in it has been in it for a while."
+    },
+    "shop": {
+      "id": "shop",
+      "name": "Shop — Bay 2",
+      "enterLine": "Bay 2. Flux and cold coffee. The compressor is off."
+    }
+  },
+  "fund": {
+    "siteName": "Greg's Stuff",
+    "browserTitle": "NetVoyager 4.0 — Greg's Stuff — Marrow County Classifieds",
+    "url": "http://www.gregsstuff.marrow/classifieds/",
+    "pitchHeadline": "Sewer Hookup, Lot 14B — Receipts Attached",
+    "pitchBody": "I own the muffler and welding shop on Lot 14B, Mill Road. It is 22 feet from my building to the sewer main. I applied for a commercial hookup. I paid every fee I was asked to pay, in black ink, to Alder Bend Municipal Corp. I have stopped applying. I have a materials list now. It has five rows. The receipts are below as I find them. Everyone I dealt with was polite.",
+    "goalLabel": "Goal",
+    "shortLabel": "Still short",
+    "relief": {
+      "base": 1,
+      "perDollar": 0.08,
+      "citationBonus": 0.5,
+      "roundTo": 0.25
+    },
+    "postLabel": "Post receipt",
+    "postAllLabel": "Post every receipt",
+    "postedLabel": "POSTED",
+    "emptyLine": "No receipts posted yet. Neighbors respond to what they can see.",
+    "receiptPostedLine": "Posted: Form {receipt}, {office}. {donor} sent {amount} and {gesture}.",
+    "citationPostedLine": "Posted: {receiptName}. {donor} sent {amount} and {gesture}. Two neighbors asked, politely, which word it was.",
+    "ledgerNote": "Greg's Stuff: {receipt} receipt",
+    "donors": [
+      {
+        "name": "Mrs. Edna Vickery, Mill Rd",
+        "gesture": "a tuna noodle casserole, left on the porch, lukewarm",
+        "comment": "I have driven past that shop for nineteen years and the lot has always been swept. The dish is my good one, so please return it."
+      },
+      {
+        "name": "Dale P.",
+        "gesture": "a Sanitation Department pencil, sharpened",
+        "comment": "Speaking as a neighbor and not as Sanitation, friend: I'd do more if I could, and I mean that! The window opens at 9."
+      },
+      {
+        "name": "Pastor Lyle Embry",
+        "gesture": "a Bible verse, copied out by hand",
+        "comment": "The Wednesday supper passed a plate for you. It came back about the same weight. The verse is the one about patience."
+      },
+      {
+        "name": "Marjorie T.",
+        "gesture": "a coupon for $2.00 off a car wash in the next county",
+        "comment": "I made mine out to you personally, hon, so there's no payee trouble at all this time! The coupon is good through the 15th."
+      },
+      {
+        "name": "The Tuesday Quilters",
+        "gesture": "a loaf of zucchini bread",
+        "comment": "We voted on an amount. Then we voted to send the bread as well, since it was already made."
+      },
+      {
+        "name": "Hank Dobbins, Rt. 9",
+        "gesture": "an index card",
+        "comment": "The quarters are taped to the card. Have you tried asking Dale nicely? He's real nice."
+      },
+      {
+        "name": "Mrs. Pell, 3rd grade (ret.)",
+        "gesture": "a gold star, loose in the envelope",
+        "comment": "He always showed his work."
+      },
+      {
+        "name": "Gordon M.",
+        "gesture": "a photocopy of Buster's signature card",
+        "comment": "Good dog, Buster, friend. The copy is on me. The usual fee is $1.50."
+      },
+      {
+        "name": "Nadine K.",
+        "gesture": "a pamphlet about septic tanks",
+        "comment": "Oh, dear, I hope this is a help! I'd send more, but it's the end of the month."
+      },
+      {
+        "name": "Brenda H.",
+        "gesture": "a houseplant cutting in a paper cup",
+        "comment": "I can't speak for Planning, friend, but speaking for Brenda, I am just rooting for you!"
+      },
+      {
+        "name": "Mill Rd Resident",
+        "gesture": "a note on the back of a utility envelope",
+        "comment": "I waited eleven months for a mailbox variance. Nobody sent me anything, so this seems about right."
+      },
+      {
+        "name": "Alder Bend Volunteer Fire Co.",
+        "gesture": "a refrigerator magnet with the non-emergency number",
+        "comment": "We passed the boot for you at the stoplight, which is the only one. It was a slow afternoon."
+      },
+      {
+        "name": "Walt, Marrow Lanes",
+        "gesture": "a voucher for one free shoe rental",
+        "comment": "Second place twice and Most Improved. The shoes are on me. Lanes are regular price."
+      },
+      {
+        "name": "Curtis at the Feed & Seed",
+        "gesture": "last year's Feed & Seed calendar",
+        "comment": "I used black ink on the check, just to be safe. The pictures on the calendar are still good."
+      },
+      {
+        "name": "Dunmore, Dunmore Auto & Tire",
+        "gesture": "a pine air freshener",
+        "comment": "Best welds in the county, and I say that as the competition. If you ever sell the lift, call me first."
+      },
+      {
+        "name": "R. Ostrander",
+        "gesture": "a thank-you card for the tailpipe",
+        "comment": "He put a tailpipe on my wagon in 1991 and it is still on. I keep meaning to stop in."
+      },
+      {
+        "name": "Junior Rangers, Troop 6",
+        "gesture": "a drawing of the shop, in crayon",
+        "comment": "We held a car wash. It rained. We voted to send what there was."
+      },
+      {
+        "name": "Anonymous",
+        "gesture": "an unsigned card",
+        "comment": "I also once stapled top-right. I would rather not say more than that."
+      }
+    ],
+    "tagline": "Marrow County Classifieds · Greg Has Been Listing Since 1997",
+    "footerLine": "Greg's Stuff is free to list. Greg takes nothing. Please do not post in all capitals. Best viewed at 800 x 600.",
+    "hitCounterLabel": "Visitors to this posting",
+    "organizerLine": "Posted by: Owner, Lot 14B, Mill Rd. Member since this week.",
+    "ledgerDetail": "{donor}: {gesture}"
+  },
+  "suppliers": {
+    "tri_county": {
+      "id": "tri_county",
+      "name": "Tri-County Metal & Salvage",
+      "contact": "Earl",
+      "greeting": [
+        "Tri-County. This is Earl.",
+        "Tri-County. Yep.",
+        "Earl."
+      ],
+      "orderLine": [
+        "{item}, {qty}. That's {cost}. It'll be on the dock by four.",
+        "Yep. {item}, {qty}, comes to {cost}. Back up to door three whenever.",
+        "{item}. {qty}. {cost}. You loading or am I?",
+        "{item}: {qty}. {cost}. Got it right here. I'll have the boy set it by the scale."
+      ],
+      "cantAffordLine": [
+        "That'd be {cost}, and you said you had {cash}. Call back whenever. I'm here till five.",
+        "{cost}. You said {cash}. It'll keep. It's steel."
+      ],
+      "completeLine": [
+        "That's all of that. Nothing to sign.",
+        "That squares you up on that one. Take the turn onto Mill Road easy."
+      ],
+      "phone": "555-0114",
+      "tagline": "Plate · Bar · Rod · We Buy Scrap"
+    },
+    "supply_yard": {
+      "id": "supply_yard",
+      "name": "Marrow Supply Yard",
+      "contact": "Lorraine",
+      "greeting": [
+        "Supply Yard, this is Lorraine.",
+        "Marrow Supply Yard. Oh, hi, hon.",
+        "Supply Yard. Lorraine."
+      ],
+      "orderLine": [
+        "{item}, {qty}. That's {cost}, hon. Pull around back and the boys will load you.",
+        "{qty}? Sure. {cost}. They're under the lean-to, so they're dry.",
+        "{cost} for {qty}. I'd make two trips in that truck of yours.",
+        "{item}, {qty}, {cost}. You want the pallet? You can have the pallet."
+      ],
+      "cantAffordLine": "That'd be {cost}, hon, and you said {cash}. It'll keep. It's under the lean-to.",
+      "completeLine": [
+        "That's all you asked for, hon. Mind the dip at the gate.",
+        "That's your whole order. Tell the boys I said to tie it down."
+      ],
+      "phone": "555-0187",
+      "tagline": "Bagged Goods · Block · Pipe · Gravel · Open at 6"
+    },
+    "mail_order": {
+      "id": "mail_order",
+      "name": "Mail order (C.O.D.)",
+      "contact": "Catalog operator",
+      "greeting": [
+        "Thank you for calling the Bellweather catalog order line. Item number, please.",
+        "Bellweather catalog order line. I can take your item number whenever you're ready."
+      ],
+      "orderLine": [
+        "{item}. Quantity {qty}. Your total is {cost}, cash on delivery. Four to six business days.",
+        "I have {item}, quantity {qty}, at {cost} C.O.D. The driver can make change up to twenty dollars.",
+        "Quantity {qty}, {cost}, payable to the driver. No signature is needed. He will leave it by the door.",
+        "{item}, quantity {qty}. {cost} on delivery. Would you like the spring catalog included? It's free. I'll include it."
+      ],
+      "cantAffordLine": "The total would be {cost} on delivery, and you mentioned having {cash}. The item number will be the same whenever you call back.",
+      "completeLine": [
+        "That completes your order. Thank you for calling Bellweather.",
+        "Your order is complete. We appreciate your business."
+      ],
+      "phone": "1-800-555-0144",
+      "tagline": "Bellweather Farm, Shop & Utility Catalog · No. 44, p. 212"
+    },
+    "shop_inventory": {
+      "id": "shop_inventory",
+      "name": "Shop inventory",
+      "contact": "",
+      "greeting": "Your own shelf. Bay 2, east wall.",
+      "orderLine": "{item}, {qty}. Second shelf, where you left it. {cost}.",
+      "cantAffordLine": "It is already yours.",
+      "completeLine": "You already had it. It is on the list now.",
+      "tagline": "Bay 2, east wall, second shelf"
+    },
+    "heavy_auction": {
+      "id": "heavy_auction",
+      "name": "Marrow Heavy Auction",
+      "contact": "Vern",
+      "greeting": [
+        "Marrow Heavy Auction, Vern speaking.",
+        "Heavy Auction. This is Vern."
+      ],
+      "cantAffordLine": "That lot is {cost}, and you said {cash}. Nobody else has asked about it. Call back.",
+      "alreadyLine": "You already bought one, bud. They only sell you the one a week.",
+      "phone": "555-0162",
+      "tagline": "Used Heavy Equipment · As Is · All Sales Final"
+    }
+  },
+  "items": {
+    "fathers_medal": {
+      "id": "fathers_medal",
+      "room": "house",
+      "name": "Framed service medal",
+      "scenery": "Small framed medal on the wall above the television, hanging slightly crooked.",
+      "look": [
+        "Your father's Marrow Valley Distinguished Service Cross. He never talked about it. He did keep it level.",
+        "There is a typed card behind the glass. It is two lines long. It does not say what he did.",
+        "It has gone crooked again. It does that. The nail is fine. You have checked the nail."
+      ],
+      "goneLook": "A pale rectangle on the wallpaper. It is level.",
+      "sell": {
+        "buyer": "Marrow Coin & Collectible",
+        "cash": 450,
+        "minutes": 40,
+        "label": "Sell it to the coin shop",
+        "line": "The man at Marrow Coin & Collectible counts out $450.00 in twenties and a ten. He says they don't see many of these. He wraps it in tissue before he puts it in the case.",
+        "note": "Sold Dad's service cross."
+      },
+      "repurpose": {
+        "materialId": "steel_plate",
+        "qty": 0.01,
+        "minutes": 25,
+        "label": "Hammer it flat on the anvil",
+        "line": "You carry it out to the anvil. Eleven strikes. It is flat now, about a hundredth of a sheet. You know where it goes.",
+        "note": "Dad's cross, flat. 0.01 sheet.",
+        "flag": "medal_plate"
+      },
+      "leaveLabel": "Straighten it and leave it",
+      "blurb": "Distinguished Service Cross, framed. Typed card included. Frame is level.",
+      "list": {
+        "buyer": "Greg's Stuff buyer",
+        "cash": 475,
+        "line": "A collector from the next county drives over. He asks if there is paperwork. You have the typed card. He says that is usually how it is. $475.00.",
+        "note": "Listed Dad's service cross."
+      }
+    },
+    "crt_tv": {
+      "id": "crt_tv",
+      "room": "house",
+      "name": "Television & VCR",
+      "scenery": "Wood-grain console CRT television with a VCR on top.",
+      "look": [
+        "A 25-inch console television. The VCR clock says 12:00. It has said 12:00 since 1991.",
+        "There is a tape in the VCR. It is the 1986 league banquet. You have not rewound it."
+      ],
+      "goneLook": "Four dents in the carpet.",
+      "sell": {
+        "buyer": "Second Chance Appliance",
+        "cash": 85,
+        "minutes": 30,
+        "label": "Sell the set and the VCR",
+        "line": "Second Chance Appliance gives you $85.00 for the pair. The young man carries the VCR out separately, with both hands. The clock still says 12:00.",
+        "note": "Sold TV & VCR."
+      },
+      "repurpose": {
+        "materialId": "cameras",
+        "qty": 1,
+        "minutes": 45,
+        "label": "Pull the picture tube for a monitor",
+        "line": "You carry the set across the gravel and pull the tube. It will show whatever a camera is pointed at. One set, already paid for.",
+        "note": "Living-room tube -> monitor 1.",
+        "flag": "tv_monitor"
+      },
+      "leaveLabel": "Leave it off",
+      "blurb": "25-inch console set with VCR. Clock says 12:00.",
+      "list": {
+        "buyer": "Greg's Stuff buyer",
+        "cash": 70,
+        "line": "A man buys it for his deer camp. There is no signal at the deer camp. He says that is fine. $70.00.",
+        "note": "Listed TV & VCR."
+      }
+    },
+    "busters_tag": {
+      "id": "busters_tag",
+      "room": "house",
+      "name": "Buster's tag & photo",
+      "scenery": "Small silver picture frame on a side table with a brass dog tag hung on its corner.",
+      "look": [
+        "Buster. Good dog. Licensed in 1994. Records still keeps the signature card in Drawer 4.",
+        "He is sitting in the bay door in the picture. He sat there most days. Nobody had to show him where the property line was.",
+        "The tag says BUSTER and a phone number. It is the shop number. Nobody ever had to call it."
+      ],
+      "goneLook": "A clean oval in the dust on the side table.",
+      "sell": {
+        "buyer": "Marrow Coin & Collectible",
+        "cash": 20,
+        "minutes": 20,
+        "label": "Pawn the silver frame",
+        "line": "$20.00 for the frame. The man slides the photo out first and hands it to you without being asked. The tag goes with the photo.",
+        "note": "Pawned frame. Kept photo & tag."
+      },
+      "repurpose": {
+        "materialId": null,
+        "qty": 0,
+        "minutes": 5,
+        "label": "Put the tag in your shirt pocket",
+        "line": "The tag goes in your shirt pocket. You stand the photo on the shelf in Bay 2, facing the door.",
+        "note": "Buster's tag: shirt pocket.",
+        "flag": "busters_tag_dash"
+      },
+      "leaveLabel": "Leave him where he is"
+    },
+    "skillet": {
+      "id": "skillet",
+      "room": "house",
+      "name": "Cast-iron skillet",
+      "scenery": "Black cast-iron skillet hanging on a nail by the kitchen pass-through.",
+      "look": [
+        "Your grandmother's skillet. Sixty years of seasoning. You were told once, as a boy, never to use soap on it. Once was enough.",
+        "Number 8, ten and a half inches. It hangs on the nail it has hung on since 1962."
+      ],
+      "goneLook": "A nail.",
+      "sell": {
+        "buyer": "Alder Bend Antiques",
+        "cash": 30,
+        "minutes": 20,
+        "label": "Sell it to the antiques shop",
+        "line": "$30.00. The lady at Alder Bend Antiques says it's a good one and that somebody took care of it. Somebody did.",
+        "note": "Sold Grandma's skillet."
+      },
+      "repurpose": {
+        "materialId": "steel_plate",
+        "qty": 0.02,
+        "minutes": 10,
+        "label": "Add it to the plate pile",
+        "line": "It is cast iron, ten and a half inches, about a fiftieth of a sheet. The list says steel. You put it on the pile anyway.",
+        "note": "Skillet -> plate pile. 0.02.",
+        "flag": "skillet_plate"
+      },
+      "leaveLabel": "Leave it on the nail",
+      "blurb": "Cast iron, number 8. Never had soap.",
+      "list": {
+        "buyer": "Greg's Stuff buyer",
+        "cash": 45,
+        "line": "A woman drives over from Route 9. She turns it over and looks at the bottom a long time. $45.00. She says her mother had one.",
+        "note": "Listed Grandma's skillet."
+      }
+    },
+    "bowling_trophies": {
+      "id": "bowling_trophies",
+      "room": "house",
+      "name": "Bowling trophies",
+      "scenery": "Three small gold bowling trophies on a shelf.",
+      "look": [
+        "Marrow Lanes Thursday League, 1986. Second place, second place, most improved.",
+        "The little gold men are all mid-throw. None of them has let go of the ball."
+      ],
+      "goneLook": "Three rings in the dust on the shelf.",
+      "sell": {
+        "buyer": "Alder Bend Antiques",
+        "cash": 12,
+        "minutes": 15,
+        "label": "Sell all three",
+        "line": "$12.00 for the lot, four dollars apiece. Most Improved goes for the same as Second Place.",
+        "note": "Sold 1986 trophies. $4 each."
+      },
+      "leaveLabel": "Leave them on the shelf",
+      "blurb": "Three. Marrow Lanes, 1986. Two Second Place, one Most Improved.",
+      "list": {
+        "buyer": "Greg's Stuff buyer",
+        "cash": 18,
+        "line": "Someone wants the little gold men. He is going to take them off the bases first. $18.00.",
+        "note": "Listed 1986 trophies."
+      }
+    },
+    "recliner": {
+      "id": "recliner",
+      "room": "house",
+      "name": "Recliner",
+      "scenery": "Worn brown recliner facing the television.",
+      "look": [
+        "Your chair. The lever sticks. You know exactly how hard to pull it.",
+        "There is a shape in the cushion. It is your shape. It took eleven years.",
+        "The left arm is worn through to the batting. That is where the remote goes."
+      ],
+      "goneLook": "A rectangle of unfaded carpet. It is a nicer color than you remembered.",
+      "sell": {
+        "buyer": "Second Chance Appliance",
+        "cash": 35,
+        "minutes": 30,
+        "label": "Sell it",
+        "line": "$35.00. Second Chance takes furniture too. The young man tries the lever twice, and then you show him.",
+        "note": "Sold recliner."
+      },
+      "repurpose": {
+        "materialId": null,
+        "qty": 0,
+        "minutes": 20,
+        "label": "Carry it out to Bay 2",
+        "line": "It fits through the shop door on the second try. You set it down next to the tarp and measure it. Thirty-four inches across the arms. You write that down.",
+        "note": "Recliner -> Bay 2. 34 in. wide.",
+        "flag": "recliner_seat"
+      },
+      "leaveLabel": "Leave it facing the television",
+      "blurb": "Brown. Lever sticks. Comfortable for one particular person.",
+      "list": {
+        "buyer": "Greg's Stuff buyer",
+        "cash": 40,
+        "line": "Two college boys carry it to a pickup. One of them rides in it down the drive. $40.00.",
+        "note": "Listed recliner."
+      }
+    },
+    "china_hutch": {
+      "id": "china_hutch",
+      "room": "house",
+      "name": "China hutch",
+      "scenery": "Tall glass-front china hutch against the back wall.",
+      "look": [
+        "Your mother's wedding china. Service for twelve. Used for eleven, twice.",
+        "The key is in the lock. It has always been in the lock. She said that way nobody would have to ask.",
+        "There is a gravy boat that has never been used. She was saving it for an occasion. She did not say which."
+      ],
+      "goneLook": "The wall behind it is a different color than the rest of the wall.",
+      "sell": {
+        "buyer": "Alder Bend Antiques",
+        "cash": 260,
+        "minutes": 75,
+        "label": "Sell the hutch and the china",
+        "line": "$260.00 for all of it. The lady wraps every plate in newspaper while you wait. It takes fifty minutes. Neither of you hurries.",
+        "note": "Sold Mom's china & hutch."
+      },
+      "leaveLabel": "Leave the key in the lock",
+      "blurb": "Hutch and service for twelve. Gravy boat unused.",
+      "list": {
+        "buyer": "Greg's Stuff buyer",
+        "cash": 285,
+        "line": "A couple furnishing a rental takes it all. They ask if the plates can go in the dishwasher. You say you don’t know. They didn’t used to. $285.00.",
+        "note": "Listed Mom's china & hutch."
+      }
+    },
+    "coin_jar": {
+      "id": "coin_jar",
+      "room": "house",
+      "name": "Jar of change",
+      "scenery": "Large glass pickle jar full of coins on the counter.",
+      "look": [
+        "A pickle jar. Six years of pocket change. You had been keeping the quarters for the meter outside Records.",
+        "It is mostly quarters near the top and mostly pennies near the bottom. The lid still smells like dill."
+      ],
+      "goneLook": "An empty pickle jar. It still smells a little like dill.",
+      "sell": {
+        "buyer": "Alder Bend Savings & Loan",
+        "cash": 63.17,
+        "minutes": 25,
+        "label": "Cash it in at the Savings & Loan",
+        "line": "The coin machine at Alder Bend Savings & Loan runs for four minutes. $63.17. The teller rinses the jar and gives it back.",
+        "note": "Cashed in the change jar."
+      },
+      "leaveLabel": "Leave it on the counter"
+    },
+    "home_computer": {
+      "id": "home_computer",
+      "room": "house",
+      "name": "Home computer",
+      "scenery": "Beige desktop computer and CRT monitor on a small desk, spreadsheet glowing on screen.",
+      "look": [
+        "The spreadsheet is still open. The cursor is blinking in an empty cell on the Materials tab. The modem is next to the monitor.",
+        "The file is still called sewer_hookup_tracking.xls. You have not renamed it."
+      ],
+      "opens": {
+        "panel": "fund",
+        "label": "Dial up Greg's Stuff"
+      },
+      "leaveLabel": "Leave it on"
+    },
+    "wall_phone": {
+      "id": "wall_phone",
+      "room": "house",
+      "name": "Wall phone",
+      "scenery": "Avocado-green wall telephone with a very long coiled cord.",
+      "look": "The kitchen phone. The cord reaches the living room. Four numbers are written on the wall beside it in pencil. One of them is new.",
+      "opens": {
+        "panel": "suppliers",
+        "label": "Call a supplier"
+      },
+      "leaveLabel": "Leave it on the hook"
+    },
+    "front_door": {
+      "id": "front_door",
+      "room": "house",
+      "name": "Door to the shop",
+      "scenery": "Side door with a small window; the shop is across the gravel.",
+      "look": "The side door. The shop is forty feet across the gravel.",
+      "exitTo": {
+        "room": "shop",
+        "label": "Walk over to the shop"
+      },
+      "leaveLabel": "Stay in the house"
+    },
+    "arc_welder": {
+      "id": "arc_welder",
+      "room": "shop",
+      "name": "220V arc welder",
+      "scenery": "Red arc welder on a cart with coiled leads.",
+      "look": [
+        "The 220V arc welder. Paid off in 1989. It is already on the list, under Notes.",
+        "The leads are coiled the way you coil them. The ground clamp is on its hook."
+      ]
+    },
+    "tarp_machine": {
+      "id": "tarp_machine",
+      "room": "shop",
+      "name": "Something large under a tarp",
+      "scenery": "A very large tracked machine under a gray canvas tarp filling the back of the bay.",
+      "look": [
+        "The old Marrow Iron crawler loader, under the tarp. You bought it at the county surplus auction in 1993. The county was very polite about it.",
+        "You tried it this morning. It turned over twice, and then it didn’t.",
+        "You lift one corner of the tarp. The tracks are fine. You put the corner back."
+      ],
+      "showsChassis": true
+    },
+    "tool_chest": {
+      "id": "tool_chest",
+      "room": "shop",
+      "name": "Rolling tool chest",
+      "scenery": "Tall red rolling tool chest.",
+      "look": [
+        "Twenty-two years of tools. Every drawer is labeled in your handwriting. Third drawer down: metric.",
+        "The top drawer has the hammers. Ball peen, cross peen, the four-pound."
+      ],
+      "goneLook": "Four caster marks on the concrete.",
+      "sell": {
+        "buyer": "Dunmore Auto & Tire",
+        "cash": 350,
+        "minutes": 45,
+        "label": "Sell the chest (keep the hammers)",
+        "line": "Dunmore gives you $350.00 for the chest and everything metric. He says he'll leave your labels on the drawers. You keep the hammers.",
+        "note": "Sold tool chest. Kept hammers."
+      }
+    },
+    "sewer_pipe": {
+      "id": "sewer_pipe",
+      "room": "shop",
+      "name": "22 feet of sewer pipe",
+      "scenery": "Lengths of green 4-inch PVC sewer pipe leaning in the corner.",
+      "look": [
+        "Twenty-two feet of 4-inch pipe. Purchased in good faith. It is exactly the right length.",
+        "Two ten-foot sticks and a two-foot cut, with couplings. The receipt is taped to the first stick. $24.20.",
+        "You bought it the week before you filed Form 27-B. It seemed like the order to do things in."
+      ],
+      "goneLook": "A clean corner. Two round marks in the dust.",
+      "sell": {
+        "buyer": "Marrow Supply Yard",
+        "cash": 24.2,
+        "minutes": 20,
+        "label": "Return it to the Supply Yard",
+        "line": "Lorraine gives you back $24.20, which is what you paid. She does not ask for the receipt. You give it to her anyway.",
+        "note": "Returned 22 ft pipe. Full refund."
+      },
+      "repurpose": {
+        "materialId": null,
+        "qty": 0,
+        "minutes": 10,
+        "label": "Take it outside",
+        "line": "You carry it outside and lay it on the gravel where the trench would have gone. It reaches.",
+        "note": "Pipe laid out. It reaches.",
+        "flag": "kept_pipe"
+      },
+      "leaveLabel": "Leave it in the corner"
+    },
+    "muffler_rack": {
+      "id": "muffler_rack",
+      "room": "shop",
+      "name": "Rack of mufflers",
+      "scenery": "Steel wall rack holding a dozen new mufflers and tailpipes.",
+      "look": [
+        "A dozen mufflers and tailpipes. Inventory. Each one makes something quieter.",
+        "They are hung by pipe diameter, small to large, left to right. The tags face out."
+      ],
+      "goneLook": "An empty rack. Twelve hooks.",
+      "sell": {
+        "buyer": "Dunmore Auto & Tire",
+        "cash": 275,
+        "minutes": 40,
+        "label": "Sell the lot to Dunmore",
+        "line": "$275.00 for the lot. Dunmore says he's sorry to see you get out of mufflers. He says it twice. He means it both times.",
+        "note": "Sold muffler inventory."
+      },
+      "repurpose": {
+        "materialId": "steel_plate",
+        "qty": 0.75,
+        "minutes": 90,
+        "label": "Split and flatten them",
+        "line": "Twelve mufflers, split down the seam and hammered flat. About three-quarters of a sheet, thin. It takes ninety minutes. None of it is quiet.",
+        "note": "12 mufflers -> 0.75 sheet.",
+        "flag": "muffler_plate"
+      }
+    },
+    "steel_workbench": {
+      "id": "steel_workbench",
+      "room": "shop",
+      "name": "Steel workbench",
+      "scenery": "Heavy welded steel workbench with a vise.",
+      "look": [
+        "You built this bench in 1987. The top is half-inch plate, four feet by eight. You look at the top for a while.",
+        "There is a ring on it from a coffee cup. It has been there since 1987 also."
+      ],
+      "goneLook": "Four bolt holes in the slab.",
+      "sell": {
+        "buyer": "Dunmore Auto & Tire",
+        "cash": 120,
+        "minutes": 40,
+        "label": "Sell it to Dunmore",
+        "line": "$120.00. It takes three of Dunmore's men to lift it. One of them asks who welded it. You say you did.",
+        "note": "Sold workbench."
+      },
+      "repurpose": {
+        "materialId": "steel_plate",
+        "qty": 1,
+        "minutes": 60,
+        "label": "Cut the top off",
+        "line": "The top comes off in one piece, four by eight, half-inch. One sheet, already owned. The legs go on the scrap pile.",
+        "note": "Bench top -> 1 sheet.",
+        "flag": "bench_plate"
+      }
+    },
+    "air_hose_reel": {
+      "id": "air_hose_reel",
+      "room": "shop",
+      "name": "Air hose reel",
+      "scenery": "Wall-mounted retractable air hose reel with blow gun.",
+      "look": "Three-eighths braided hose on a reel, and a coffee can of blow-off valves. Shop inventory. It is on the list at $0.00.",
+      "goneLook": "Two lag bolts in the wall.",
+      "repurpose": {
+        "materialId": "air_line",
+        "qty": 1,
+        "minutes": 20,
+        "label": "Take it down for the list",
+        "line": "Two lag bolts. The reel comes down and the hose comes with it. You put the coffee can on top. One kit.",
+        "note": "Air reel -> 1 kit.",
+        "flag": "air_reel"
+      },
+      "leaveLabel": "Leave it on the wall"
+    },
+    "concrete_bags": {
+      "id": "concrete_bags",
+      "room": "shop",
+      "name": "Leftover concrete mix",
+      "scenery": "Short stack of gray bagged concrete mix on a pallet.",
+      "look": [
+        "Six bags left over from the pad you poured for the septic tank lid. The 1962 tank. The one you were asking to stop using.",
+        "Eighty pounds each. You kept them up off the floor on a pallet, in case. They have stayed dry."
+      ],
+      "goneLook": "An empty pallet.",
+      "repurpose": {
+        "materialId": "concrete",
+        "qty": 6,
+        "minutes": 15,
+        "label": "Count them toward the list",
+        "line": "Six bags. You carry them across the bay one at a time and count them again on the other side. Six.",
+        "note": "6 leftover bags counted.",
+        "flag": "old_concrete"
+      },
+      "leaveLabel": "Leave them on the pallet"
+    },
+    "shop_sign": {
+      "id": "shop_sign",
+      "room": "shop",
+      "name": "Old shop sign",
+      "scenery": "Hand-painted sheet-metal sign reading MUFFLERS · WELDING · REASONABLE RATES leaning against the wall.",
+      "look": [
+        "MUFFLERS · WELDING · REASONABLE RATES. You painted it yourself. The rates were reasonable.",
+        "The second R in REASONABLE is a little narrow. You were running out of board and did not want to start over.",
+        "It came down in 1996, when Mill Road was widened by four feet. You were told you could apply to rehang it."
+      ],
+      "goneLook": "A lighter patch of wall, four feet by two.",
+      "sell": {
+        "buyer": "Alder Bend Antiques",
+        "cash": 10,
+        "minutes": 15,
+        "label": "Sell it to the antiques shop",
+        "line": "$10.00. The lady says hand-painted signs are very collectible just now. She asks if the rates were really reasonable. You say they were.",
+        "note": "Sold shop sign."
+      },
+      "repurpose": {
+        "materialId": "steel_plate",
+        "qty": 0.25,
+        "minutes": 10,
+        "label": "Put it on the plate pile",
+        "line": "It is sheet metal, four feet by two. A quarter of a sheet, thin. It goes on the pile with the words facing down.",
+        "note": "Shop sign -> 0.25 sheet.",
+        "flag": "sign_plate"
+      },
+      "leaveLabel": "Leave it leaning there"
+    },
+    "permit_binder": {
+      "id": "permit_binder",
+      "room": "shop",
+      "name": "Binder of forms",
+      "scenery": "Overstuffed three-ring binder on the parts counter.",
+      "look": [
+        "Every form, in order. Top-left stapled, quarter-folded, municipal black. It weighs four pounds.",
+        "There are tabs. Sanitation, Assessor, Records, Treasurer, Planning. Then Sanitation again.",
+        "The pink copies are in the back. Line 4 is legible on most of them."
+      ],
+      "goneLook": "A binder-shaped clean spot on the parts counter.",
+      "sell": {
+        "buyer": "Marrow County Recycling",
+        "cash": 0.4,
+        "minutes": 15,
+        "label": "Sell it by the pound",
+        "line": "Mixed office paper is ten cents a pound, staples out. They are all top-left, so it goes quickly. Four pounds, $0.40. The man at the scale says have a nice day and means it.",
+        "note": "Recycled forms. 4 lb @ $0.10."
+      },
+      "leaveLabel": "Leave it on the counter"
+    },
+    "customer_car": {
+      "id": "customer_car",
+      "room": "shop",
+      "name": "Sedan on the lift",
+      "scenery": "Older sedan up on the two-post lift with its exhaust hanging down.",
+      "look": [
+        "There is always one more muffler job. People are very nice about paying.",
+        "The exhaust is hanging by one strap. The keys are on the hook with a paper tag. The tag has a name and a phone number and nothing else.",
+        "It has been up there a while. The owner said there was no hurry, and meant it."
+      ],
+      "job": {
+        "cash": 145,
+        "minutes": 90,
+        "label": "Do the muffler job",
+        "line": [
+          "Muffler, tailpipe, two hangers. The customer pays in cash, says thank you, and backs out slowly. It is quieter going than it was coming.",
+          "The old muffler was tied up with coat-hanger wire. You do it right. She counts the bills twice and brings you a plate of lemon bars from the front seat.",
+          "Rusted through at the flange. You cut back to good pipe and weld in new. He watches from the doorway and says that's a nice bead. It is.",
+          "Mrs. Vickery's sedan. It is the muffler you put on in 1988. She pays by check and asks who to make it out to. You tell her your name.",
+          "The clamp is seized. You heat it and it lets go. The customer waits in the chair by the coffee machine and reads the magazine he read last time.",
+          "Both hangers and the resonator. You write the total on a shop ticket. One copy. He folds it once and puts it in his shirt pocket.",
+          "Out-of-county plates. He heard it start to drag at the edge of town. He pays, shakes your hand, and asks the way back to Route 9. You tell him. He goes.",
+          "She asks how the sewer hookup is coming. You say you have stopped applying. She says that must be a relief. You tighten the last clamp.",
+          "A first car. The muffler on it is from a different car. You make the right one fit. His father pays and tells him to say thank you. He already had.",
+          "Heat shield rattle, and the muffler while you are under there. He says you don't have to do the rattle. You do the rattle.",
+          "The pastor's sedan. He offers to pay extra. You charge him what you charge anyone. He says he will see you at the Wednesday supper. You say you'll try.",
+          "Same job as the last one, different sedan. The customer says the shop always smells the same. You have never noticed a smell."
+        ],
+        "note": "Muffler job.",
+        "max": 5,
+        "dryLine": "Marrow Ready-Mix has Mill Road torn down to one lane. Their dust is on the sign, the windows, the coffee machine. Nobody else pulls in.",
+        "after": {
+          "cash": 55,
+          "minutes": 240,
+          "label": "Strip copper for the scrap man",
+          "note": "Scrap salvage.",
+          "look": [
+            "The lift is still occupied. Nobody has called about it. There is copper in it, and there is the scrap pile behind the bay.",
+            "No one has pulled in. The road crew waves. You could strip wire."
+          ],
+          "line": [
+            "You strip wire off the scrap pile with a utility knife, a foot at a time. The scrap man weighs it. He weighs it again, to be fair to you.",
+            "Copper out of two dead alternators and a compressor motor. Four hours. It fits in a coffee can.",
+            "You burn nothing. You peel it by hand. It pays what it pays.",
+            "Old brake line, a radiator, a length of ground cable you were saving. The scrap man asks how business is. The road is closed. He knew that. He drove around."
+          ]
+        }
+      },
+      "leaveLabel": "Leave it on the lift"
+    },
+    "shop_phone": {
+      "id": "shop_phone",
+      "room": "shop",
+      "name": "Shop phone",
+      "scenery": "Greasy black desk phone on the parts counter.",
+      "look": "The shop phone. Tri-County is speed dial 1. There is no speed dial 2.",
+      "opens": {
+        "panel": "suppliers",
+        "label": "Call a supplier"
+      },
+      "leaveLabel": "Leave it on the hook"
+    },
+    "office_door": {
+      "id": "office_door",
+      "room": "shop",
+      "name": "Door to the house",
+      "scenery": "Steel man-door in the side wall.",
+      "look": "The man-door. The house is forty feet across the gravel.",
+      "exitTo": {
+        "room": "house",
+        "label": "Walk back to the house"
+      },
+      "leaveLabel": "Stay in the shop"
+    },
+    "bay_door": {
+      "id": "bay_door",
+      "room": "shop",
+      "name": "Bay door",
+      "scenery": "Large roll-up bay door, currently open, with a pull chain.",
+      "look": [
+        "The bay door. Main Street is visible from here. So are all five offices.",
+        "The chain is on the left. The door has not been all the way down since the summer."
+      ],
+      "endsAct": {
+        "label": "Pull the bay door down",
+        "lockedLabel": "Pull the bay door down (list not finished)",
+        "lockedLine": "Not yet. The Materials tab still has open rows.",
+        "line": "You pull the chain, hand over hand. The door meets the slab. You throw the bolt. It is very quiet in Bay 2."
+      },
+      "leaveLabel": "Leave it open"
+    }
+  },
+  "ledger": {
+    "tabName": "Cash",
+    "openingLabel": "Cash on hand, after fees",
+    "inheritedLabel": "Already in the bay: {item} × {qty} {unit}",
+    "columns": [
+      "Day",
+      "Item",
+      "In",
+      "Out",
+      "Balance",
+      "Notes"
+    ]
+  },
+  "ending": {
+    "tabName": "Cut List",
+    "formulaBar": "=SUM(D2:D6)",
+    "statusText": "Ready",
+    "handoff": {
+      "buttonLabel": "Open the bay door",
+      "targetUrl": "drive/dist/index.html",
+      "resumeHash": "bench",
+      "missing": {
+        "title": "Act 3 is not built on this computer yet",
+        "body": "Your Bay 2 build is saved. In a terminal, run the two commands below (or just run: node tools/demo.cjs), then press Try again.",
+        "commands": "cd drive\nnpm install && npm run build",
+        "retryLabel": "Try again",
+        "backLabel": "Back to the bench"
+      }
+    },
+    "columns": [
+      "Piece",
+      "From",
+      "Size",
+      "Qty",
+      "Notes"
+    ],
+    "rows": [
+      {
+        "piece": "Side panel, outer",
+        "from": "Steel plate, 1/2 in.",
+        "size": "4 x 8 ft",
+        "qty": "4",
+        "notes": "Full sheets. No cuts."
+      },
+      {
+        "piece": "Side panel, inner",
+        "from": "Steel plate, 1/2 in.",
+        "size": "4 x 8 ft",
+        "qty": "4",
+        "notes": "Tack top-left corner first."
+      },
+      {
+        "piece": "Roof panel",
+        "from": "Steel plate, 1/2 in.",
+        "size": "4 x 8 ft",
+        "qty": "2",
+        "notes": "Chain hoist. Check square."
+      },
+      {
+        "piece": "Front panel",
+        "from": "Steel plate, 1/2 in.",
+        "size": "4 x 6 ft",
+        "qty": "2",
+        "notes": "Keep the offcuts."
+      },
+      {
+        "piece": "Rear panel",
+        "from": "Steel plate, 1/2 in.",
+        "size": "4 x 5 ft",
+        "qty": "2",
+        "notes": "Measure twice."
+      },
+      {
+        "piece": "Spacer",
+        "from": "Offcuts",
+        "size": "2 x 12 in.",
+        "qty": "48",
+        "notes": "Sets the gap for the fill."
+      },
+      {
+        "piece": "Fill",
+        "from": "Concrete mix",
+        "size": "80 lb bags",
+        "qty": "42",
+        "notes": "Mix six bags at a time."
+      },
+      {
+        "piece": "Port cover",
+        "from": "Polycarbonate, 1 in.",
+        "size": "6 x 8 in.",
+        "qty": "4",
+        "notes": "One air nozzle each."
+      },
+      {
+        "piece": "Seat rail",
+        "from": "Angle, 2 x 2 in.",
+        "size": "34 in.",
+        "qty": "2",
+        "notes": "Keep it level."
+      }
+    ]
+  },
+  "classifieds": {
+    "tabs": [
+      {
+        "id": "relief",
+        "kind": "relief",
+        "label": "Receipts / Ask Neighbors"
+      },
+      {
+        "id": "finance",
+        "kind": "finance",
+        "label": "Quick Cash / Credit"
+      },
+      {
+        "id": "sale",
+        "kind": "sale",
+        "label": "For Sale"
+      },
+      {
+        "id": "gigs",
+        "kind": "gigs",
+        "label": "Gigs & Odd Jobs"
+      }
+    ],
+    "finance": {
+      "heading": "Quick Cash / Credit",
+      "intro": "Paid listings. Greg did not write these. Greg has not called the numbers.",
+      "sponsoredHeading": "Need real money today? Sponsored Marrow County listings:",
+      "takeLabel": "Take the money",
+      "takenLabel": "PAID OUT",
+      "ledgerPrefix": "Quick cash",
+      "minutes": 60,
+      "list": [
+        {
+          "id": "reverse_mortgage",
+          "title": "Reverse Mortgage on the House",
+          "lender": "Marrow Valley Home Equity Trust",
+          "phone": "555-0131",
+          "cash": 2100,
+          "terms": "Same-day cash · No county inspection",
+          "body": "Convert your residence into same-day cash. No county inspection. Sign once on the kitchen table.",
+          "takeLabel": "Sign on the kitchen table",
+          "minutes": 60,
+          "line": [
+            "A man from Marrow Valley Home Equity Trust is at the kitchen table inside the hour. He has brought his own pen.",
+            "One page. One signature. He does not ask for a parcel number.",
+            "He counts out {amount} and says the house is still yours to live in, in most senses. He lets himself out."
+          ],
+          "note": "Reverse mortgage, 14B Mill Rd (rear).",
+          "flag": "reverse_mortgaged"
+        },
+        {
+          "id": "predatory_loan",
+          "title": "Commercial Lien & Title Advance",
+          "lender": "Route 9 Quick-Track Advance",
+          "phone": "555-0176",
+          "cash": 1850,
+          "terms": "412% APR · No municipal permit required",
+          "body": "412% APR. Cash against your shop lift & equipment. No municipal permit required.",
+          "takeLabel": "Take the advance",
+          "minutes": 45,
+          "line": [
+            "Route 9 Quick-Track Advance is a window in the side of a tire store. The young woman reads the rate aloud, as she is required to. Four hundred twelve percent.",
+            "She asks if you have any questions. You do not.",
+            "{amount}, in an envelope, with a calendar magnet. The lift on Lot 14B stays where it is for now. There was nothing to stamp."
+          ],
+          "note": "Lien on lift & equipment. 412% APR.",
+          "flag": "predatory_loan"
+        },
+        {
+          "id": "sell_gold",
+          "title": "We Buy Family Gold & Melt-Weight Silver",
+          "lender": "Marrow Basin Gold & Bullion Buyers",
+          "phone": "555-0109",
+          "cash": 1650,
+          "terms": "Paid by the pennyweight · Cash in an envelope",
+          "body": "Wedding bands, silver tea services, watch chains. Weighed on the counter, melted by the pennyweight, cash in an envelope.",
+          "takeLabel": "Put it on the scale",
+          "minutes": 60,
+          "line": [
+            "You bring your parents' wedding bands, the silver tea service, and the watch chain. The man at Marrow Basin Gold & Bullion sets both bands on the scale together.",
+            "The tea service takes two trips from the truck. He writes one number on a pad and turns the pad around.",
+            "{amount}, in an envelope. He asks if you want the ring box back. You take the box."
+          ],
+          "note": "Sold the bands, the tea service, the chain.",
+          "flag": "sold_gold"
+        },
+        {
+          "id": "cash_out_policy",
+          "title": "Early Surrender — Whole-Life & Retirement Policies",
+          "lender": "Marrow Mutual Policy Surrender Desk",
+          "phone": "555-0158",
+          "cash": 1750,
+          "terms": "38% early surrender penalty · Wired same afternoon",
+          "body": "38% early surrender penalty applied. Net cash wired same afternoon. No stamps needed.",
+          "takeLabel": "Surrender the policy",
+          "minutes": 90,
+          "line": [
+            "The Policy Surrender Desk at Marrow Mutual is one desk. The woman explains the 38% penalty kindly, and all the way to the end.",
+            "She says most people wait until sixty-five. You say you understand.",
+            "{amount}, wired the same afternoon. She did not need a stamp for any of it. She gives you a pen with the company name on it."
+          ],
+          "note": "Surrendered the policy. 38% penalty.",
+          "flag": "cashed_policy"
+        }
+      ]
+    },
+    "forSale": {
+      "heading": "For Sale — List Your Stuff",
+      "intro": "List it here and somebody drives over. Or take it to the shop in town. Or there is the anvil.",
+      "listLabel": "List it here",
+      "localLabel": "Sell locally",
+      "hammerFallbackLabel": "Hammer it flat",
+      "listedLabel": "SOLD",
+      "goneLabel": "GONE",
+      "emptyLine": "Nothing left to list.",
+      "ledgerPrefix": "Listed",
+      "minutes": 180
+    },
+    "keepsakes": {
+      "keepsake_box": {
+        "id": "keepsake_box",
+        "name": "Grandmother's silver keepsake box",
+        "blurb": "Silver. Hinged lid. Monogram. Smells like the drawer it was in.",
+        "list": {
+          "cash": 140,
+          "buyer": "Greg's Stuff buyer",
+          "line": "A dealer drives over. She asks if it was always monogrammed. It was. She says that will polish off. $140.00.",
+          "note": "Listed Grandma's silver box."
+        },
+        "sell": {
+          "cash": 90,
+          "buyer": "Alder Bend Antiques",
+          "line": "$90.00. The lady opens the lid and closes it again. She asks if you want what was inside. You already took it out.",
+          "note": "Sold Grandma's silver box."
+        },
+        "repurpose": {
+          "materialId": null,
+          "qty": 0,
+          "minutes": 10,
+          "label": "Hammer it flat on the anvil",
+          "line": "Four strikes. Silver is soft. It does not go on the list. You put it on the pile and then you take it back off the pile.",
+          "note": "Silver box, flat. Not on the list.",
+          "flag": "keepsake_box_flat"
+        }
+      },
+      "photo_album": {
+        "id": "photo_album",
+        "name": "Instant-photo album",
+        "blurb": "Forty-one pictures. Mostly the dog, the shop, and people squinting.",
+        "list": {
+          "cash": 22,
+          "buyer": "Greg's Stuff buyer",
+          "line": "A man is buying albums. Just the albums. You take the pictures out at the kitchen table. It takes an hour. He waits in his car. $22.00.",
+          "note": "Sold album. Kept pictures in a bread bag."
+        },
+        "sell": {
+          "cash": 6,
+          "buyer": "Alder Bend Antiques",
+          "line": "$6.00, with the pictures. The lady says people buy them to have relatives. She puts it in a basket with some other people.",
+          "note": "Sold photo album."
+        }
+      },
+      "wristwatch": {
+        "id": "wristwatch",
+        "name": "Father's wind-up wristwatch",
+        "blurb": "Runs if you wind it. Was wound every morning until it was not.",
+        "list": {
+          "cash": 85,
+          "buyer": "Greg's Stuff buyer",
+          "line": "He meets you at the Feed & Seed lot. He holds it to his ear. He says he collects them and will not be winding it. $85.00.",
+          "note": "Listed Dad's watch."
+        },
+        "sell": {
+          "cash": 55,
+          "buyer": "Marrow Coin & Collectible",
+          "line": "$55.00. The man weighs it, which you did not know was part of it. He slides the twenties over.",
+          "note": "Sold Dad's watch."
+        },
+        "repurpose": {
+          "materialId": null,
+          "qty": 0,
+          "minutes": 5,
+          "label": "Wind it and put it on the bench",
+          "line": "Thirty turns. You set it on the bench in Bay 2 where you can see it. You have a clock out there already.",
+          "note": "Dad's watch: on the bench.",
+          "flag": "wristwatch_bench"
+        }
+      }
+    },
+    "gigs": {
+      "heading": "Gigs & Odd Jobs",
+      "intro": "Cash the same day. One person per ad. Greg does not screen these.",
+      "replyLabel": "Reply to ad",
+      "filledLabel": "FILLED",
+      "ledgerPrefix": "Gig",
+      "photoUi": {
+        "heading": "Afterward",
+        "dismissLabel": "Set it on the counter",
+        "timeNote": "+{minutes} min",
+        "markLabel": "Stays with you",
+        "marksHeading": "Kept from odd jobs"
+      },
+      "list": [
+        {
+          "id": "gravel_level",
+          "title": "Stand on a lawn chair and confirm my gravel driveway is 'reasonably level'",
+          "where": "Rt. 9",
+          "body": "Neighbor says it slopes. I need a second man. Chair provided.",
+          "cash": 75,
+          "minutes": 60,
+          "vignette": [
+            "You stand on the chair. From up there it is reasonably level.",
+            "He asks you to say it louder, toward the neighbor’s window. You do.",
+            "“Thanks, man. This was really important.”"
+          ],
+          "note": "Confirmed a driveway.",
+          "photo": {
+            "scene": "gravel_level",
+            "caption": "He took a snapshot from the porch so he would have it for the fence dispute. You are still on the chair.",
+            "extraMinutes": 15,
+            "mark": {
+              "id": "gravel_cuffs",
+              "label": "Limestone dust on cuffs",
+              "note": "Rt. 9 driveway gravel worked into both hems."
+            }
+          }
+        },
+        {
+          "id": "divorce_speech",
+          "title": "Sit in a parked sedan for 45 minutes while I practice my divorce speech",
+          "where": "Feed & Seed lot",
+          "body": "Do not give notes. NOT SEXUAL. Windows up.",
+          "cash": 110,
+          "minutes": 75,
+          "vignette": [
+            "He gets through it four times. The part about the canoe gets shorter each time.",
+            "On the fourth one he looks at you for the last line. You look at the glovebox.",
+            "“Okay,” he says. “Okay. That’s probably the one.”"
+          ],
+          "note": "Heard a speech. Four times.",
+          "photo": {
+            "scene": "divorce_speech",
+            "caption": "Rain started on the third run-through. He left a folding-mirror instant photo of the canoe on the dash.",
+            "extraMinutes": 20,
+            "mark": {
+              "id": "sedan_air_freshener",
+              "label": "Pine-scent sleeve",
+              "note": "Windows stayed up the full forty-five minutes."
+            }
+          }
+        },
+        {
+          "id": "freezer_spaghetti",
+          "title": "Freezer spaghetti in a garage — shirtless, listening to a man talk about his boat (NOT SEXUAL)",
+          "where": "Mill Rd",
+          "body": "Spaghetti is provided. Please bring your own fork. The boat is not here.",
+          "cash": 95,
+          "minutes": 120,
+          "vignette": [
+            "It is still frozen in the middle. He says that is how the boat likes it, and does not explain.",
+            "He talks about the hull for an hour and ten minutes. You hold your shirt in your lap.",
+            "“Thanks, man. This was really important.”"
+          ],
+          "note": "Spaghetti. Boat.",
+          "photo": {
+            "scene": "freezer_spaghetti",
+            "caption": "Garage bulb, aluminum tray, your folded shirt on your knees. He wrote the hull length on the white border.",
+            "extraMinutes": 25,
+            "mark": {
+              "id": "tomato_cuff",
+              "label": "Cold sauce on your shirt",
+              "note": "Thawed just enough on the walk back to the truck."
+            }
+          }
+        },
+        {
+          "id": "clawfoot_tub",
+          "title": "Help carry a 400-lb cast-iron clawfoot tub up two flights, no eye contact",
+          "where": "Orchard St",
+          "body": "I mean it about the eye contact. I had a bad experience.",
+          "cash": 160,
+          "minutes": 150,
+          "vignette": [
+            "You take the low end. You look at the claws the whole way up.",
+            "At the top he sets it in a room with no plumbing. He closes the door on it.",
+            "He pays you without looking up. You take it without looking up."
+          ],
+          "note": "One tub, two flights.",
+          "photo": {
+            "scene": "clawfoot_tub",
+            "caption": "The landing at the top of the second flight. Neither of you looked at the lens either.",
+            "extraMinutes": 35,
+            "mark": {
+              "id": "bruised_shoulder",
+              "label": "Bruised left shoulder",
+              "note": "Four hundred pounds of cast iron, low end."
+            }
+          }
+        },
+        {
+          "id": "train_set",
+          "title": "Sit in my basement and watch me smash my HO-scale train set. Silently.",
+          "where": "Vickery Ln",
+          "body": "Folding chair. When I am done, say 'That needed to happen.' Just that.",
+          "cash": 120,
+          "minutes": 90,
+          "vignette": [
+            "He does the mountain last. He built the little post office himself; you can tell.",
+            "When it is quiet he waits. You say, “That needed to happen.”",
+            "He nods for some time and asks if you could say it again."
+          ],
+          "note": "Said the sentence. Twice.",
+          "photo": {
+            "scene": "train_set",
+            "caption": "The little plaster mountain and the post office, before he swept the table. He handed you the print on the stairs.",
+            "extraMinutes": 20,
+            "mark": {
+              "id": "plaster_knuckles",
+              "label": "Model plaster under nails",
+              "note": "You helped pick up the tin station sign."
+            }
+          }
+        },
+        {
+          "id": "culvert_copper",
+          "title": "Strip scrap copper wire out of a flooded county culvert at dusk",
+          "where": "County Rd 4",
+          "body": "It is my wire. Bring waders. If anyone asks, it is my wire.",
+          "cash": 145,
+          "minutes": 180,
+          "vignette": [
+            "The water is over the waders in the middle. The wire comes out a yard at a time.",
+            "He holds the flashlight on himself so you can see where he is.",
+            "He counts the bills wet. “You’re good at this,” he says. You were licensed for something else."
+          ],
+          "note": "Culvert. Wet bills.",
+          "photo": {
+            "scene": "culvert_copper",
+            "caption": "Headlights off, dusk over County Rd 4, a coil of bare wire on the tailgate. The bills are drying on the dash.",
+            "extraMinutes": 45,
+            "mark": {
+              "id": "wet_cuffs",
+              "label": "Creek-wet cuffs",
+              "note": "Over the top of the waders in the middle of the culvert."
+            }
+          }
+        },
+        {
+          "id": "retirement_party",
+          "title": "Attend a retirement party. Bring a tie. Say you worked with me.",
+          "where": "Grange Hall",
+          "body": "Thirty-one years at the county. I rented the big room.",
+          "cash": 60,
+          "minutes": 120,
+          "vignette": [
+            "There is a sheet cake for sixty. There is you.",
+            "He asks if you remember the time with the stapler. You say you do. It was top-left.",
+            "He sends you home with most of the cake."
+          ],
+          "note": "Worked with him.",
+          "photo": {
+            "scene": "retirement_party",
+            "caption": "Sixty folding chairs and a sheet cake that reads THANK YOU FOR 31 YEARS. Your tie is straight.",
+            "extraMinutes": 30,
+            "mark": {
+              "id": "cake_box",
+              "label": "Half a sheet cake on the counter",
+              "note": "White frosting. He insisted you take the corner with the rose."
+            }
+          }
+        },
+        {
+          "id": "before_photo",
+          "title": "Pose for a 'before' picture. Wear your own work shirt.",
+          "where": "By appointment",
+          "body": "Local vitality tonic. Name patch preferred. No smiling needed.",
+          "cash": 50,
+          "minutes": 45,
+          "vignette": [
+            "The photographer says not to do anything. Just how you are.",
+            "He takes one picture. He says he won’t need to take another.",
+            "“Perfect,” he says, kindly. “That’s exactly it.”"
+          ],
+          "note": "Was the 'before'.",
+          "photo": {
+            "scene": "before_photo",
+            "caption": "Pull-down gray backdrop, studio strobe, your own work shirt. He gave you the test snapshot to keep.",
+            "extraMinutes": 15,
+            "mark": {
+              "id": "name_patch_crease",
+              "label": "Test print in your pocket",
+              "note": "He said you did not need to wait for the 'after'."
+            }
+          }
+        }
+      ]
+    }
+  },
+  "chassis": {
+    "supplierId": "heavy_auction",
+    "required": true,
+    "rowLabel": "Base machine",
+    "openSpec": "One of three. Used. As is.",
+    "openNotes": "Call Marrow Heavy Auction.",
+    "openQuantity": "1 unit",
+    "cardNote": "Three lots this week. One per customer.",
+    "buyLabel": "Take this lot",
+    "boughtLabel": "YOURS",
+    "passedLabel": "Passed",
+    "lockedLine": "Not yet. There is nothing under the tarp that will turn over.",
+    "minutes": 60,
+    "options": {
+      "komat_900": {
+        "id": "komat_900",
+        "lot": "Lot 17",
+        "name": "MarrowTrack 900 Tracked Crawler Dozer",
+        "spec": "Steel tracks. Slow. 52,000 lb by the plate.",
+        "cost": 850,
+        "line": "Lot 17, the MarrowTrack 900. $850.00, as is. We'll drop it Thursday and take your old one for the weight. You don't have to sign for it.",
+        "underTarpLook": [
+          "The MarrowTrack 900, under the same tarp. The tracks stick out a little farther than the old ones did.",
+          "You lift one corner. Track pads, a lot of them. You put the corner back."
+        ]
+      },
+      "ironjaw_420": {
+        "id": "ironjaw_420",
+        "lot": "Lot 4",
+        "name": "Ironjaw 420 Heavy Wheel Loader",
+        "spec": "Four tires, one bucket. Quicker than it looks. 38,000 lb.",
+        "cost": 700,
+        "line": "Lot 4, the Ironjaw 420. $700.00. It'll roll off the trailer on its own. We'll take your old one for the weight.",
+        "underTarpLook": [
+          "The Ironjaw 420, under the same tarp. One tire shows. It is taller than you are used to.",
+          "You lift one corner. The bucket is resting flat on the slab, the way you would leave it."
+        ]
+      },
+      "trenchmaster_650": {
+        "id": "trenchmaster_650",
+        "lot": "Lot 22",
+        "name": "Trenchmaster 650 Heavy Backhoe",
+        "spec": "Bucket front, hoe rear. Steady on gravel. 41,000 lb.",
+        "cost": 775,
+        "line": "Lot 22, the Trenchmaster 650. $775.00. A water district ran it. Good for trenches, if you had one to dig. We'll take your old one for the weight.",
+        "underTarpLook": [
+          "The Trenchmaster 650, under the same tarp. The hoe makes a peak at the back, like a tent.",
+          "It would dig twenty-two feet of trench in about an afternoon. You put the corner back."
+        ]
+      }
+    }
+  },
+  "workshop": {
+    "benchLabel": "Start on the cut list",
+    "eyebrow": "LOT 14B · BAY 2 · DOOR DOWN",
+    "sheetOwner": "LOT 14B · BAY 2",
+    "skipLabel": "Skip to daylight →",
+    "backLabel": "← Back",
+    "nextLabel": "Next: {stage} →",
+    "stages": [
+      {
+        "id": "spec",
+        "label": "Spec & loadout",
+        "notes": [
+          "steel_plate",
+          "concrete"
+        ],
+        "description": "The front rig and plate layout change how the machine carries its weight."
+      },
+      {
+        "id": "strip",
+        "label": "Strip",
+        "notes": [
+          "steel_plate"
+        ],
+        "description": "Pull the factory panels off the frame before cutting plate. Move bolts to open holes; a loose panel can swing and trap you."
+      },
+      {
+        "id": "hang",
+        "label": "Hang & bolt",
+        "notes": [
+          "steel_plate"
+        ],
+        "description": "One man and one chain hoist. Bring each sheet to its outline, let it stop swinging, pin it, then run the bolts down across the sheet."
+      },
+      {
+        "id": "weld",
+        "label": "Weld",
+        "notes": [
+          "welding_rod"
+        ],
+        "description": "The welds join the plates into a single shell. Hood up to line the rod up, hood down before the arc."
+      },
+      {
+        "id": "pour",
+        "label": "Pour",
+        "notes": [
+          "concrete"
+        ],
+        "description": "Concrete between the plates makes the shell heavier and harder to get through."
+      },
+      {
+        "id": "wire",
+        "label": "Wire",
+        "notes": [
+          "cameras",
+          "air_line"
+        ],
+        "description": "Land one lug for every circuit on the junction board. Then each mounted lens gets a view from inside."
+      }
+    ],
+    "defaults": {
+      "plow": "ribbed_blade",
+      "armorProfile": "balanced"
+    },
+    "bars": {
+      "weight": "Weight",
+      "speed": "Speed",
+      "momentum": "Momentum",
+      "turn": "Turn",
+      "armor": "Armor"
+    },
+    "lotBars": [
+      "weight",
+      "speed",
+      "momentum"
+    ],
+    "benchBars": [
+      "weight",
+      "armor",
+      "speed"
+    ],
+    "chassis": {
+      "komat_900": {
+        "art": "crawler",
+        "accent": "#e2a73a",
+        "defaultPlow": "ribbed_blade",
+        "stats": {
+          "weight": 10,
+          "speed": 5,
+          "momentum": 9,
+          "turn": 4,
+          "armor": 3
+        }
+      },
+      "ironjaw_420": {
+        "art": "wheelLoader",
+        "accent": "#c86f42",
+        "defaultPlow": "loader_scoop",
+        "stats": {
+          "weight": 6,
+          "speed": 9,
+          "momentum": 5,
+          "turn": 7,
+          "armor": 2
+        }
+      },
+      "trenchmaster_650": {
+        "art": "backhoe",
+        "accent": "#5f9f90",
+        "defaultPlow": "loader_scoop",
+        "stats": {
+          "weight": 7,
+          "speed": 6,
+          "momentum": 7,
+          "turn": 6,
+          "armor": 2
+        }
+      }
+    },
+    "plowsLabel": "Front plow rig",
+    "plows": {
+      "ribbed_blade": {
+        "name": "Heavy Ribbed Blade",
+        "note": "Full width. Six ribs behind the face. Rated for masonry.",
+        "art": "ribs",
+        "mods": {
+          "weight": 1,
+          "momentum": 1,
+          "speed": -1
+        }
+      },
+      "v_wedge": {
+        "name": "V-Wedge Ram",
+        "note": "Two faces, one seam down the middle. Parts a pile cleanly.",
+        "art": "wedge",
+        "mods": {
+          "speed": 1
+        }
+      },
+      "loader_scoop": {
+        "name": "Reinforced Loader Scoop",
+        "note": "Curved lip, doubled floor. Gets under a thing and lifts it.",
+        "art": "scoop",
+        "mods": {
+          "turn": 1
+        }
+      }
+    },
+    "armorLabel": "Armor & cooling layout",
+    "armor": {
+      "heavy_plate": {
+        "name": "Max Plate",
+        "note": "Every sheet doubled where it can be. Heavier. Slower to turn.",
+        "art": "doubled",
+        "mods": {
+          "weight": 2,
+          "momentum": 2,
+          "speed": -1,
+          "turn": -2,
+          "armor": 2
+        }
+      },
+      "balanced": {
+        "name": "Balanced Composite",
+        "note": "Plate, fill, plate. Steady all around.",
+        "art": "composite",
+        "mods": {}
+      },
+      "high_flow": {
+        "name": "High-Flow Louvers",
+        "note": "Louvered engine bay. Runs cooler. Turns quicker.",
+        "art": "louvers",
+        "mods": {
+          "weight": -1,
+          "momentum": -1,
+          "speed": 2,
+          "turn": 2,
+          "armor": -1
+        }
+      }
+    },
+    "mountsLabel": "From the house and the shop",
+    "mounts": {
+      "medal_plate": {
+        "piece": "Glacis patch",
+        "art": "cross"
+      },
+      "bench_plate": {
+        "piece": "Side skirt",
+        "art": "skirt"
+      },
+      "muffler_plate": {
+        "piece": "Engine side skin",
+        "art": "mufflers",
+        "count": 12
+      },
+      "sign_plate": {
+        "piece": "Lower panel, face down",
+        "art": "sign"
+      },
+      "skillet_plate": {
+        "piece": "Doubler, cab side",
+        "art": "skillet"
+      },
+      "recliner_seat": {
+        "piece": "Seat, on the rails",
+        "art": "seat"
+      },
+      "busters_tag_dash": {
+        "piece": "Dash hook",
+        "art": "tag"
+      },
+      "tv_monitor": {
+        "piece": "Monitor 1",
+        "art": "tube",
+        "monitor": 1,
+        "note": "Living-room tube"
+      },
+      "wristwatch_bench": {
+        "piece": "Steering column",
+        "art": "watch"
+      },
+      "air_reel": {
+        "piece": "Blow-off line",
+        "art": "reel"
+      },
+      "old_concrete": {
+        "piece": "Fill, first bags",
+        "art": "bags"
+      }
+    },
+    "weldLabel": "Seams",
+    "seamsUnit": "seams",
+    "seams": [
+      {
+        "id": "tack",
+        "label": "Tack, top-left corner",
+        "run": "corner",
+        "axis": "horizontal",
+        "track": [[176, 186], [312, 186], [312, 322], [500, 322], [588, 248], [696, 248]],
+        "first": true
+      },
+      {
+        "id": "side",
+        "label": "Outer side seam",
+        "run": "sill",
+        "axis": "horizontal",
+        "track": [[154, 342], [278, 342], [278, 206], [428, 206], [428, 352], [588, 352], [588, 218], [762, 218]]
+      },
+      {
+        "id": "roof",
+        "label": "Roof seam",
+        "run": "roof",
+        "axis": "horizontal",
+        "track": [[762, 348], [646, 348], [556, 168], [398, 168], [308, 348], [158, 276]]
+      },
+      {
+        "id": "prow",
+        "label": "Front prow",
+        "run": "prow",
+        "axis": "horizontal",
+        "track": [[156, 198], [292, 360], [444, 178], [586, 362], [760, 196]]
+      },
+      {
+        "id": "rear",
+        "label": "Rear bulkhead",
+        "run": "bulkhead",
+        "axis": "vertical",
+        "track": [[402, 114], [402, 184], [568, 224], [568, 302], [356, 342], [356, 422]]
+      },
+      {
+        "id": "joint",
+        "label": "Sheet joint",
+        "run": "joint",
+        "axis": "horizontal",
+        "track": [[156, 352], [262, 244], [382, 244], [382, 148], [532, 148], [532, 362], [656, 362], [766, 216]]
+      }
+    ],
+    "weldNote": "Start at the marked end and follow the seam while holding the button. You can also hold a seam row. Either way, the hood comes down first.",
+    "finishWeldsLabel": "Finish by hand",
+    "fill": {
+      "materialId": "concrete",
+      "plateMaterialId": "steel_plate",
+      "batch": 6,
+      "label": "Pour mix ({need} × 80 lb bags)",
+      "unit": "bags",
+      "note": "Hold the handle to pour the mix.",
+      "plateLabel": "1/2 IN. PLATE",
+      "gapLabel": "SPACER · 2 x 12 IN.",
+      "title": "Composite fill",
+      "batchLabel": "{unit} / BATCH {current} OF {total}"
+    },
+    "wireLabel": "Cameras & air",
+    "portsUnit": "ports",
+    "ports": [
+      {
+        "id": "front",
+        "label": "Front",
+        "monitor": 1,
+        "face": "front",
+        "scene": "door"
+      },
+      {
+        "id": "left",
+        "label": "Left",
+        "monitor": 2,
+        "face": "left",
+        "scene": "shelf"
+      },
+      {
+        "id": "right",
+        "label": "Right",
+        "monitor": 3,
+        "face": "right",
+        "scene": "wall",
+        "tint": "amber"
+      },
+      {
+        "id": "rear",
+        "label": "Rear",
+        "monitor": 4,
+        "face": "rear",
+        "scene": "office"
+      }
+    ],
+    "monitorLabel": "Monitor {n}",
+    "wireNote": "Once the board is live: choose a lens for each port and select the main view.",
+    "checks": {
+      "strip": "Factory plates",
+      "hang": "Plate hung",
+      "weld": "Seams",
+      "pour": "Fill",
+      "wire": "Ports"
+    },
+    "strip": {
+      "heading": "Factory panels",
+      "platesUnit": "panels",
+      "resetLabel": "Reset bolts",
+      "note": "Click a bolt, then an open frame hole. Point at a bolt first to see what hangs on it. Pull every panel clear before cutting plate.",
+      "blockedNote": "Blocked — move the upper panel out of the way first.",
+      "deadlockNote": "Bolted shut — no open hole left. Reset the bolts to start this panel over.",
+      "doneNote": "Frame is bare. Ready to fit and weld plate.",
+      "boltsRemainingLabel": "{n} bolts",
+      "boltSingularLabel": "1 bolt",
+      "clearedLabel": "Clear",
+      "holdLabels": { "held": "Still pinned", "swings": "Will hang", "drops": "Comes off" },
+      "boards": {
+        "crawler": {
+          "title": "Factory cowling — MarrowTrack 900",
+          "frame": { "x": 140, "y": 54, "w": 680, "h": 432, "style": "crawler" },
+          "holes": [
+            { "id": "h1", "x": 240, "y": 120, "bolt": true },
+            { "id": "h2", "x": 450, "y": 120, "bolt": true },
+            { "id": "h3", "x": 660, "y": 120, "bolt": true },
+            { "id": "h4", "x": 240, "y": 215, "bolt": true },
+            { "id": "h5", "x": 350, "y": 215, "bolt": false },
+            { "id": "h6", "x": 550, "y": 215, "bolt": true },
+            { "id": "h7", "x": 660, "y": 215, "bolt": true },
+            { "id": "h8", "x": 240, "y": 310, "bolt": true },
+            { "id": "h9", "x": 450, "y": 310, "bolt": true },
+            { "id": "h10", "x": 660, "y": 310, "bolt": true },
+            { "id": "h11", "x": 350, "y": 405, "bolt": false },
+            { "id": "h12", "x": 550, "y": 355, "bolt": false }
+          ],
+          "plates": [
+            {
+              "id": "hood_cowl",
+              "label": "Top hood cowl",
+              "layer": 2,
+              "tone": "body",
+              "tiltBias": 1,
+              "rects": [
+                { "x": 208, "y": 96, "w": 484, "h": 48 },
+                { "x": 526, "y": 144, "w": 48, "h": 71 }
+              ],
+              "holes": ["h1", "h2", "h3"]
+            },
+            {
+              "id": "skid_guard",
+              "label": "Lower skid guard",
+              "layer": 2,
+              "tone": "hazard",
+              "tiltBias": 1,
+              "rects": [
+                { "x": 210, "y": 286, "w": 274, "h": 48 },
+                { "x": 320, "y": 334, "w": 62, "h": 96 }
+              ],
+              "holes": ["h8", "h9"]
+            },
+            {
+              "id": "rad_louver",
+              "label": "Radiator louver",
+              "layer": 1,
+              "tone": "bodyDark",
+              "tiltBias": 1,
+              "rects": [
+                { "x": 214, "y": 188, "w": 52, "h": 150 }
+              ],
+              "holes": ["h4", "h8"]
+            },
+            {
+              "id": "breather_duct",
+              "label": "Right breather duct",
+              "layer": 1,
+              "tone": "primer",
+              "tiltBias": -1,
+              "rects": [
+                { "x": 522, "y": 191, "w": 166, "h": 48 },
+                { "x": 634, "y": 239, "w": 54, "h": 98 }
+              ],
+              "holes": ["h6", "h7", "h10"]
+            },
+            {
+              "id": "access_hatch",
+              "label": "Starter access door",
+              "layer": 0,
+              "tone": "steel",
+              "tiltBias": 1,
+              "rects": [
+                { "x": 422, "y": 98, "w": 56, "h": 142 },
+                { "x": 478, "y": 192, "w": 100, "h": 46 }
+              ],
+              "holes": ["h2", "h6"]
+            },
+            {
+              "id": "pan_shield",
+              "label": "Crankcase shield",
+              "layer": 0,
+              "tone": "steel",
+              "tiltBias": -1,
+              "rects": [
+                { "x": 424, "y": 288, "w": 264, "h": 44 }
+              ],
+              "holes": ["h9", "h10"]
+            }
+          ]
+        },
+        "wheelLoader": {
+          "title": "Factory cowling — Ironjaw 420",
+          "frame": { "x": 140, "y": 54, "w": 680, "h": 432, "style": "wheelLoader" },
+          "holes": [
+            { "id": "w1", "x": 230, "y": 118, "bolt": true },
+            { "id": "w2", "x": 390, "y": 118, "bolt": true },
+            { "id": "w3", "x": 560, "y": 118, "bolt": true },
+            { "id": "w4", "x": 710, "y": 118, "bolt": false },
+            { "id": "w5", "x": 230, "y": 224, "bolt": true },
+            { "id": "w6", "x": 390, "y": 224, "bolt": true },
+            { "id": "w7", "x": 560, "y": 224, "bolt": false },
+            { "id": "w8", "x": 710, "y": 224, "bolt": true },
+            { "id": "w9", "x": 230, "y": 340, "bolt": true },
+            { "id": "w10", "x": 470, "y": 340, "bolt": true },
+            { "id": "w11", "x": 710, "y": 340, "bolt": true },
+            { "id": "w12", "x": 390, "y": 422, "bolt": false }
+          ],
+          "plates": [
+            {
+              "id": "engine_fairing",
+              "label": "Engine hood fairing",
+              "layer": 2,
+              "tone": "body",
+              "tiltBias": 1,
+              "rects": [
+                { "x": 198, "y": 94, "w": 392, "h": 48 },
+                { "x": 366, "y": 142, "w": 48, "h": 82 }
+              ],
+              "holes": ["w1", "w2", "w3"]
+            },
+            {
+              "id": "hyd_bracket",
+              "label": "Hydraulic L-bracket",
+              "layer": 2,
+              "tone": "hazard",
+              "tiltBias": -1,
+              "rects": [
+                { "x": 534, "y": 200, "w": 204, "h": 48 },
+                { "x": 684, "y": 248, "w": 54, "h": 120 }
+              ],
+              "holes": ["w8", "w11"]
+            },
+            {
+              "id": "counterweight",
+              "label": "Counterweight shield",
+              "layer": 1,
+              "tone": "bodyDark",
+              "tiltBias": 1,
+              "rects": [
+                { "x": 198, "y": 316, "w": 540, "h": 48 }
+              ],
+              "holes": ["w9", "w10", "w11"]
+            },
+            {
+              "id": "intake_cover",
+              "label": "Intake louver",
+              "layer": 1,
+              "tone": "primer",
+              "tiltBias": 1,
+              "rects": [
+                { "x": 204, "y": 92, "w": 52, "h": 158 }
+              ],
+              "holes": ["w1", "w5"]
+            },
+            {
+              "id": "inspect_door",
+              "label": "Inspection door",
+              "layer": 0,
+              "tone": "steel",
+              "tiltBias": 1,
+              "rects": [
+                { "x": 204, "y": 200, "w": 214, "h": 48 }
+              ],
+              "holes": ["w5", "w6"]
+            },
+            {
+              "id": "pump_bay",
+              "label": "Pump bay shroud",
+              "layer": 0,
+              "tone": "steel",
+              "tiltBias": -1,
+              "rects": [
+                { "x": 444, "y": 274, "w": 144, "h": 92 },
+                { "x": 534, "y": 94, "w": 52, "h": 180 }
+              ],
+              "holes": ["w3", "w10"]
+            }
+          ]
+        },
+        "backhoe": {
+          "title": "Factory cowling — Trenchmaster 650",
+          "frame": { "x": 140, "y": 54, "w": 680, "h": 432, "style": "backhoe" },
+          "holes": [
+            { "id": "b1", "x": 240, "y": 118, "bolt": true },
+            { "id": "b2", "x": 480, "y": 118, "bolt": true },
+            { "id": "b3", "x": 700, "y": 118, "bolt": true },
+            { "id": "b4", "x": 240, "y": 220, "bolt": true },
+            { "id": "b5", "x": 370, "y": 220, "bolt": false },
+            { "id": "b6", "x": 580, "y": 220, "bolt": true },
+            { "id": "b7", "x": 700, "y": 220, "bolt": true },
+            { "id": "b8", "x": 240, "y": 332, "bolt": true },
+            { "id": "b9", "x": 480, "y": 332, "bolt": true },
+            { "id": "b10", "x": 700, "y": 332, "bolt": true },
+            { "id": "b11", "x": 480, "y": 422, "bolt": false },
+            { "id": "b12", "x": 350, "y": 422, "bolt": false }
+          ],
+          "plates": [
+            {
+              "id": "cab_skirt",
+              "label": "Cab skirt panel",
+              "layer": 2,
+              "tone": "body",
+              "tiltBias": 1,
+              "rects": [
+                { "x": 208, "y": 94, "w": 302, "h": 48 },
+                { "x": 214, "y": 142, "w": 52, "h": 78 }
+              ],
+              "holes": ["b1", "b2"]
+            },
+            {
+              "id": "boom_shield",
+              "label": "Boom-mount shield",
+              "layer": 2,
+              "tone": "hazard",
+              "tiltBias": -1,
+              "rects": [
+                { "x": 552, "y": 196, "w": 176, "h": 48 },
+                { "x": 674, "y": 244, "w": 54, "h": 114 },
+                { "x": 452, "y": 398, "w": 276, "h": 48 },
+                { "x": 674, "y": 358, "w": 54, "h": 40 }
+              ],
+              "holes": ["b6", "b7", "b10"]
+            },
+            {
+              "id": "battery_lid",
+              "label": "Battery box lid",
+              "layer": 1,
+              "tone": "bodyDark",
+              "tiltBias": 1,
+              "rects": [
+                { "x": 212, "y": 194, "w": 56, "h": 164 }
+              ],
+              "holes": ["b4", "b8"]
+            },
+            {
+              "id": "louver_guard",
+              "label": "Louver guard",
+              "layer": 1,
+              "tone": "primer",
+              "tiltBias": -1,
+              "rects": [
+                { "x": 452, "y": 94, "w": 276, "h": 48 },
+                { "x": 674, "y": 142, "w": 54, "h": 104 }
+              ],
+              "holes": ["b2", "b3", "b7"]
+            },
+            {
+              "id": "valve_cover",
+              "label": "Dipper valve cover",
+              "layer": 0,
+              "tone": "steel",
+              "tiltBias": 1,
+              "rects": [
+                { "x": 216, "y": 94, "w": 48, "h": 152 }
+              ],
+              "holes": ["b1", "b4"]
+            },
+            {
+              "id": "side_plate",
+              "label": "Lower side plate",
+              "layer": 0,
+              "tone": "steel",
+              "tiltBias": -1,
+              "rects": [
+                { "x": 216, "y": 308, "w": 292, "h": 48 },
+                { "x": 456, "y": 196, "w": 152, "h": 48 },
+                { "x": 456, "y": 244, "w": 48, "h": 64 }
+              ],
+              "holes": ["b6", "b8", "b9"]
+            }
+          ]
+        }
+      }
+    },
+    "hang": {
+      "heading": "Plate on the hoist",
+      "unit": "sheets",
+      "boltHeading": "Run the bolts down",
+      "note": "Trolley: A / D or the arrow keys. Chain: W / S. Bring the sheet to the dashed outline, let it stop swinging, then pin it.",
+      "farNote": "Not on the outline yet. {distance} in. off.",
+      "swingNote": "It is still swinging. Wait it out, or catch it with the trolley.",
+      "readyNote": "On the outline and hanging still. Pin it.",
+      "setLabel": "Pin it (Space)",
+      "boltNote": "Two pulls on every bolt. Work across the sheet: run one side down first and the sheet cocks on its studs.",
+      "bindNote": "The sheet cocked and the nut bound. Take up the far side first.",
+      "plateDoneNote": "{plate} is on. Next sheet is on the hook.",
+      "doneNote": "Three sheets hung and torqued. Nobody held the other end.",
+      "finishLabel": "Walk it in by hand",
+      "bindsLabel": "Binds",
+      "levelLabel": "Level",
+      "pullsLabel": "{have} / {need} pulls",
+      "rackLabel": "Plate rack",
+      "hoistLabel": "1/2 ton chain hoist",
+      "stateLabels": {
+        "racked": "On the rack",
+        "slung": "On the hook",
+        "set": "Pinned",
+        "torqued": "Torqued"
+      },
+      "controls": {
+        "left": "Trolley left",
+        "right": "Trolley right",
+        "up": "Chain up",
+        "down": "Chain down"
+      },
+      "gate": {
+        "heading": "It pins when all three are lit",
+        "aligned": "Aligned",
+        "level": "Level",
+        "still": "Still",
+        "lit": "lit",
+        "out": "out"
+      },
+      "tolerance": {
+        "distance": 9,
+        "speed": 26,
+        "angle": 0.07
+      },
+      "physics": {
+        "trolleySpeed": 132,
+        "trolleyAccel": 430,
+        "chainSpeed": 64,
+        "gravity": 900,
+        "damping": 1.05
+      },
+      "torque": {
+        "pulls": 2,
+        "limit": 1.5
+      },
+      "plates": [
+        {
+          "id": "cab",
+          "label": "Cab side sheet",
+          "zone": "cab",
+          "bolts": 4
+        },
+        {
+          "id": "engine",
+          "label": "Engine side sheet",
+          "zone": "engine",
+          "bolts": 6
+        },
+        {
+          "id": "roof",
+          "label": "Roof sheet",
+          "zone": "roof",
+          "bolts": 8
+        }
+      ]
+    },
+    "hood": {
+      "label": "Welding hood",
+      "upLabel": "Hood is up",
+      "downLabel": "Hood is down",
+      "toggleLabel": "Flip the hood (F)",
+      "note": "Study the seam shape and line the rod up at the start mark with the hood up. Flip the hood down, then trace the joint from memory.",
+      "blindNote": "Struck with the hood up. You cannot see the seam and the bead is going down blind.",
+      "darkNote": "Hood down. It is black in there until the arc lights on the groove.",
+      "offSeamNote": "Off the groove — steer back onto the seam or flip the hood (F) to check your mark.",
+      "blindQuality": 0.35
+    },
+    "keys": {
+      "strip": [
+        {
+          "key": "Click",
+          "does": "A bolt, then an open hole"
+        },
+        {
+          "key": "R",
+          "does": "Reset bolts"
+        }
+      ],
+      "hoist": [
+        {
+          "key": "A / D",
+          "does": "Trolley"
+        },
+        {
+          "key": "W / S",
+          "does": "Chain"
+        },
+        {
+          "key": "Space",
+          "does": "Pin it",
+          "when": "ready"
+        }
+      ],
+      "bolt": [
+        {
+          "key": "1-{bolts}",
+          "does": "Pull that bolt"
+        },
+        {
+          "key": "Click",
+          "does": "Pull a bolt"
+        }
+      ],
+      "weld": [
+        {
+          "key": "F",
+          "does": "Flip the hood"
+        },
+        {
+          "key": "Right-click",
+          "does": "Flip the hood"
+        },
+        {
+          "key": "Hold",
+          "does": "Follow the seam"
+        }
+      ],
+      "pour": [
+        {
+          "key": "Hold",
+          "does": "Pour the mix"
+        },
+        {
+          "key": "Click",
+          "does": "One bag"
+        }
+      ],
+      "board": [
+        {
+          "key": "Arrows",
+          "does": "Move"
+        },
+        {
+          "key": "Space",
+          "does": "Cross off, land, lift"
+        },
+        {
+          "key": "X",
+          "does": "Cross off"
+        },
+        {
+          "key": "Right-click",
+          "does": "Cross off"
+        }
+      ]
+    },
+    "wiring": {
+      "heading": "Junction board",
+      "unit": "circuits",
+      "title": "Junction box · 12 V · seven circuits",
+      "legend": "Circuits",
+      "rules": [
+        "One lug on every circuit. A circuit is one colour.",
+        "One lug in every row and in every column.",
+        "No two lugs on terminals that touch, corners included. They arc.",
+        "Click a terminal once to cross it off, again to land the lug, again to lift it. A right-click only crosses a terminal or clears the cross."
+      ],
+      "note": "Seven circuits, seven lugs. Nothing on this board needs arithmetic.",
+      "shortNote": {
+        "row": "Row {row} already has a lug at {other}. It arced and took a fuse.",
+        "col": "Column {col} already has a lug at {other}. It arced and took a fuse.",
+        "circuit": "{circuit} is already landed at {other}. It arced and took a fuse.",
+        "touch": "{cell} touches the lug at {other}. It arced and took a fuse."
+      },
+      "deadNote": "{unit} has no terminal left to land on. Lift a lug.",
+      "doneNote": "All seven circuits live. The monitors are warming up.",
+      "hintLabel": "Trace it out",
+      "resetLabel": "Pull every lug",
+      "boardLabel": "Open the box",
+      "camerasLabel": "Back to the cameras",
+      "hints": {
+        "wrong": "The lug at {cell} cannot stay there. Lifted it.",
+        "badmark": "{cell} was crossed off, and it is needed. Cleared it.",
+        "single": "{unit} has one terminal left, {cell}. Landed it.",
+        "confined": "{unit} only fits inside {line}. The rest of {line} is crossed off.",
+        "starved": "A lug on {cell} would leave {unit} with nowhere to go. Crossed off.",
+        "counted": "{circuits} use up {lines} between them. The rest of those is crossed off.",
+        "given": "Traced it with the meter: {cell}. Landed it."
+      },
+      "unitNames": {
+        "row": "Row {n}",
+        "col": "Column {n}",
+        "circuit": "{label}",
+        "rows": "rows {list}",
+        "cols": "columns {list}"
+      },
+      "fusesLabel": "Fuses blown",
+      "hintsLabel": "Traced",
+      "closedLabel": "All circuits live",
+      "circuits": {
+        "front": {
+          "label": "Front camera",
+          "tag": "1",
+          "color": "#d6483f",
+          "port": "front"
+        },
+        "left": {
+          "label": "Left camera",
+          "tag": "2",
+          "color": "#e2b93b",
+          "port": "left"
+        },
+        "right": {
+          "label": "Right camera",
+          "tag": "3",
+          "color": "#4fa565",
+          "port": "right"
+        },
+        "rear": {
+          "label": "Rear camera",
+          "tag": "4",
+          "color": "#4a86c8",
+          "port": "rear"
+        },
+        "relay": {
+          "label": "Monitor relay",
+          "tag": "R",
+          "color": "#d9dde0"
+        },
+        "fan": {
+          "label": "Cab fan",
+          "tag": "F",
+          "color": "#e07f33"
+        },
+        "air": {
+          "label": "Air nozzles",
+          "tag": "A",
+          "color": "#9a6cc4"
+        }
+      },
+      "boards": {
+        "crawler": {
+          "rows": ["AAABBBB", "AAAABBB", "AACBBBC", "DDCCCCC", "DCCEEEF", "DCCEEGF", "DDEEEGF"],
+          "circuits": { "A": "front", "B": "relay", "C": "left", "D": "fan", "E": "right", "F": "air", "G": "rear" }
+        },
+        "wheelLoader": {
+          "rows": ["AAABBCD", "AAABBCD", "AAAEEED", "AAEEEEE", "AFFFEEE", "FFFFGGE", "FFFGGGG"],
+          "circuits": { "A": "relay", "B": "front", "C": "air", "D": "right", "E": "left", "F": "rear", "G": "fan" }
+        },
+        "backhoe": {
+          "rows": ["AAABCCC", "AAABBBC", "AAABBBC", "DAABEFC", "DDEGEFC", "DDEGEEC", "DDEEEEE"],
+          "circuits": { "A": "left", "B": "front", "C": "relay", "D": "rear", "E": "right", "F": "air", "G": "fan" }
+        }
+      }
+    },
+    "mainViewLabel": "Main view",
+    "cameraTypeLabel": "Camera type",
+    "defaultCameraType": "standard",
+    "cameraTypes": {
+      "standard": {
+        "label": "Standard",
+        "lens": "#8cbdbe",
+        "screen": [
+          132,
+          207,
+          176
+        ]
+      },
+      "thermal": {
+        "label": "Thermal",
+        "lens": "#d293b1",
+        "screen": [
+          247,
+          145,
+          98
+        ]
+      },
+      "low_light": {
+        "label": "Low-light",
+        "lens": "#a4b18a",
+        "screen": [
+          182,
+          219,
+          111
+        ]
+      }
+    },
+    "montage": {
+      "eyebrow": "LOT 14B · BAY 2 · OVERNIGHT",
+      "skipLabel": "Skip to daylight →",
+      "hint": "Click or press any key · Esc to skip",
+      "shots": [
+        {
+          "file": "noir_03_montage_hoist.png",
+          "label": "01 / 03 · CHAIN HOIST",
+          "caption": "Half-inch plate on the chain hoist. Measure twice. Tack the top-left corner first."
+        },
+        {
+          "file": "noir_04_montage_closeup.png",
+          "label": "02 / 03 · 220V ARC",
+          "caption": "Fourteen sheets, forty-two bags between them. A quiet bead all the way down the seam."
+        },
+        {
+          "file": "noir_05_montage_rollout.png",
+          "label": "03 / 03 · BAY 2",
+          "caption": "Monitors warm. Air nozzles clear. The bay door goes up into the morning."
+        }
+      ]
+    },
+    "friends": {
+      "heading": "Friends still returning calls",
+      "remainingLabel": "{left} / {total}",
+      "buttonTemplate": "Call {name} ({role})",
+      "eyebrowTemplate": "FAVOR CALLED IN · {role}",
+      "lostLine": "FRIENDSHIP LOST: {fullName} · {left} OF {total} REMAINING",
+      "dismissLabel": "Let the side door shut",
+      "soloBonusLabel": "Built solo · all {total} friendships intact",
+      "soloWeldBonus": 0.08,
+      "bailedWeldQuality": 0.85,
+      "roster": [
+        {
+          "stage": "strip",
+          "id": "walt",
+          "name": "Walt",
+          "fullName": "Walt Crandall",
+          "role": "Auto Body",
+          "doneTag": "Walt won't pick up anymore",
+          "look": { "skin": "#dfb08e", "hair": "#7e766c", "shirt": "#486b58", "cap": "#a84434", "glasses": false, "mustache": true },
+          "lines": [
+            "Walt steps through the side door with his socket rail and stops beside the pallet of half-inch plate. He looks at the torch, looks at the factory trim piled by the lift, and lowers his voice.",
+            "\"Harv… what the hell is going on in here?\"",
+            "He backs the last three bolts out without saying another word, wipes his wrench on his shirt, and backs toward the side door. \"Whatever you're planning, man, don't do this. I can't stand with you on this one. Don't call me for Thursday league.\""
+          ]
+        },
+        {
+          "stage": "hang",
+          "id": "hank",
+          "name": "Hank",
+          "fullName": "Hank Dobbins",
+          "role": "Millwright",
+          "doneTag": "Hank isn't returning calls",
+          "look": { "skin": "#d69e78", "hair": "#4f3e2e", "shirt": "#5d6e84", "cap": "#c89d3e", "glasses": false, "mustache": false },
+          "lines": [
+            "Hank tests the chain pendant, taps a knuckle against the double-wall skirt, and listens to the dead thud of half-inch steel. The color goes right out of his face.",
+            "\"Harv, what the hell is going on? Why are you sheathing the whole cab like a bank vault?\"",
+            "He dogs the remaining sheets down so nobody gets crushed under a crooked pick, then sets his gloves on the bench and steps out into the alley. \"Whatever the hell you're planning, man, don't do this. We're done, Harv.\""
+          ]
+        },
+        {
+          "stage": "weld",
+          "id": "dunmore",
+          "name": "Ray Dunmore",
+          "fullName": "Ray Dunmore",
+          "role": "Master Welder",
+          "doneTag": "Dunmore locked his bay",
+          "look": { "skin": "#d9a47e", "hair": "#8b847a", "shirt": "#6b4338", "cap": null, "glasses": false, "mustache": true },
+          "lines": [
+            "Ray flips his welding hood up mid-seam and notices there is no outside door handle welded onto the cab hatch—just a one-way bolt from the inside.",
+            "\"Jesus Christ, Harv… what the hell is going on?\"",
+            "He lays clean stringers down the rest of the joint with shaking hands because he cannot leave an unfinished bead on a friend's machine, then unhooks his stinger. \"Whatever you're planning, man, please don't do this. I can't stand with you on this one, Harv.\""
+          ]
+        },
+        {
+          "stage": "pour",
+          "id": "curtis",
+          "name": "Curtis",
+          "fullName": "Curtis Miller",
+          "role": "Mason",
+          "doneTag": "Curtis crossed the street",
+          "look": { "skin": "#e2b594", "hair": "#685038", "shirt": "#7a6345", "cap": "#3a5a42", "glasses": true, "mustache": false },
+          "lines": [
+            "Curtis shines a flashlight down the two-inch gap between the welded plates and counts the forty-two bags stacked against the cinder block.",
+            "\"Harv… why are we pouring solid concrete inside a tractor? What the hell is going on?\"",
+            "He empties the last chute load into the trough, washes the trowel at the slop sink in complete silence, and heads straight for his pickup. \"Whatever the hell you're planning, man, don't do this. I can't be part of this.\""
+          ]
+        },
+        {
+          "stage": "wire",
+          "id": "vern",
+          "name": "Vern",
+          "fullName": "Vern Halvorsen",
+          "role": "Wiring Expert",
+          "doneTag": "Vern changed his number",
+          "look": { "skin": "#dbb090", "hair": "#a8a49c", "shirt": "#3c5472", "cap": null, "glasses": true, "mustache": true },
+          "lines": [
+            "Vern traces the shielded cable harness from four armored exterior camera ports to four interior monitors—and a bank of air nozzles aimed to blow dust off the lenses.",
+            "\"Four cameras, zero windows, and compressed-air wipers inside the steel. Harv… what the hell is going on?\"",
+            "He seats the last brass lugs onto the terminal block so nothing shorts in the dark, locks his meter back in its case, and lets himself out the side door. \"Whatever the hell you're planning, man, don't do this. I can't stand with you on this one. Lose my number.\""
+          ]
+        }
+      ]
+    },
+    "doorCutscene": {
+      "eyebrow": "LOT 14B · BAY 2 · 06:14 AM",
+      "line": "The door is up. The street is quiet.",
+      "soloTag": "BUILT SOLO · ALL {total} FRIENDSHIPS INTACT",
+      "friendsLostTag": "{n} FRIENDSHIP LEFT BEHIND",
+      "friendsLostPluralTag": "{n} FRIENDSHIPS LEFT BEHIND",
+      "skipLabel": "Skip to daylight →",
+      "hint": "Click or press Esc to skip"
+    }
+  }
+}

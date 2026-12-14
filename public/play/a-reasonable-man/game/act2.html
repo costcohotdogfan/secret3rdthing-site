@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script data-s3t-gate-guard>/* Secret 3rd Thing playtester gate (tools/sync_arm_build.mjs) */(function(){var k="s3t_arm_playtester_v1",g="/play/a-reasonable-man/",readable=false,pass=false;["localStorage","sessionStorage"].forEach(function(n){try{var s=window[n],d=JSON.parse(s.getItem(k)||"null");readable=true;if(d&&d.v===1)pass=true}catch(e){}});if(pass||!readable)return;try{window.stop()}catch(e){}try{window.top.location.replace(g)}catch(e){window.location.replace(g)}})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Reasonable Man — Act 2</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="stylesheet" href="src/styles.css">
+  <link rel="stylesheet" href="src/act2/act2.css">
+  <link rel="stylesheet" href="src/act2/room.css">
+  <link rel="stylesheet" href="src/act2/panels.css">
+  <link rel="stylesheet" href="src/act2/workshop.css">
+</head>
+<body class="act2">
+  <div id="app" class="desktop act2-desktop">
+    <!-- LEFT PANE: Lot 14B Compound Map (top) + King's Quest-style room (middle) + narration / choices (bottom) -->
+    <section class="pane pane-left" aria-label="House and shop">
+      <div class="win98-window compound-window">
+        <div class="win98-titlebar">
+          <span class="title-text">Lot 14B Compound — 14B Mill Rd, Alder Bend</span>
+          <span id="compound-loc-badge" class="clock-badge">At: Residence</span>
+        </div>
+        <div id="compound-map" class="compound-map" aria-label="Lot 14B compound map"></div>
+      </div>
+
+      <div class="win98-window room-window">
+        <div class="win98-titlebar">
+          <span id="room-titlebar" class="title-text">Residence</span>
+          <span id="clock-badge" class="clock-badge">Day 3 · 6:30 PM</span>
+        </div>
+        <!-- RoomView mounts here (src/act2/room.js) -->
+        <div id="room-container" class="room-container"></div>
+      </div>
+
+      <div class="win98-window narration-window">
+        <div class="narration-body">
+          <div class="clerk-header">
+            <strong id="narration-speaker"></strong>
+            <span id="cash-badge" class="clerk-role"></span>
+          </div>
+          <p id="narration-text" class="clerk-speech narration-text"></p>
+          <div id="narration-choices" class="dialogue-choices hidden" role="group" aria-label="What do you do"></div>
+          <div id="narration-outcome" class="outcome-strip hidden"></div>
+          <div id="marks-strip" class="marks-strip hidden" aria-label="Kept from odd jobs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANE: CalcPro 98, same workbook, now with a live Materials tab -->
+    <section class="pane pane-right" aria-label="Materials spreadsheet">
+      <div class="win98-window sheet-window">
+        <div class="win98-titlebar sheet-titlebar">
+          <span id="sheet-window-title" class="title-text">CalcPro 98 — sewer_hookup_tracking.xls</span>
+          <div class="win98-controls" aria-hidden="true">
+            <span>_</span><span>□</span><span>×</span>
+          </div>
+        </div>
+        <div class="sheet-menubar" aria-hidden="true">
+          <span><u>F</u>ile</span>
+          <span><u>E</u>dit</span>
+          <span><u>V</u>iew</span>
+          <span><u>I</u>nsert</span>
+          <span><u>F</u>ormat</span>
+          <span><u>T</u>ools</span>
+          <span><u>D</u>ata</span>
+          <span><u>H</u>elp</span>
+        </div>
+        <div class="sheet-toolbar">
+          <span class="tb-group">
+            <span class="tb-btn" aria-hidden="true">New</span>
+            <span class="tb-btn" aria-hidden="true">Save</span>
+            <button id="btn-music" class="tb-btn tb-btn-interactive" type="button" title="Toggle synth soundtrack">Music: ON</button>
+            <button id="btn-town-map" class="tb-btn tb-btn-interactive" type="button" aria-pressed="false" title="Alder Bend Visitor &amp; Level Map (M)">Town Map</button>
+          </span>
+          <span class="tb-sep" aria-hidden="true"></span>
+          <span class="tb-meta" id="toolbar-left">Raised: $0.00</span>
+          <span class="tb-spacer"></span>
+          <span class="tb-meta tb-fees" id="toolbar-right">Cash: $0.00</span>
+        </div>
+        <div class="formula-bar">
+          <span id="cell-ref" class="cell-ref">A2</span>
+          <span class="fx-label">fx</span>
+          <input id="formula-input" class="formula-input" type="text" readonly value="" aria-label="Formula bar">
+        </div>
+
+        <div id="sheet-scroll" class="sheet-scroll">
+          <table id="sheet-table" class="sheet-table">
+            <thead id="sheet-head"></thead>
+            <tbody id="sheet-body"></tbody>
+          </table>
+        </div>
+
+        <div id="cutlist-action-bar" class="cutlist-action-bar hidden"></div>
+
+        <div class="sheet-tabs-bar">
+          <div id="sheet-tabs" class="sheet-tabs" role="tablist"></div>
+          <div class="sheet-tab-filler"></div>
+        </div>
+
+        <div class="sheet-statusbar">
+          <span id="status-left" class="status-cell status-grow">Ready</span>
+          <span id="status-mid" class="status-cell"></span>
+          <span id="status-right" class="status-cell"></span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating late-90s windows. FundView and SupplierView mount here and show/hide themselves. -->
+  <div id="fund-window" class="act2-float hidden" aria-label="Greg's Stuff"></div>
+  <div id="supplier-window" class="act2-float hidden" aria-label="Call a supplier"></div>
+  <div id="town-map-window" class="act2-float win98-window town-map-window hidden" aria-label="Alder Bend Visitor and Level Map">
+    <div class="win98-titlebar">
+      <span class="title-text">Alder Bend Visitor &amp; Level Map — Marrow County</span>
+      <button id="btn-town-map-close" class="btn-98 float-close" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="town-map-body">
+      <img id="town-map-img" class="town-map-img" alt="Visitor tourism and level planning map of Alder Bend, Marrow County">
+    </div>
+    <div class="town-map-foot">
+      <span>Lot 14B (Mill Rd) · Five Municipal Offices · Main St Corridor</span>
+      <span>Press M or Esc to close</span>
+    </div>
+  </div>
+  <div id="gig-photo-overlay" class="gig-photo-overlay hidden" aria-label="Post-gig instant photo"></div>
+
+  <!-- The Bay 2 bench (src/act2/workshop.js builds it). Opens only from the button on the Cut List tab. -->
+  <section id="welding-montage" class="dozer-workshop" hidden aria-label="Bay 2 fabrication bench">
+    <div id="dozer-workshop" class="ws-frame"></div>
+  </section>
+
+  <div id="act-curtain" class="act-curtain" aria-hidden="true"></div>
+  <script type="module" src="src/act2/main.js"></script>
+</body>
+</html>

@@ -1,3 +1,4 @@
-# The synced Wolfepstein 3D build is stored byte for byte (tools/sync_we3d_build.mjs verifies every byte);
+# The synced Wolfepstein 3D and A Reasonable Man builds are stored byte for byte (sync scripts verify every byte);
 # no line-ending conversion, so what deploys is exactly what was verified.
 public/play/wolfepstein-3d/game/** -text
+public/play/a-reasonable-man/game/** -text

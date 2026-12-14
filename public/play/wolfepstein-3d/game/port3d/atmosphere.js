@@ -43,15 +43,15 @@ window.PortAtmosphere = (function () {
         light: {x: 71.5, y: 1.9, z: 6.5, color: 0xff2c1a, intensity: 14, range: 7.5}},
       {id: 'records_tunnel', rect: [30, 41, 34, 44], tight: .22, vig: .74, tint: [6, 18, 12],
         light: {x: 32.5, y: 1.9, z: 42.5, color: 0x6ec278, intensity: 8, range: 6}},
-      {id: 'yacht_corridor', rect: [121, 42, 138, 44], tight: .22, vig: .74, tint: [6, 14, 26],
-        light: {x: null, y: 2.0, z: 43.5, color: 0x6aa0dc, intensity: 12, range: 7.5}},
+      {id: 'yacht_corridor', rect: [121, 42, 138, 44], tight: .22, vig: .74, tint: [6, 14, 26], haze: .55,
+        light: {x: null, y: 2.2, z: 43.25, color: 0x69bee8, intensity: 13, range: 7.5}},
       {id: 'engine_room', rect: [139, 34, 150, 52], tight: .20, vig: .74, tint: [36, 12, 4],
         light: {x: 145, y: 2.0, z: 43.5, color: 0xff5a22, intensity: 18, range: 11}},
       // The galley is a room of its own (the Galley Overhaul, galleychef.js): warm, and framed as an arena. How tight
       // is the fight's to say: galleyChef.frame() is wide for the knife fight, a push-in for the Chef's entrance and fall.
-      {id: 'galley', rect: [130, 45, 137, 52], vig: .52, tint: [22, 12, 4],
+      {id: 'galley', rect: [130, 45, 137, 52], vig: .52, tint: [22, 12, 4], haze: .58,
         tight: () => { const g = window.Port3D && Port3D.galleyChef; return g && g.frame ? g.frame() : -.08; },
-        light: {x: 133.6, y: 2.1, z: 47.4, color: 0xffc27a, intensity: 12, range: 9.5}},
+        light: {x: 133.6, y: 2.35, z: 47.4, color: 0xffac61, intensity: 16, range: 8.5}},
       {id: 'crew_galley', rect: [121, 45, 138, 53], tight: .16, vig: .68, tint: [6, 12, 22],
         light: {x: 129, y: 1.9, z: 48.5, color: 0x7ba4d0, intensity: 10, range: 8}},
       {id: 'dock_office', rect: [66, 9, 76, 15], tight: .15, vig: .66, tint: [18, 12, 6], light: null},
@@ -59,15 +59,15 @@ window.PortAtmosphere = (function () {
         light: {x: 32.5, y: 2.0, z: 36, color: 0x76c878, intensity: 11, range: 9}},
       {id: 'fuel_depot', rect: [65, 22, 95, 42], tight: .12, vig: .64, tint: [22, 12, 4],
         light: {x: 78, y: 2.1, z: 32, color: 0xff8c2a, intensity: 14, range: 11}},
-      {id: 'yacht_salon', rect: [121, 34, 138, 41], tight: .08, vig: .56, tint: [20, 14, 4],
-        light: {x: 129.5, y: 2.0, z: 37.5, color: 0xffd27a, intensity: 16, range: 9.5}},
+      {id: 'yacht_salon', rect: [121, 34, 138, 41], tight: .08, vig: .56, tint: [20, 14, 4], haze: .62,
+        light: {x: 129.5, y: 2.35, z: 37.5, color: 0xffbc70, intensity: 21, range: 10}},
       {id: 'customs_exit', rect: [51, 45, 60, 53], tight: .06, vig: .58, tint: [4, 16, 18],
         light: {x: 59.2, y: 1.95, z: 49.5, color: 0x46e0d8, intensity: 11, range: 7.5}},
       {id: 'customs_shed', rect: [0, 44, 50, 54], tight: .06, vig: .58, tint: [0, 0, 0], light: null},
       {id: 'walkway', rect: [77, 12, 81, 22], tight: .06, vig: .60, tint: [0, 6, 14], light: null},
-      {id: 'sun_deck', rect: [122, 5, 150, 32], tight: -.12, vig: .46, tint: [0, 0, 0], light: null},
+      {id: 'sun_deck', rect: [122, 5, 150, 32], tight: -.12, vig: .46, tint: [3, 13, 29], haze: 1, light: null},
       {id: 'mast_yard', rect: [82, 3, 119, 19], tight: -.08, vig: .50, tint: [0, 0, 0], light: null},
-      {id: 'pier', rect: [61, 43, 120, 53], tight: -.10, vig: .48, tint: [0, 0, 0], light: null},
+      {id: 'pier', rect: [61, 43, 120, 53], tight: -.10, vig: .48, tint: [0, 0, 0], haze: 1, light: null},
     ];
     const inRect = ([x0, y0, x1, y1], x, z) => x >= x0 && z >= y0 && x < x1 + 1 && z < y1 + 1;
 
@@ -123,6 +123,23 @@ window.PortAtmosphere = (function () {
     addPool(89.5, 35.5, 2.6, 0xff9030, .20);
     // Yacht Salon champagne-gold pool over compass rug
     addPool(129.5, 37.5, 2.8, 0xffd98a, .24);
+    // One depth-tested mesh for light drifting in through the port-side portholes.
+    // Sample the bright half of the pool falloff at the glass and feather out towards the boards.
+    const shafts = new THREE.BufferGeometry(), vertices = [], uv = [], indices = [];
+    for (const z of [35.5, 36.5, 37.5, 39.5, 40.5]) {
+      const i = vertices.length / 3;
+      vertices.push(122.02, 1.42, z - .21, 122.02, 1.42, z + .21,
+                    126.4, .04, z + .21, 126.4, .04, z + 1.55);
+      uv.push(0, .5, 1, .5, 0, 0, 1, 0);
+      indices.push(i, i + 1, i + 2, i + 2, i + 1, i + 3);
+    }
+    shafts.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+    shafts.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    shafts.setIndex(indices);
+    const portLight = new THREE.Mesh(shafts, new THREE.MeshBasicMaterial({
+      map: radialTex, color: 0x80dcff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+    }));
+    root.add(portLight);
     // Yacht Corridor cool steel-blue pools + emissive ceiling strip housings
     const stripGeo = new THREE.BoxGeometry(.72, .055, .11);
     const stripMat = new THREE.MeshBasicMaterial({color: 0x7cbfff});
@@ -284,7 +301,7 @@ window.PortAtmosphere = (function () {
     // Runtime state
     let activeZone = null, tClock = 0, vigEl = null, vigKey = '';
     const baseVig = visuals && visuals.settings?.post?.vignette != null ? visuals.settings.post.vignette : .55;
-    let curVig = baseVig, curR = 0, curG = 0, curB = 0;
+    let curVig = baseVig, curR = 0, curG = 0, curB = 0, haze = 0;
 
     function resolveZone(x, z) {
       for (const zDef of ZONES) {
@@ -380,6 +397,12 @@ window.PortAtmosphere = (function () {
       const inBlackout = !!(visuals && visuals.blackout && player && visuals.blackout.inZone && visuals.blackout.inZone(player.x, player.y));
       const wantLight = active && SETTINGS.lighting && !inBlackout && activeZone && activeZone.light ? activeZone.light : null;
       const blend = 1 - Math.exp(-rdt * 4.5);
+      // Only the overhead world pass sees the sea mist. Leave RUDOLF and the veil alone.
+      const clear = !active || !SETTINGS.lighting || visuals?.blackout;
+      haze = clear ? 0 : haze + ((activeZone?.haze || 0) - haze) * blend;
+      portLight.visible = haze > .01;
+      portLight.material.opacity = .36 * haze;
+      if (cameraRig?.overhead) cameraRig.overhead.userData.haze = haze;
       if (wantLight) {
         const lx = wantLight.x == null && player ? Math.max(123, Math.min(137, player.x)) : wantLight.x;
         targetLightPos.set(lx, wantLight.y, wantLight.z);

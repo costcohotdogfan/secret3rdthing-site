@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
-# Raw Wolfepstein 3D playtest build: reached only through the email gate at /play/wolfepstein-3d/
+# Raw playtest builds: reached only through the email gates at /play/wolfepstein-3d/ and /play/a-reasonable-man/
 Disallow: /play/wolfepstein-3d/game/
+Disallow: /play/a-reasonable-man/game/
 
 Sitemap: https://secret3rdthing.co/sitemap-index.xml

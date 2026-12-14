@@ -10,7 +10,7 @@
 //
 //   T, or #tweens=off / =on      the switch (kept in this browser; off by default since 2026-11-16)
 //   PortTweens.SETTINGS          every number below, live
-//   PortTweens.status()          {manifest, total, loaded, failed}
+//   PortTweens.status()          {manifest, total, loaded, failed}  (all zero until the switch is first on: see load())
 //
 // No pack (assets/sprites_luke/tween/pack/tweens.js missing) or switch off: Luke's four
 // frames, exactly as task 180 drew them.
@@ -75,7 +75,13 @@ window.PortTweens = (function () {
     const tag = document.createElement('script'); tag.src = src; tag.async = true; tag.onerror = onerror; if (onload) tag.onload = onload;
     document.head.appendChild(tag);
   }
+  // Fetched only once the switch is on (2026-12-13): the pack is 40 MB and the switch has been off by default since
+  // 2026-11-16, so a visitor who never presses T no longer downloads it. Turned on mid-game, each sprite keeps Luke's four
+  // frames until its tween sheet is in (setFrameInner: no texture yet, the base frame), as it did while the pack was loading.
+  let asked = false;
   function load() {
+    if (asked) return;
+    asked = true;
     script(base + 'tweens.js', () => settled(status()), () => {
       manifest = window.SPRITE_TWEENS || null;
       if (!manifest) { settled(status()); return; }
@@ -89,7 +95,7 @@ window.PortTweens = (function () {
       for (const s of sheets.values()) script(base + s.file, () => { failed.push(s.key); settle(); });
     });
   }
-  load();
+  if (on) load();
 
   let toast = null, toastT = 0;
   function say(text) {
@@ -104,6 +110,7 @@ window.PortTweens = (function () {
   }
   function set(v, quiet) {
     on = !!v;
+    if (on) load();
     if (!quiet) { try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) { /* storage blocked */ } say(on ? 'SMOOTH SPRITES ON' : 'SMOOTH SPRITES OFF (LUKE\'S 4 FRAMES)'); }
   }
   window.addEventListener('keydown', e => {
@@ -381,6 +388,7 @@ window.PortTweens = (function () {
   }
   // for port3d/selftest.js
   async function selftest() {
+    load();   // (the pack is only fetched once the switch is on: the test wants it whatever the switch says)
     const st = await ready, M = manifest, bad = [];
     if (!M || !h) return {ok: false, detail: 'no tween pack (assets/sprites_luke/tween/pack/tweens.js) or not attached'};
     let frames = 0;

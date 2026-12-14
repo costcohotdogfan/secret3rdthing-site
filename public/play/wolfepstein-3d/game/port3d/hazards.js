@@ -310,7 +310,14 @@ window.PortHazards = (function () {
     }
 
     // ------------------------------------------------------------ drones
-    function addDrone(d) {
+    // Reserve the response beam at load too. Its first deployment must not add a shader variant.
+    function droneSpot(d) {
+      const spot = new THREE.SpotLight(0xffe0a0, 0, (d.range ?? DRONE.range) + 2, (d.half != null ? deg(d.half) : DRONE.half) + .15, .5, 1.1);
+      root.add(spot, spot.target);
+      return spot;
+    }
+    const responseSpot = def.lasers?.some(l => DECK2_LASER.routes[l.id]) ? droneSpot({}) : null;
+    function addDrone(d, spot = droneSpot(d)) {
       const points = d.points.map(([x, y]) => ({x: x + .5, y: y + .5}));
       const group = new THREE.Group(); root.add(group);
       const body = new THREE.Mesh(new THREE.BoxGeometry(.5, .16, .5), dark); group.add(body);
@@ -322,14 +329,17 @@ window.PortHazards = (function () {
       }
       const lamp = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6), plain(0xffe2a0)); lamp.position.set(.18, -.12, 0); group.add(lamp);
       const led = new THREE.Mesh(new THREE.SphereGeometry(.035, 6, 4), plain(0xff3030)); led.position.set(-.22, .1, 0); group.add(led);
-      const light = new THREE.SpotLight(0xffe0a0, 14, (d.range ?? DRONE.range) + 2, (d.half != null ? deg(d.half) : DRONE.half) + .15, .5, 1.1);
-      light.target = new THREE.Object3D(); root.add(light); root.add(light.target);
+      // The hit handlers also switch drone.light.visible. Keep that switch off the Three object.
+      const light = {
+        get visible() { return spot.intensity > 0; },
+        set visible(on) { spot.intensity = on ? 14 : 0; },
+      };
       const beam = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 12, 1, true), new THREE.MeshBasicMaterial({color: 0xffd37b, transparent: true, opacity: .1, depthWrite: false, side: THREE.DoubleSide}));
       beam.renderOrder = 3; root.add(beam);
       group.position.set(points[0].x, DRONE.height, points[0].y);
       const drone = {...d, points, x: points[0].x, y: points[0].y, h: DRONE.height, angle: 0, wp: 1, speed: d.speed ?? DRONE.speed,
         half: d.half != null ? deg(d.half) : DRONE.half, range: d.range ?? DRONE.range, catching: false, hold: 0, frozen: 0,
-        alive: true, falling: false, vy: 0, spin: 0, group, rotors, lamp, led, light, beam, cone: fan(0xffd37b), kind: 'drone', height: DRONE.height};
+        alive: true, falling: false, vy: 0, spin: 0, group, rotors, lamp, led, light, spot, beam, cone: fan(0xffd37b), kind: 'drone', height: DRONE.height};
       drones.push(drone);
       return drone;
     }
@@ -393,8 +403,8 @@ window.PortHazards = (function () {
       if (iced) return;
       // The spotlight: at the drone, aimed at the deck ahead; the beam cone drawn down to that spot.
       const ahead = d.range * .45, tx = d.x + Math.cos(d.angle) * ahead, ty = d.y + Math.sin(d.angle) * ahead;
-      d.light.position.set(d.x, d.h - .1, d.y); d.light.target.position.set(tx, 0, ty);
-      d.light.color.setHex(hot ? 0xff7a6a : 0xffe0a0);
+      d.spot.position.set(d.x, d.h - .1, d.y); d.spot.target.position.set(tx, 0, ty);
+      d.spot.color.setHex(hot ? 0xff7a6a : 0xffe0a0);
       const mid = new THREE.Vector3((d.x + tx) / 2, d.h / 2, (d.y + ty) / 2), dir = new THREE.Vector3(tx - d.x, -d.h, ty - d.y), len = dir.length();
       d.beam.position.copy(mid); d.beam.scale.set(ahead * .75, len, ahead * .75);
       d.beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir.normalize());
@@ -454,7 +464,7 @@ window.PortHazards = (function () {
         const points = route.map(([x, y]) => ({x: x + .5, y: y + .5}));
         Object.assign(responseDrone, {points, alive: true, x: points[0].x, y: points[0].y, wp: 1});
         drones.push(responseDrone);
-      } else responseDrone = addDrone({id: 'drone_deck2_response', points: route, speed: 2.05});
+      } else responseDrone = addDrone({id: 'drone_deck2_response', points: route, speed: 2.05}, responseSpot || undefined);
       const d = responseDrone;
       d.angle = Math.atan2(player.y - d.y, player.x - d.x);
       d.group.position.set(d.x, d.h, d.y);

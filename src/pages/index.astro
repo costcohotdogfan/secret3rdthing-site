@@ -206,8 +206,13 @@ const itemListSchema = {
                 </h3>
                 <p class="slate-desc">{item.description}</p>
                 {item.playableUrl && item.playableUrl !== item.pagePath && (
-                  <a href={item.playableUrl} class="slate-link" data-we3d-play-cta="slate">
-                    {WE3D_PLAY.ctaLabelShort} — playtester access →
+                  <a
+                    href={item.playableUrl}
+                    class="slate-link"
+                    data-we3d-play-cta={item.slug === 'wolfepstein-3d' ? 'slate' : undefined}
+                    data-arm-play-cta={item.slug === 'a-reasonable-man' ? 'slate' : undefined}
+                  >
+                    {item.playableLabel || `${WE3D_PLAY.ctaLabelShort} — playtester access →`}
                   </a>
                 )}
                 <a href={item.pagePath} class="slate-link">{item.actionLabel}</a>

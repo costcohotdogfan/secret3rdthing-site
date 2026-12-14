@@ -88,11 +88,36 @@ window.PortGamepad = (function () {
     if (!pushed && Math.hypot(look.x, look.z) < .01) look.x = look.z = 0;
   }
   function axis(n) { return Math.abs(n || 0) >= DEAD ? n : 0; }
-  function pad() {
-    const list = navigator.getGamepads?.() || [];
-    return list.find(p => p && p.connected && p.mapping === 'standard')
-      || list.find(p => p && p.connected && p.buttons && p.buttons.length >= 4) || null;
+  // A controller belongs to the window in front. Browsers go on handing its state to a page that is hidden or behind
+  // another window, so a game left open in a background tab played itself (and held the pad's Start, A and sticks down)
+  // while the player was in another game with the same controller. So a real pad is not read while this page is hidden
+  // or without the keyboard's focus: pad() answers null, and update() lets go of every key it held, as it does for a
+  // pad that was unplugged. Embedded (the site's iframe), the page around it having the focus still counts as in
+  // front: a click on the site's own buttons does not take the pad away. Another origin's page around it (a portal)
+  // cannot be asked, and there only this frame's own focus counts.
+  // Only the browser's own Gamepad objects are held to this. A stand-in (tools/test_gamepad.cjs's and selftest.js's
+  // plain objects, a headless run with no focus to speak of) is always read.
+  const real = p => typeof Gamepad === 'function' && p instanceof Gamepad;
+  function away() {
+    if (typeof document === 'undefined') return false;
+    if (document.hidden) return true;
+    if (typeof document.hasFocus !== 'function' || document.hasFocus()) return false;
+    try { if (window.top && window.top !== window && window.top.document.hasFocus()) return false; } catch (e) { /* another origin's page: not ours to ask */ }
+    return true;
   }
+  // Every pad this page may read right now (for the files that read buttons themselves: frontend.js's press-any-button,
+  // continue.js's A / B, galleychef.js's A).
+  function pads() {
+    let list = [];
+    try { list = [...(navigator.getGamepads?.() || [])].filter(Boolean); } catch (e) { list = []; }
+    if (!list.some(real) || !away()) return list;
+    return list.filter(p => !real(p));
+  }
+  const pick = list => list.find(p => p && p.connected && p.mapping === 'standard')
+    || list.find(p => p && p.connected && p.buttons && p.buttons.length >= 4) || null;
+  function pad() { return pick(pads()); }
+  // Plugged in, whether or not this page may read it right now (the CONTROLS button's "(CONNECT IT)").
+  function plugged() { try { return !!pick([...(navigator.getGamepads?.() || [])]); } catch (e) { return false; } }
   // The screen stays awake while the pad is the controls and one is connected: a pad's buttons and sticks don't count as
   // activity to the OS, so the display can dim and sleep mid-game. Asked for once (wakePending: a request in the air; wakeFailed:
   // no Wake Lock API here, or it said no, so it isn't asked again every frame) and let go when the pad is switched off or
@@ -120,9 +145,12 @@ window.PortGamepad = (function () {
     if (document.visibilityState === 'visible' && enabled && (lastPad || pad())) { wakeFailed = false; wakeAcquire(); }
   });
   function setEnabled(value) { enabled = !!value; if (!enabled) { release(); wakeRelease(); } }
+  let streamed = false;
   function update(dt, context) {
     const p = pad(); lastPad = p;
-    if (!enabled && p && (p.buttons.some(b => b && (b.pressed || b.value > .5)) || p.axes.slice(0, 2).some(a => Math.abs(a) > .6))) { enabled = true; context.onAuto?.(); }   // any button or a firm push, on any screen (#skip has no title screen; Jamie lost the pad there 2026-11-14)
+    const input = p && (!enabled || !streamed) && (p.buttons.some(b => b && (b.pressed || b.value > .5)) || p.axes.slice(0, 2).some(a => Math.abs(a) > .6));
+    if (input && !streamed && window.SpritePack?.stream) { window.SpritePack.stream(); streamed = true; }
+    if (!enabled && input) { enabled = true; context.onAuto?.(); }   // any button or a firm push, on any screen (#skip has no title screen; Jamie lost the pad there 2026-11-14)
     if (!enabled || !p) { wakeRelease(); release(); navDir = null; ctxWas = null; if (context.overhead) context.aim(null, null); return; }
     wakeAcquire();
     const down = i => !!(p.buttons[i]?.pressed || p.buttons[i]?.value > .5);
@@ -204,7 +232,8 @@ window.PortGamepad = (function () {
       for (const code of keys) if (HELD.has(code) && !pressed.has(code)) event('keydown', code, false, true);
     }
   }
-  return {update, setEnabled, get directionAim() { return directionAim && enabled && !!lastPad; }, get enabled() { return enabled; }, get connected() { return !!lastPad || !!pad(); }, HELD, REPEAT, LOOK,
+  return {update, setEnabled, get directionAim() { return directionAim && enabled && !!lastPad; }, get enabled() { return enabled; }, get connected() { return !!lastPad || plugged(); }, HELD, REPEAT, LOOK,
+    pads, get away() { return away(); },   // the pads this page may read now; true while a real pad is being left alone (hidden, or behind another window)
     MENU_REPEAT_DELAY, MENU_REPEAT_RATE,
     holds(code) { return keys.has(code); },   // the pad has this key down: a menu pacing the keyboard's own repeats leaves the pad's to the pad
     get stickAim() { return enabled && lastPad ? stickAim : null; },   // the sneak's right stick this frame: the way he faces (radians), or null (index.html holds him to it after the walk)

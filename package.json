@@ -10,7 +10,10 @@
     "check": "astro check",
     "we3d:check": "node tools/sync_we3d_build.mjs --check",
     "we3d:sync": "node tools/sync_we3d_build.mjs",
-    "we3d:verify": "node tools/verify_we3d_gate.mjs"
+    "we3d:verify": "node tools/verify_we3d_gate.mjs",
+    "arm:check": "node tools/sync_arm_build.mjs --check",
+    "arm:sync": "node tools/sync_arm_build.mjs",
+    "arm:verify": "node tools/verify_arm_gate.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.2.1",

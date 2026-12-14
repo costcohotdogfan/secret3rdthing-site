@@ -1,10 +1,10 @@
 {
   "tool": "tools/sync_we3d_build.mjs",
-  "syncedAt": "2026-12-12T19:07:48.658Z",
-  "files": 924,
-  "bytes": 287262626,
-  "builtAt": "2026-12-11T20:38:31.216Z",
-  "sourceCommit": "ecf1fed",
+  "syncedAt": "2026-12-14T00:39:23.627Z",
+  "files": 918,
+  "bytes": 220186553,
+  "builtAt": "2026-12-13T23:16:20.905Z",
+  "sourceCommit": "722f1d3",
   "sourceUncommittedFiles": 1,
   "gateGuard": {
     "unlockKey": "s3t_we3d_playtester_v1",

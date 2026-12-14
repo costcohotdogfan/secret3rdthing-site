@@ -2,6 +2,8 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import EarlyAccessForm from '../../../components/EarlyAccessForm.astro';
 import {
+  ARM_PLAY,
+  ARM_PLAYABLE_LIVE,
   GAMES_LIVE,
   LINKS,
   REASONABLE_MAN_FAQ,
@@ -36,8 +38,15 @@ const gameSchema = {
     '@type': 'Offer',
     price: '0',
     priceCurrency: 'USD',
-    description: 'Act 1 browser prototype dropping soon',
-    ...(itchUrl ? { url: itchUrl } : {}),
+    ...(ARM_PLAYABLE_LIVE
+      ? {
+          description: 'Free Acts 1–3 browser playtest with early-release playtester email sign-up',
+          url: `${STUDIO.url}${ARM_PLAY.path}`,
+        }
+      : {
+          description: 'Act 1 browser prototype dropping soon',
+          ...(itchUrl ? { url: itchUrl } : {}),
+        }),
   },
 };
 
@@ -93,19 +102,26 @@ const breadcrumbSchema = {
 
       <section class="intro-head">
         <div>
-          <p class="eyebrow">Bureaucracy Simulator &amp; Spreadsheet RPG · Act 1 Prototype</p>
+          <p class="eyebrow">
+            Bureaucracy Simulator &amp; Spreadsheet RPG · {ARM_PLAYABLE_LIVE ? 'Acts 1–3 Playtest' : 'Act 1 Prototype'}
+          </p>
           <h1 class="title">A Reasonable Man</h1>
           <p class="lead">
             You run a small auto body shop (<em>Lot 14B</em>) in Alder Bend, Marrow County. All you need is one 22-foot commercial sewer hookup approved. You will never get it approved.
           </p>
         </div>
         <div class="intro-actions">
+          {ARM_PLAYABLE_LIVE && (
+            <a href={ARM_PLAY.path} class="cta-primary" data-arm-play-cta="game_page">
+              {ARM_PLAY.ctaLabel}
+            </a>
+          )}
           {itchUrl && (
             <a
               href={itchUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="cta-primary"
+              class={ARM_PLAYABLE_LIVE ? 'cta-secondary' : 'cta-primary'}
               onclick="window.S3T_ATTRIBUTION?.trackItchClick('reasonable_man_page')"
             >
               Follow on itch.io
@@ -125,17 +141,26 @@ const breadcrumbSchema = {
         </div>
       </section>
 
-      <section class="preview-bezel" aria-label="A Reasonable Man Act 1 screenshot preview">
+      <section class="preview-bezel" aria-label="A Reasonable Man Acts 1–3 screenshot preview">
         <div class="preview-media">
           <img
             src="/media/reasonable-man-preview.png"
-            alt="A Reasonable Man municipal parcel map, Sanitation window counter, and CalcPro 98 tracking spreadsheet"
+            alt="A Reasonable Man Alder Bend municipal parcel map, Public Records counter, and CalcPro 98 spreadsheet"
             fetchpriority="high"
           />
         </div>
         <div class="preview-bar">
-          <span><strong>Act 1 Prototype · Dropping Soon</strong> — Click municipal parcels, juggle opening hours, and track stamps in CalcPro 98.</span>
-          <a href="#early-access">Get drop alert ↓</a>
+          {ARM_PLAYABLE_LIVE ? (
+            <>
+              <span><strong>Early Playtest Live · Acts 1–3</strong> — Click municipal parcels, track stamps in CalcPro 98, build in Bay 2, and roll onto Main Street.</span>
+              <a href={ARM_PLAY.path} data-arm-play-cta="preview_bar">Play in browser →</a>
+            </>
+          ) : (
+            <>
+              <span><strong>Act 1 Prototype · Dropping Soon</strong> — Click municipal parcels, juggle opening hours, and track stamps in CalcPro 98.</span>
+              <a href="#early-access">Get drop alert ↓</a>
+            </>
+          )}
         </div>
       </section>
 
@@ -150,7 +175,11 @@ const breadcrumbSchema = {
         </div>
 
         <div class="form-box">
-          <h3 class="form-title">Get Notified When Act 1 &amp; Acts 2–3 Drop</h3>
+          <h3 class="form-title">
+            {ARM_PLAYABLE_LIVE
+              ? 'Get Build Updates for A Reasonable Man & Studio Drops'
+              : 'Get Notified When Act 1 & Acts 2–3 Drop'}
+          </h3>
           <EarlyAccessForm
             label={SIGNUP.label}
             buttonLabel={SIGNUP.buttonLabel}
@@ -175,6 +204,11 @@ const breadcrumbSchema = {
             <article class="faq-card">
               <h3>{item.question}</h3>
               <p>{item.answer}</p>
+              {item.link && (
+                <a href={item.link.href} class="faq-link" data-arm-play-cta="faq">
+                  {item.link.label}
+                </a>
+              )}
             </article>
           ))}
         </div>
@@ -466,6 +500,14 @@ const breadcrumbSchema = {
     font-size: 14px;
     line-height: 1.48;
     color: var(--ink-muted);
+  }
+
+  .faq-link {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
   }
 
   .crosslink {

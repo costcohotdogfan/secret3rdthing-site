@@ -1,0 +1,131 @@
+{
+  "townName": "Alder Bend",
+  "countyName": "Marrow County",
+  "mapVersion": 1,
+  "sharedActs": [1, 3],
+  "bounds": { "width": 1000, "height": 620, "unit": "meters_scaled" },
+  "creek": {
+    "name": "Alder Creek",
+    "points": [
+      [0, 580], [180, 565], [370, 592], [580, 572], [790, 588], [1000, 560]
+    ]
+  },
+  "roads": [
+    { "id": "main_st", "name": "MAIN ST", "orientation": "h", "x": 20, "y": 255, "w": 960, "h": 34 },
+    { "id": "cedar_ave", "name": "CEDAR AVE", "orientation": "h", "x": 20, "y": 430, "w": 960, "h": 24 },
+    { "id": "north_rd", "name": "COUNTY LINE RD", "orientation": "h", "x": 20, "y": 72, "w": 960, "h": 22 },
+    { "id": "mill_rd", "name": "MILL RD", "orientation": "v", "x": 205, "y": 72, "w": 26, "h": 478 },
+    { "id": "second_st", "name": "2ND ST", "orientation": "v", "x": 432, "y": 72, "w": 24, "h": 478 },
+    { "id": "third_st", "name": "3RD ST", "orientation": "v", "x": 670, "y": 72, "w": 24, "h": 478 }
+  ],
+  "sewerMain": {
+    "label": "MUNICIPAL 12\" SEWER MAIN (ACTIVE)",
+    "points": [[218, 94], [218, 540]],
+    "shopStub": {
+      "from": [185, 366],
+      "to": [218, 366],
+      "lengthFeet": 22,
+      "status": "UNAPPROVED"
+    }
+  },
+  "parcels": [
+    {
+      "id": "parcel_concrete",
+      "lotCode": "LOT 12A",
+      "name": "Marrow Ready-Mix Concrete",
+      "shortName": "Ready-Mix",
+      "kind": "industrial",
+      "x": 54, "y": 116, "w": 132, "h": 116,
+      "sewerNote": "Hookup Approved (1991)",
+      "act3": { "material": "steel_silo", "integrity": 260, "destroysInto": "rubble_concrete" }
+    },
+    {
+      "id": "parcel_planning",
+      "lotCode": "LOT 01",
+      "name": "Planning & Zoning Annex",
+      "shortName": "Planning",
+      "kind": "office",
+      "officeId": "planning",
+      "x": 248, "y": 116, "w": 166, "h": 116,
+      "act3": { "material": "cinderblock", "integrity": 140, "destroysInto": "rubble_block" }
+    },
+    {
+      "id": "parcel_sanitation",
+      "lotCode": "LOT 02",
+      "name": "Sanitation & Sewer Board",
+      "shortName": "Sanitation",
+      "kind": "office",
+      "officeId": "sanitation",
+      "x": 474, "y": 116, "w": 176, "h": 116,
+      "act3": { "material": "brick", "integrity": 160, "destroysInto": "rubble_brick" }
+    },
+    {
+      "id": "parcel_assessor",
+      "lotCode": "LOT 03",
+      "name": "County Assessor's Office",
+      "shortName": "Assessor",
+      "kind": "office",
+      "officeId": "assessor",
+      "x": 714, "y": 116, "w": 224, "h": 116,
+      "act3": { "material": "limestone", "integrity": 200, "destroysInto": "rubble_stone" }
+    },
+    {
+      "id": "parcel_shop",
+      "lotCode": "LOT 14B",
+      "name": "Auto Body Shop",
+      "shortName": "YOUR SHOP (14B)",
+      "kind": "shop",
+      "x": 54, "y": 310, "w": 132, "h": 104,
+      "sewerNote": "22 ft from main — UNAPPROVED",
+      "act3": { "material": "corrugated_steel", "integrity": 999, "destroysInto": "none" }
+    },
+    {
+      "id": "parcel_records",
+      "lotCode": "LOT 04",
+      "name": "Public Records & Seals",
+      "shortName": "Records",
+      "kind": "office",
+      "officeId": "records",
+      "x": 248, "y": 310, "w": 166, "h": 104,
+      "act3": { "material": "masonry", "integrity": 180, "destroysInto": "rubble_masonry" }
+    },
+    {
+      "id": "parcel_treasurer",
+      "lotCode": "LOT 05",
+      "name": "Treasurer & Fee Counter",
+      "shortName": "Treasurer",
+      "kind": "office",
+      "officeId": "treasurer",
+      "x": 474, "y": 310, "w": 176, "h": 104,
+      "act3": { "material": "reinforced_concrete", "integrity": 220, "destroysInto": "rubble_concrete" }
+    },
+    {
+      "id": "parcel_gazebo",
+      "lotCode": "LOT 06",
+      "name": "Founders Gazebo & Flagpole",
+      "shortName": "Civic Green",
+      "kind": "civic",
+      "x": 714, "y": 310, "w": 224, "h": 104,
+      "act3": { "material": "timber", "integrity": 65, "destroysInto": "splinters" }
+    },
+    {
+      "id": "parcel_lot",
+      "lotCode": "LOT 08",
+      "name": "Municipal Permit Parking (2 Hr Max)",
+      "shortName": "Civic Parking",
+      "kind": "lot",
+      "x": 248, "y": 468, "w": 402, "h": 74,
+      "act3": { "material": "asphalt", "integrity": 40, "destroysInto": "cracked_asphalt" }
+    },
+    {
+      "id": "parcel_salvage",
+      "lotCode": "LOT 19",
+      "name": "Tri-County Metal & Salvage",
+      "shortName": "Tri-County Metal",
+      "kind": "industrial",
+      "x": 714, "y": 468, "w": 224, "h": 74,
+      "act2Supplier": true,
+      "act3": { "material": "steel", "integrity": 190, "destroysInto": "scrap_metal" }
+    }
+  ]
+}

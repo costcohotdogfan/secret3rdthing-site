@@ -3,6 +3,8 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import TrailerStage from '../../../components/TrailerStage.astro';
 import EarlyAccessForm from '../../../components/EarlyAccessForm.astro';
 import {
+  ARM_PLAY,
+  ARM_PLAYABLE_LIVE,
   GAME,
   GAMES_LIVE,
   LINKS,
@@ -242,12 +244,16 @@ const breadcrumbSchema = {
 
       <section class="band crosslink" aria-label="Second game in active production">
         <div>
-          <p class="eyebrow">Also in Production · Secret 3rd Thing</p>
-          <h2>Preview A Reasonable Man (Act 1 Prototype)</h2>
-          <p>Our second satire game: a municipal bureaucracy &amp; CalcPro 98 spreadsheet RPG set in Alder Bend, Marrow County.</p>
+          <p class="eyebrow">Also from Secret 3rd Thing</p>
+          <h2>{ARM_PLAYABLE_LIVE ? 'Play A Reasonable Man (Acts 1–3 Playtest)' : 'Preview A Reasonable Man (Act 1 Prototype)'}</h2>
+          <p>Our second satire game: a municipal bureaucracy, CalcPro 98 spreadsheet RPG, Bay 2 garage builder, and Main Street finale set in Alder Bend, Marrow County.</p>
         </div>
-        <a href="/games/a-reasonable-man/" class="cta-primary">
-          Preview A Reasonable Man →
+        <a
+          href={ARM_PLAYABLE_LIVE ? ARM_PLAY.path : '/games/a-reasonable-man/'}
+          class="cta-primary"
+          data-arm-play-cta={ARM_PLAYABLE_LIVE ? 'we3d_crosslink' : undefined}
+        >
+          {ARM_PLAYABLE_LIVE ? `${ARM_PLAY.ctaLabel} →` : 'Preview A Reasonable Man →'}
         </a>
       </section>
     </main>

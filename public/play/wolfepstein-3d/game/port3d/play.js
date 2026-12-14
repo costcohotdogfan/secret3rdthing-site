@@ -613,14 +613,16 @@ window.PortPlay = (function () {
         if (alert || ALERT_BARKS.has(kind)) {   // no line: his one mark, if the moment has one
           speech = speech.filter(sp => sp.g !== g);
           const mark = BARK_MARK[kind];
-          if (mark && !g.bagged && getMode() === 'sneak') popup(g, mark[0], mark[1]);
+          if (mark && !g.bagged && !g.offstage && getMode() === 'sneak') popup(g, mark[0], mark[1]);
           continue;
         }
         const lines = all && all[kind] && all[kind][voiceOf(g)];
         if (!lines || !lines.length) continue;
         speech = speech.filter(sp => sp.g !== g);
         const n = Math.floor(Math.random() * lines.length);
-        if (!g.bagged) speech.push({g, text: lines[n], t: BARK_TIME});   // playtest 8 (06:09): the man in the sack is heard, not read
+        // playtest 8 (06:09): the man in the sack is heard, not read. And a man some set piece has off the stage
+        // (g.offstage: the galley's bench, a wave still below decks) is not there to be read over either.
+        if (!g.bagged && !g.offstage) speech.push({g, text: lines[n], t: BARK_TIME});
         // Playtest 7 (Jamie and Luke, reading a line and only then seeing it was the man in the sack: "We need the
         // muffled"): whatever he says from in there is heard through the burlap (sound.js WE.sackVoice: his take if
         // assets/audio/vo/sack_<voice>_<nn>_a.mp3 is recorded, lowpassed at 500 Hz; a muffled grunt until then).
@@ -964,7 +966,7 @@ window.PortPlay = (function () {
       ctx.font = `${Math.floor(fs * .75)}px monospace`;
       for (const sp of speech) {   // guard barks. Playtest 8: a bagged guard is heard (WE.sackVoice), never drawn
         if (mode !== 'sneak' && !sp.g.boss) continue;
-        if (sp.g.bagged) continue;
+        if (sp.g.bagged || sp.g.offstage) continue;   // (offstage: taken off the stage with a line half said; it does not hang over bare deck)
         const p = project(camera, sp.g.x, 2.1, sp.g.y, w, h), text = sp.text;
         const tw = Math.min(w - fs, ctx.measureText(text).width + fs);
         // Behind the camera, or wholly off screen: not drawn (as before). Partly on it: brought on, and off the minimap.

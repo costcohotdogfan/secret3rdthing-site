@@ -21,7 +21,7 @@
 //     boxes. 'all': the sheet is the whole chimney and only the glow is kept. useSheet(null) puts
 //     the placeholder back.
 //   chimney.usePack()
-//     checks SpritePack.item once the pack has loaded. On HTTP it also looks for loose PNGs in
+//     checks SpritePack.item once the pack has loaded. On HTTP with #looseart it also looks for loose PNGs in
 //     assets/sprites_luke/items. File launches use the packed atlas (tools/pack_sprites.py).
 //     Wave 3: only stockings auto-apply; a packed/loose whole-chimney image ('all') is NOT swapped onto a flat billboard,
 //     so the 3D brick chimney stays (Jamie: the billboard looked "2-dimensional in a 3-dimensional space"). Call
@@ -425,7 +425,7 @@ window.PortChimney = (function () {
         useSheet(c, {replace});
         return name;
       }
-      if (!sheet && !looseChecked && pack === window.SpritePack && /^https?:$/.test(location.protocol)) useLooseSprites();
+      if (window.WE_LOOSE_ART && !sheet && !looseChecked && pack === window.SpritePack && /^https?:$/.test(location.protocol)) useLooseSprites();
       return null;
     }
     if (window.SpritePack && SpritePack.ready) SpritePack.ready.then(() => { if (!sheet) usePack(); });

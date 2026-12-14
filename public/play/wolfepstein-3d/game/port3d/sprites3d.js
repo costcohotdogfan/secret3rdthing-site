@@ -846,7 +846,7 @@ window.PortSprites = (function () {
       }
       return true;
     }
-    function guardFrame(b, g, dt, realDt) {
+    function guardFrame(b, g, dt, realDt, drop) {
       const a = b.a, kind = b.kind;
       b.gait = null;   // (animFrame sets it for a walking boss: place() reads it)
       b.fpLive = null; b.u.spGlow.value = 0;   // (fpSpring sets both for a first-person merc)
@@ -865,8 +865,10 @@ window.PortSprites = (function () {
       a.strike = Math.max(0, a.strike - dt);
       if ((g.flinch || 0) > a.flinch + 1e-4) b.flash = S.light.flash;   // a fresh hit: white for a frame or two
       a.flinch = g.flinch || 0;
-      if (g.fpAnim && (!fold || g.fpAnim.iso) && animFrame(b, g, dt, walking, down)) return true;   // iso: his sheets in the overhead view too (the scene before his fight)
-      if (!fold && kind === 'mercenary' && fpFrame(b, g, dt, walking, down)) return true;
+      // The Drop also uses perspective, even behind Title. Its distant guards use
+      // the ordinary sheets. Only an actual room or fight should demand FP art.
+      if (!drop && g.fpAnim && (!fold || g.fpAnim.iso) && animFrame(b, g, dt, walking, down)) return true;   // iso: his sheets in the overhead view too (the scene before his fight)
+      if (!drop && !fold && kind === 'mercenary' && fpFrame(b, g, dt, walking, down)) return true;
       b.fpK = 1; b.fpBob = 0; b.u.spCell.value.y = S.baseline[kind] / 448;
       let sheet = 'walk', col = 0, lock = false;
       if (down) { sheet = 'action'; col = (g.koSpin || 0) > 0 ? 2 : 3; lock = true; a.strike = 0; }
@@ -1259,7 +1261,7 @@ window.PortSprites = (function () {
           }
           continue;
         }
-        const on = enabled && root.visible && kindReady(b.kind) && (b.kind === 'yachtmaster' ? bossFrame(b, g, dt, realDt) : guardFrame(b, g, dt, realDt));
+        const on = enabled && root.visible && kindReady(b.kind) && (b.kind === 'yachtmaster' ? bossFrame(b, g, dt, realDt) : guardFrame(b, g, dt, realDt, ctx.drop));
         b.mesh.visible = !!on; b.shadow.visible = !!on && root.scale.x > .5;
         // eyes in the dark: when blackout.js lights this guard's glints, and he's facing the camera
         const be = opts.blackout && opts.blackout.eyes && opts.blackout.eyes[i], lit = !!on && fold && !!be && !!b.eye && be.pair[0].visible && (b.a.row < 2 || b.a.row === 4);

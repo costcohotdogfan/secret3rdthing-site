@@ -83,7 +83,8 @@ window.PortContinue = (function () {
     if (!open) return;
     syncHint();
     if (!navigator.getGamepads) return;
-    const p = [...navigator.getGamepads()].find(Boolean), now = p ? (p.buttons[0] && p.buttons[0].pressed ? 1 : 0) + (p.buttons[1] && p.buttons[1].pressed ? 2 : 0) : 0;
+    // gamepad.js's list: not a real pad while the page is hidden or behind another window
+    const p = (window.PortGamepad && PortGamepad.pads ? PortGamepad.pads() : [...navigator.getGamepads()]).find(Boolean), now = p ? (p.buttons[0] && p.buttons[0].pressed ? 1 : 0) + (p.buttons[1] && p.buttons[1].pressed ? 2 : 0) : 0;
     if (now && !padWas) answer(now === 1);
     padWas = now;
   }, 60);

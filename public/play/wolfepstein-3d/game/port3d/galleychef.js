@@ -25,7 +25,7 @@
 //
 // Kept from the launch polish (2026-12-03): the solid range island and the flaming trick shot across it, the aim line,
 // the kitchen's air and noise, the Chef's synthesized voice, the receipt and its card, galley_chef_down /
-// galley_receipt_found, and the auto-upgrade to Luke's 4x8 sheets if assets/sprites_luke/characters/head_chef/
+// galley_receipt_found, and the #looseart preview of Luke's 4x8 sheets if assets/sprites_luke/characters/head_chef/
 // {walk,action}.png are ever dropped in.
 window.PortGalleyChef = (function () {
   'use strict';
@@ -1212,7 +1212,7 @@ window.PortGalleyChef = (function () {
     knife.add(makeBlade(0.36, 0.085));
     RA.fore.add(knife);
 
-    // Optional Luke 4x8 sprite billboard (auto-activates when head_chef/walk.png & action.png exist!)
+    // Preview both loose Chef sheets with #looseart on HTTP, or directly from disk.
     const spriteState = { ready: false, walkTex: null, actionTex: null, mesh: null };
     const base = window.WE_ASSET_BASE || '../';
     const loader = new THREE.TextureLoader();
@@ -1225,7 +1225,7 @@ window.PortGalleyChef = (function () {
         res(t);
       }, undefined, () => res(null));
     });
-    Promise.all([trySheet('walk.png'), trySheet('action.png')]).then(([wt, at]) => {
+    if (window.WE_LOOSE_ART || location.protocol === 'file:') Promise.all([trySheet('walk.png'), trySheet('action.png')]).then(([wt, at]) => {
       if (wt && at) {
         spriteState.walkTex = wt;
         spriteState.actionTex = at;
@@ -1873,6 +1873,13 @@ window.PortGalleyChef = (function () {
     if (world && world.addPropCollider) for (const name of Object.keys(FIX)) {
       const f = FIX[name];
       if (name !== 'range') fixtureColliders[name] = world.addPropCollider((f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2, f.x1 - f.x0, f.y1 - f.y0, f.h);
+    }
+    // And a guard's path goes round them too. stealth.js walks its men from tile centre to tile centre over the
+    // level's grid, where all of this room is open floor (extend() opened the old counter tiles), and nothing on that
+    // walk asks world.canOccupy: after the fight the men the bench gives back, and anyone who follows Santa in, went
+    // straight through the range and the counters. Stealth.fixtures is where a room says what stands on its floor.
+    if (window.Stealth && Array.isArray(Stealth.fixtures)) {
+      for (const name of Object.keys(FIX)) { const f = FIX[name]; Stealth.fixtures.push({ x0: f.x0, x1: f.x1, y0: f.y0, y1: f.y1, name: 'galley:' + name }); }
     }
     // What a point on the deck has over it: a fixture's top, or the deck itself. wood: a blade that comes down on it
     // point first stays in it. (The range is iron.)
@@ -2620,19 +2627,20 @@ window.PortGalleyChef = (function () {
     // right stick Santa faces the cursor, not the way he walks, and combat.js moves a body in tow only while he can
     // see the spot behind his back: with the cursor off to one side the body hangs on the jamb, out in the corridor,
     // still in his hand. Hidden where it lay it was on the wrong side of the shut door, where the corridor's patrol
-    // could still find it (stealth.js noticeBodies does not know `offstage`): a man down called over bare deck, the
-    // floor put on caution in the middle of the duel, and the win handing the body back out there. So nobody is on
-    // this bench outside the room.
-    // And a man on the bench says nothing. stealth.js's noise() still reaches a sleeping man (it passes over only the
-    // ones who are down), and the one thing it can make him do that shows is say his "?" line (huh() -> bark), which
-    // play.js draws over the spot where he is not: a steward's "Sir? This deck is closed." from nobody, at Santa's
-    // first roll near where he was put to sleep. That line has a cooldown of its own (stealth.js huhCooldown, which
-    // only runs down for a man who is awake): it is held at Infinity while he is seated and handed back with him.
+    // could still find it (stealth.js noticeBodies did not know `offstage` then): a man down called over bare deck,
+    // the floor put on caution in the middle of the duel, and the win handing the body back out there. So nobody is
+    // on this bench outside the room.
+    // And a man on the bench says nothing, finds nothing and is in nobody's hands. That is stealth.js's own rule now
+    // (the engine overhaul): its noise() and brawl() pass over a man who is dormant or offstage, so Santa's roll
+    // beside where he was put to sleep no longer has him say "Sir? This deck is closed." from nowhere; noticeBodies
+    // passes over a body that is offstage; canDrag (and canBag, which asks it) answers no for one, so F swings and V
+    // does nothing beside a hidden body; and play.js draws no line for a man who is off the stage. This file used to
+    // do each of those by hand (his "?" cooldown held at Infinity, the two Stealth functions wrapped).
     const seat = (g, offstage, dormant) => {
-      benchedGuards.push({ g, offstage, dormant, huh: Number.isFinite(g.huhCooldown) ? g.huhCooldown : 0 });
-      g.offstage = true; g.dormant = true; g.huhCooldown = Infinity;
+      benchedGuards.push({ g, offstage, dormant });
+      g.offstage = true; g.dormant = true;
     };
-    const unseat = (b, wake) => { b.g.offstage = b.offstage; if (wake) b.g.dormant = b.dormant; b.g.huhCooldown = b.huh; };
+    const unseat = (b, wake) => { b.g.offstage = b.offstage; if (wake) b.g.dormant = b.dormant; };
     function benchGalleyGuards(bench) {
       if (bench) {
         for (const g of Stealth.guards || []) {
@@ -2650,18 +2658,6 @@ window.PortGalleyChef = (function () {
         benchedGuards = [];
       }
     }
-    // On the bench is off the stage, to Santa's hands as much as to his eyes. stealth.js's canDrag and canBag are what
-    // F (combat.js), V (sack.js) and the "drag" / "bag" prompts and lessons (play.js) all ask, and neither knows of
-    // `offstage`: beside a body the fight had hidden (the steward choked at the door, a man dragged in), F took an
-    // unseen man by the collar instead of swinging, which left Santa at a dragging man's pace with no roll in a fight
-    // that is all rolls, and V stood him still to stuff a man nobody could see into the sack. So for as long as a man
-    // is on this bench both answer no for him. Wrapped as world.passDoor is above: stealth.js's own two functions,
-    // asked through for everyone else.
-    for (const ask of ['canDrag', 'canBag']) {
-      const ask0 = Stealth[ask];
-      if (typeof ask0 === 'function') Stealth[ask] = (h, p) => !benchedGuards.some(b => b.g === h) && ask0(h, p);
-    }
-
     // Whose room this is: the man whose post is in it (levels.js's steward_2, on the round STEWARD gives him). A
     // guard's post is where every way back stands him (play.js respawn -> stealth.js resetAll), so it is the one thing
     // about him that a save, a rewind and a cold load all agree on.
@@ -3198,7 +3194,7 @@ window.PortGalleyChef = (function () {
 
     function readPadA() {
       try {
-        const pads = navigator.getGamepads && navigator.getGamepads();
+        const pads = window.PortGamepad && PortGamepad.pads ? PortGamepad.pads() : navigator.getGamepads && navigator.getGamepads();   // gamepad.js's list: no real pad while the page is in the background
         if (!pads) return false;
         for (let i = 0; i < pads.length; i++) {
           const p = pads[i];

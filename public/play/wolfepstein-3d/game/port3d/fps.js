@@ -90,7 +90,8 @@ window.PortFPS = (function () {
     const vm = new THREE.Group(); vm.visible = false; cam.add(vm);
     const vmScale = new THREE.Group(); vmScale.scale.setScalar(.7); vmScale.position.set(0, -.02, -.02); vm.add(vmScale);   // overall size on screen
     const HAND_LIGHT = [.25, .15, .1];
-    const handLight = new THREE.PointLight(0xffe2c0, 0, 3, 2); handLight.position.set(...HAND_LIGHT); cam.add(handLight);
+    // Camera cuts hide cam and its children. Keep the light count fixed across the cut.
+    const handLight = new THREE.PointLight(0xffe2c0, 0, 3, 2); scene.add(handLight);
     const flash = new THREE.PointLight(0xffb060, 0, 10, 2); scene.add(flash);   // muzzle / explosion flash (one light, always there)
     // Light on the deck under what flies (overlays.js's floor light: pooled additive washes, no new THREE lights), and
     // the one flash light above lent to a present in flight whenever no shot or blast is using it (flashT 0), so the
@@ -1531,8 +1532,8 @@ window.PortFPS = (function () {
       if (over && !wasOverhead && document.pointerLockElement === canvas) document.exitPointerLock();   // overhead aims with the cursor
       if (over && !wasOverhead) { stopReload(); clearShells(); shotEjected = shotHomed = true; wantFire = false; }   // from above there is no tube and no pump to work (and a button held through the change of view fires nothing)
       wasOverhead = over;
-      vm.visible = finale && !over; handLight.intensity = !finale || over ? 0 : current === 'shotgun' ? S.gun.light.power : 1.2;
-      handLight.position.set(...(current === 'shotgun' ? S.gun.light.at : HAND_LIGHT));
+      vm.visible = finale && !over;
+      handLight.intensity = !vm.visible || !cam.visible ? 0 : current === 'shotgun' ? S.gun.light.power : 1.2;
       updateDeckMarks(dt, finale);
       fxTouches(simDt, finale, health);
       if (!finale) { clearBossImpact(); return; }
@@ -1628,6 +1629,8 @@ window.PortFPS = (function () {
         }
         camera.updateMatrixWorld();
       }
+      // Follow the final pose, including bob and shake.
+      if (handLight.intensity) cam.localToWorld(handLight.position.set(...(current === 'shotgun' ? S.gun.light.at : HAND_LIGHT)));
       applyFov(camera === cam ? camShake.fovKick : 0);   // the FOV punch only on the first-person view; any other frame puts it back
       if (simDt > 0) bossImpactT = Math.max(0, bossImpactT - dt);
     }

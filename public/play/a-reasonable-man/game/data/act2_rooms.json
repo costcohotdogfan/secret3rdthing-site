@@ -1,0 +1,257 @@
+{
+  "_comment": [
+    "Room geometry, hotspot placement, and art parameters for Act 2 (src/act2/room.js).",
+    "Item ids must match data/act2.json -> items. All text about an item lives in data/act2.json; only shape, position, and art hints live here.",
+    "All coordinates are pixels in the low-res buffer (buffer.w x buffer.h), origin top-left.",
+    "shell: the room box. back = [x0, y0, x1, y1] of the flat back wall; vp = vanishing point for the side walls.",
+    "walk.polygon: where the character's feet may go. Footprints of props/hotspots are subtracted from it.",
+    "props: decorative, never clickable. hotspots: one per item id; 'art' names a painter in room.js (no item ids live in code).",
+    "layer 'back' = static (walls, things flat against a wall or the floor). layer 'sorted' (default) = depth-sorted against the character by z (defaults to y).",
+    "For 'sorted' furniture, x/y is the left end of the front-bottom edge. For 'back' wall art, x/y is the top-left corner.",
+    "hit = [x, y, w, h] click rectangle (smallest rectangle wins where two overlap). walkTo = where he stands; face = left|right|up|down.",
+    "gone = what is drawn instead once the item is sold/repurposed (one spec or a list; merged over the hotspot spec). A footprint only survives if 'gone' restates it.",
+    "when = { items: [ids], status: 'sold'|'repurposed'|[...], min: 1 } shows a prop only once that many of those items have that status; the painter receives the count."
+  ],
+  "buffer": { "w": 320, "h": 240 },
+  "character": {
+    "speed": 125,
+    "maxWalkSeconds": 1.5,
+    "palette": {
+      "ink": "#0a0d14",
+      "cap": "#2f6b4f", "capDark": "#234f3b", "capLight": "#2f6b4f", "capFront": "#efe9d8", "capMesh": "#3f8463",
+      "skin": "#d9a37c", "skinLight": "#edc09a", "skinDark": "#b9805c", "hair": "#6b5a4a",
+      "beard": "#6b5a4a", "beardDark": "#4b3e33", "beardGrey": "#a89c8c",
+      "shirt": "#9a3b2e", "shirtLight": "#bb5a48", "shirtDark": "#7a2c22", "patch": "#bb5a48",
+      "bib": "#3f5f8f", "bibLight": "#5c7fb3", "bibDark": "#2c456b", "buckle": "#d9c36a",
+      "belt": "#2c456b", "trousers": "#3f5f8f", "trousersLight": "#5c7fb3", "trousersDark": "#2c456b",
+      "boots": "#3a2a1c", "bootsLight": "#5c4630"
+    }
+  },
+  "rooms": {
+    "house": {
+      "id": "house",
+      "shell": {
+        "kind": "livingRoom",
+        "vp": [172, 74],
+        "back": [46, 26, 298, 108],
+        "rail": 78,
+        "palette": {
+          "ceiling": "#252c3d", "ceilingShade": "#171c29", "cove": "#111521",
+          "wallpaper": "#826b4a", "wallpaperStripe": "#6e583b", "wallpaperMotif": "#59462f",
+          "wallpaperClean": "#9c855f", "wallpaperUnfaded": "#665236",
+          "trim": "#24160d",
+          "panel": "#523522", "panelDark": "#332014", "panelLight": "#6f492e", "panelUnfaded": "#422918",
+          "baseboard": "#180f09",
+          "carpet": "#354337", "carpetDark": "#242f26", "carpetLight": "#4a5c49",
+          "carpetUnfaded": "#3d4f3c", "carpetDent": "#192119",
+          "sideShade": 0.76
+        }
+      },
+      "start": { "x": 196, "y": 186, "face": "down" },
+      "walk": {
+        "polygon": [[12, 126], [44, 117], [298, 117], [314, 122], [316, 236], [6, 236]]
+      },
+      "props": [
+        { "art": "ceilingLight", "layer": "back", "x": 160, "y": 5 },
+        { "art": "hallOpening", "layer": "back", "side": "right", "x0": 304, "x1": 318, "topBack": 46 },
+        { "art": "lightSwitch", "layer": "back", "x": 49, "y": 62 },
+        { "art": "wallClock", "layer": "back", "x": 158, "y": 37, "r": 6 },
+        { "art": "pencilNotes", "layer": "back", "x": 116, "y": 55 },
+        { "art": "passThrough", "layer": "back", "x": 132, "y": 48, "w": 52, "h": 29 },
+        { "art": "mug", "layer": "back", "x": 139, "y": 77 },
+        { "art": "rug", "layer": "back", "x": 80, "y": 143, "rx": 31, "ry": 9 },
+        { "art": "boots", "layer": "back", "x": 40, "y": 121 },
+        { "art": "floorVent", "layer": "back", "x": 22, "y": 204 },
+        { "art": "newspapers", "x": 74, "y": 196, "footprint": [74, 191, 13, 5] },
+        { "art": "floorLamp", "x": 150, "y": 164, "footprint": [147, 160, 7, 5] },
+        { "art": "sideTable", "x": 152, "y": 172, "footprint": [152, 165, 21, 8] },
+        { "art": "coffeeTable", "x": 224, "y": 208, "w": 50, "footprint": [224, 200, 50, 8] },
+        { "art": "couchBack", "x": 206, "y": 240, "z": 240, "w": 92, "h": 25, "footprint": [203, 211, 98, 29] }
+      ],
+      "hotspots": [
+        {
+          "item": "front_door", "art": "sideDoor", "layer": "back",
+          "side": "left", "x0": 8, "x1": 34, "topBack": 46,
+          "hit": [6, 38, 30, 80], "walkTo": [30, 124], "face": "left"
+        },
+        {
+          "item": "crt_tv", "art": "consoleTv", "x": 52, "y": 114, "w": 44, "h": 24, "d": 6,
+          "hit": [52, 78, 44, 36], "walkTo": [72, 123], "face": "up",
+          "footprint": [50, 106, 48, 10],
+          "gone": { "art": "dents", "layer": "back", "x": 54, "y": 108, "w": 40, "h": 7 }
+        },
+        {
+          "item": "fathers_medal", "art": "framedMedal", "layer": "back", "x": 68, "y": 50,
+          "hit": [64, 45, 20, 23], "walkTo": [78, 123], "face": "up",
+          "gone": { "art": "paleRect", "w": 12, "h": 14 }
+        },
+        {
+          "item": "wall_phone", "art": "wallPhone", "layer": "back", "x": 104, "y": 53, "cordTo": 106,
+          "hit": [100, 50, 29, 30], "walkTo": [112, 119], "face": "up"
+        },
+        {
+          "item": "coin_jar", "art": "coinJar", "layer": "back", "x": 171, "y": 77,
+          "hit": [168, 61, 15, 18], "walkTo": [176, 119], "face": "up",
+          "gone": { "art": "coinJar", "empty": true }
+        },
+        {
+          "item": "skillet", "art": "skillet", "layer": "back", "x": 190, "y": 50,
+          "hit": [188, 48, 16, 27], "walkTo": [197, 119], "face": "up",
+          "gone": { "art": "nail" }
+        },
+        {
+          "item": "china_hutch", "art": "hutch", "x": 210, "y": 113, "w": 36, "h": 64,
+          "hit": [209, 48, 38, 65], "walkTo": [228, 122], "face": "up",
+          "footprint": [208, 106, 40, 9],
+          "gone": [
+            { "art": "wallPatch", "layer": "back", "x": 210, "y": 50, "w": 36, "h": 58, "tone": "unfaded" },
+            { "art": "dents", "layer": "back", "x": 211, "y": 109, "w": 34, "h": 4 }
+          ]
+        },
+        {
+          "item": "home_computer", "art": "computerDesk", "x": 252, "y": 114, "w": 42,
+          "hit": [251, 59, 44, 55], "walkTo": [268, 123], "face": "up",
+          "footprint": [250, 106, 46, 10]
+        },
+        {
+          "item": "bowling_trophies", "art": "trophyShelf", "layer": "back", "x": 254, "y": 49, "w": 38,
+          "hit": [253, 33, 40, 21], "walkTo": [278, 123], "face": "up",
+          "gone": { "art": "trophyShelf", "empty": true }
+        },
+        {
+          "item": "recliner", "art": "recliner", "x": 100, "y": 178,
+          "hit": [101, 131, 46, 47], "walkTo": [92, 183], "face": "right",
+          "footprint": [102, 166, 44, 12],
+          "gone": { "art": "carpetPatch", "layer": "back", "x": 104, "y": 166, "w": 40, "h": 12 }
+        },
+        {
+          "item": "busters_tag", "art": "photoFrame", "x": 157, "y": 150, "z": 172.5,
+          "hit": [155, 138, 14, 13], "walkTo": [162, 179], "face": "up",
+          "gone": { "art": "dustOval", "x": 157, "y": 150, "w": 9 }
+        }
+      ]
+    },
+    "shop": {
+      "id": "shop",
+      "shell": {
+        "kind": "shopBay",
+        "vp": [168, 72],
+        "back": [48, 18, 300, 108],
+        "band": 82,
+        "fixtures": [[78, 5, 70], [196, 5, 70]],
+        "palette": {
+          "ceiling": "#0e121c", "ceilingBeam": "#080b12",
+          "block": "#2b354a", "mortar": "#181f2e", "blockClean": "#3c4963",
+          "band": "#223440", "bandMortar": "#142029", "bandClean": "#304857",
+          "floor": "#374457", "floorDark": "#242e3d", "floorLight": "#4d5e75", "joint": "#1a212e",
+          "stain": "#1d2430", "floorClean": "#48586e",
+          "tube": "#d4f2f4", "tubeOff": "#283242", "fixture": "#5d6d84",
+          "sideShade": 0.78
+        }
+      },
+      "start": { "x": 200, "y": 150, "face": "down" },
+      "walk": {
+        "polygon": [[12, 124], [46, 113], [300, 113], [316, 118], [316, 236], [6, 236]]
+      },
+      "props": [
+        { "art": "wallClock", "layer": "back", "x": 283, "y": 35, "r": 6, "style": "shop" },
+        { "art": "conduit", "layer": "back", "x": 180, "y": 22, "w": 118 },
+        { "art": "wallShelf", "layer": "back", "x": 180, "y": 96, "w": 18 },
+        {
+          "art": "photoFrame", "layer": "back", "x": 181, "y": 96, "tag": false,
+          "when": { "items": ["busters_tag"], "status": "repurposed" }
+        },
+        { "art": "stain", "layer": "back", "x": 144, "y": 204, "rx": 26, "ry": 7 },
+        { "art": "stain", "layer": "back", "x": 96, "y": 132, "rx": 16, "ry": 4 },
+        { "art": "stain", "layer": "back", "x": 252, "y": 196, "rx": 12, "ry": 3 },
+        { "art": "floorDrain", "layer": "back", "x": 176, "y": 182 },
+        { "art": "tireStack", "x": 292, "y": 154, "footprint": [290, 146, 26, 9] },
+        { "art": "counter", "x": 200, "y": 240, "z": 240, "w": 120, "top": 205, "footprint": [198, 229, 122, 11] },
+        { "art": "register", "x": 296, "y": 209, "z": 240.2 },
+        { "art": "anvil", "x": 290, "y": 188, "footprint": [288, 181, 18, 8] },
+        {
+          "art": "recliner", "x": 82, "y": 134, "footprint": [84, 124, 44, 10],
+          "when": { "items": ["recliner"], "status": "repurposed" }
+        },
+        {
+          "art": "platePile", "x": 62, "y": 192, "footprint": [60, 184, 30, 9],
+          "when": { "items": ["fathers_medal", "skillet", "muffler_rack", "steel_workbench", "shop_sign"], "status": "repurposed" }
+        }
+      ],
+      "hotspots": [
+        {
+          "item": "bay_door", "art": "bayOpening", "layer": "back",
+          "side": "left", "x0": 4, "x1": 40, "topBack": 28,
+          "hit": [4, 13, 38, 108], "walkTo": [36, 121], "face": "left"
+        },
+        {
+          "item": "sewer_pipe", "art": "leaningPipes", "layer": "back", "x": 52, "y": 108,
+          "hit": [50, 30, 15, 80], "walkTo": [60, 117], "face": "up",
+          "gone": { "art": "cleanCorner", "x": 51, "y": 44, "w": 13, "h": 64 }
+        },
+        {
+          "item": "tarp_machine", "art": "tarpMachine", "x": 68, "y": 122, "w": 110, "h": 82,
+          "hit": [68, 40, 110, 80], "walkTo": [144, 128], "face": "up",
+          "footprint": [66, 108, 114, 16]
+        },
+        {
+          "item": "air_hose_reel", "art": "hoseReel", "layer": "back", "x": 184, "y": 42,
+          "hit": [181, 40, 17, 38], "walkTo": [190, 116], "face": "up",
+          "gone": { "art": "lagBolts" }
+        },
+        {
+          "item": "muffler_rack", "art": "mufflerRack", "layer": "back", "x": 202, "y": 26, "w": 64, "h": 40,
+          "hit": [202, 24, 64, 46], "walkTo": [224, 116], "face": "up",
+          "gone": { "art": "mufflerRack", "empty": true }
+        },
+        {
+          "item": "shop_sign", "art": "leaningSign", "layer": "back", "x": 199, "y": 80, "w": 70, "h": 27,
+          "lines": ["MUFFLERS·WELDING", "REASONABLE RATES"],
+          "hit": [199, 79, 70, 29], "walkTo": [242, 116], "face": "up",
+          "gone": { "art": "wallPatch", "x": 200, "y": 80, "w": 68, "h": 28, "tone": "clean" }
+        },
+        {
+          "item": "office_door", "art": "manDoor", "layer": "back", "x": 272, "y": 48, "w": 22, "h": 60,
+          "hit": [270, 45, 26, 63], "walkTo": [283, 116], "face": "up"
+        },
+        {
+          "item": "customer_car", "art": "carOnLift", "x": 92, "y": 198, "lift": 40,
+          "hit": [92, 131, 106, 42], "walkTo": [124, 191], "face": "up",
+          "footprint": [141, 191, 12, 8]
+        },
+        {
+          "item": "arc_welder", "art": "welderCart", "x": 22, "y": 168,
+          "hit": [20, 128, 32, 40], "walkTo": [60, 170], "face": "left",
+          "footprint": [20, 159, 30, 10]
+        },
+        {
+          "item": "steel_workbench", "art": "workbench", "x": 216, "y": 176, "w": 62,
+          "hit": [215, 130, 64, 46], "walkTo": [246, 184], "face": "up",
+          "footprint": [214, 167, 66, 10],
+          "gone": { "art": "dents", "layer": "back", "x": 218, "y": 169, "w": 58, "h": 6, "color": "#3a3a34" }
+        },
+        {
+          "item": "tool_chest", "art": "toolChest", "x": 10, "y": 232, "w": 30, "h": 54,
+          "hit": [10, 174, 30, 58], "walkTo": [52, 230], "face": "left",
+          "footprint": [8, 222, 34, 11],
+          "gone": { "art": "dents", "layer": "back", "x": 12, "y": 224, "w": 26, "h": 7, "color": "#4c4b44" }
+        },
+        {
+          "item": "concrete_bags", "art": "pallet", "x": 62, "y": 234, "w": 40, "bags": 6,
+          "hit": [62, 206, 40, 28], "walkTo": [112, 232], "face": "left",
+          "footprint": [60, 224, 44, 11],
+          "gone": { "art": "pallet", "bags": 0, "footprint": [60, 224, 44, 11] }
+        },
+        {
+          "item": "permit_binder", "art": "binder", "x": 222, "y": 210, "z": 240.1,
+          "hit": [221, 199, 24, 12], "walkTo": [234, 227], "face": "down",
+          "gone": { "art": "cleanSpot", "x": 223, "y": 206, "w": 20, "h": 4 }
+        },
+        {
+          "item": "shop_phone", "art": "deskPhone", "x": 262, "y": 210, "z": 240.1,
+          "hit": [260, 199, 21, 12], "walkTo": [272, 227], "face": "down"
+        }
+      ]
+    }
+  }
+}

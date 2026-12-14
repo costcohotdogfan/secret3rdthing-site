@@ -51,6 +51,34 @@ export const WE3D_PLAY = {
   ctaLabelShort: 'Play Level 1',
 } as const;
 
+/**
+ * A REASONABLE MAN — EARLY RELEASE PLAYTESTER GATE ("No Email, No Play")
+ *
+ * `ARM_PLAYABLE_LIVE` is the single go-live switch for /play/a-reasonable-man/.
+ *   false → the route is a sealed pre-launch page (emails collected, no game loaded).
+ *   true  → the email gate unlocks the Acts 1–3 browser build, and site CTAs point at it.
+ */
+const ARM_PLAYABLE_LIVE_SWITCH = true; // live since 2026-12-13 — set to `false` to re-seal
+
+const armLiveOverride: string | undefined = import.meta.env.PUBLIC_ARM_PLAYABLE_LIVE;
+export const ARM_PLAYABLE_LIVE: boolean =
+  armLiveOverride === 'true' ? true : armLiveOverride === 'false' ? false : ARM_PLAYABLE_LIVE_SWITCH;
+
+export const ARM_PLAY = {
+  /** Gated play route (this site). */
+  path: '/play/a-reasonable-man/',
+  /** Game entry inside the synced build (tools/sync_arm_build.mjs → public/play/a-reasonable-man/game/). */
+  gameSrc: '/play/a-reasonable-man/game/index.html',
+  /** localStorage key holding the playtester unlock flag. Bump the suffix to re-gate everyone. */
+  unlockKey: 's3t_arm_playtester_v1',
+  /** Where playtest notes go once unlocked. */
+  notesEmail: 'hello@secret3rdthing.co',
+  /** Loops userGroup for A Reasonable Man sign-ups. */
+  userGroup: 'A Reasonable Man Updates',
+  ctaLabel: 'Play Acts 1–3 — Playtester Access',
+  ctaLabelShort: 'Play Acts 1–3',
+} as const;
+
 export const STUDIO = {
   name: 'Secret 3rd Thing',
   url: 'https://secret3rdthing.co',
@@ -139,6 +167,7 @@ export interface StudioGame {
   title: string;
   pagePath: string;
   playableUrl: string;
+  playableLabel?: string;
   actionLabel: string;
   imageUrl: string;
   imageAlt: string;
@@ -153,6 +182,7 @@ export const STUDIO_SLATE: StudioGame[] = [
     title: 'Wolfepstein 3D',
     pagePath: '/games/wolfepstein-3d/',
     playableUrl: WE3D_PLAYABLE_LIVE ? WE3D_PLAY.path : '',
+    playableLabel: `${WE3D_PLAY.ctaLabelShort} — playtester access →`,
     actionLabel: 'Full game page & screenshots →',
     imageUrl: '/media/w3d-epk-01-drop.jpg',
     imageAlt: 'Wolfepstein 3D HALO parachute descent over Little St. Nick island',
@@ -167,15 +197,16 @@ export const STUDIO_SLATE: StudioGame[] = [
   },
   {
     slug: 'a-reasonable-man',
-    badge: 'ACT 1 PROTOTYPE · COMING SOON',
+    badge: ARM_PLAYABLE_LIVE ? 'EARLY PLAYTEST · ACTS 1–3 IN BROWSER' : 'ACT 1 PROTOTYPE · COMING SOON',
     title: 'A Reasonable Man',
     pagePath: '/games/a-reasonable-man/',
-    playableUrl: '',
-    actionLabel: 'Preview & drop alerts →',
+    playableUrl: ARM_PLAYABLE_LIVE ? ARM_PLAY.path : '',
+    playableLabel: ARM_PLAYABLE_LIVE ? `${ARM_PLAY.ctaLabelShort} — playtester access →` : '',
+    actionLabel: ARM_PLAYABLE_LIVE ? 'Full game page & overview →' : 'Preview & drop alerts →',
     imageUrl: '/media/reasonable-man-preview.png',
-    imageAlt: 'A Reasonable Man municipal permit interface and Alder Bend parcel map',
+    imageAlt: 'A Reasonable Man Alder Bend municipal parcel map, Public Records counter, and CalcPro 98 spreadsheet',
     description:
-      'Bureaucracy simulator and spreadsheet RPG set in Alder Bend, Marrow County. Battle municipal window clerks, CalcPro 98 forms, and $35 decorum fines.',
+      'Bureaucracy simulator, Bay 2 garage builder, and Act 3 town drive set in Alder Bend, Marrow County. Battle municipal window clerks, CalcPro 98 forms, and $35 decorum fines.',
     keywords: [
       'browser RPG',
       'bureaucracy simulator game',
@@ -278,8 +309,10 @@ export const WOLFEPSTEIN_FAQ: GameFaqItem[] = [
 export const REASONABLE_MAN_FAQ: GameFaqItem[] = [
   {
     question: 'When can I play A Reasonable Man in my browser?',
-    answer:
-      'The Act 1 browser prototype is built and dropping shortly. Join the build alert list on this page or follow us on itch.io to play right when it goes live.',
+    answer: ARM_PLAYABLE_LIVE
+      ? 'Acts 1–3 are live right now as an early-release browser playtest at secret3rdthing.co/play/a-reasonable-man/. Sign up with your email for playtester access and the build unlocks immediately — no email, no play.'
+      : 'The Act 1 browser prototype is built and dropping shortly. Join the build alert list on this page or follow us on itch.io to play right when it goes live.',
+    ...(ARM_PLAYABLE_LIVE ? { link: { href: ARM_PLAY.path, label: `${ARM_PLAY.ctaLabel} →` } } : {}),
   },
   {
     question: 'How do you play A Reasonable Man?',
@@ -288,8 +321,9 @@ export const REASONABLE_MAN_FAQ: GameFaqItem[] = [
   },
   {
     question: 'How long is Act 1, and what comes in Acts 2 and 3?',
-    answer:
-      'Most players spend 10–20 minutes hunting prerequisite stamps and dialogue branches across the town counters. Acts 2 and 3 are in active planning for the Secret 3rd Thing Patreon Studio Pass.',
+    answer: ARM_PLAYABLE_LIVE
+      ? 'Most players spend 10–20 minutes hunting prerequisite stamps and dialogue branches across the town counters in Act 1 before heading back to Bay 2 (Act 2 garage build) and rolling out onto Main Street (Act 3). All three acts are playable right now in the browser playtest.'
+      : 'Most players spend 10–20 minutes hunting prerequisite stamps and dialogue branches across the town counters. Acts 2 and 3 are in active planning for the Secret 3rd Thing Patreon Studio Pass.',
   },
 ];
 

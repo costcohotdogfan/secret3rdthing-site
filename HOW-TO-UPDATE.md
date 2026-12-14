@@ -44,6 +44,24 @@ Notes:
 
 ---
 
+## 1c. A Reasonable Man Browser Playtest — Email Gate (`ARM_PLAYABLE_LIVE_SWITCH`)
+
+**Status: LIVE** (`ARM_PLAYABLE_LIVE_SWITCH = true` in `src/data/launch.ts`).
+
+`/play/a-reasonable-man/` is the gated Acts 1–3 playtest (`s3t_arm_playtester_v1`, Loops userGroup `A Reasonable Man Updates`, source `secret3rdthing.co|arm-play-gate`).
+
+To ship a newer build:
+
+1. Build in the game repo (`node tools/package_web.mjs`).
+2. `npm run arm:check` → must exit 0 with `RESULT: FITS GITHUB PAGES` and all `assets/` cleared `commercial_ok: true`.
+3. `npm run arm:sync` → mirrors `../a-reasonable-man/dist` into `public/play/a-reasonable-man/game/`, byte-verifies every file, and injects the bounce guard into `index.html`, `act2.html`, and `drive/dist/index.html`.
+4. `npm run build`, preview locally, and run `npm run arm:verify -- --base http://localhost:4321` (Loops is mocked).
+5. Commit and push `main`.
+
+To re-seal fast, set `ARM_PLAYABLE_LIVE_SWITCH = false` in `src/data/launch.ts`, rebuild, commit, and push.
+
+---
+
 ## 2. Swap the Trailer Video
 
 `TRAILER` currently plays `/media/wolfepstein-preview.mp4`. To swap in a full gameplay trailer later:

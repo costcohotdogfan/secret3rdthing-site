@@ -699,6 +699,8 @@ window.PortVisuals = (function () {
     Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:1,far:45});
     sun.shadow.normalBias=SETTINGS.shadowNormalBias;sun.shadow.bias=-.0003;sun.shadow.radius=SETTINGS.shadowRadius;scene.add(sun,sun.target);
     const fill=new THREE.DirectionalLight(SETTINGS.fillColor,SETTINGS.fill);fill.position.set(8,7,9);scene.add(fill);
+    const seaSky=new THREE.Color(0x699acb), seaKey=new THREE.Color(0x91deff);
+    let seaMix=0;
     const details=new THREE.Group();scene.add(details);
     const lamps=[];
     const lampLights=Array.from({length:2},()=>{
@@ -1185,6 +1187,19 @@ window.PortVisuals = (function () {
       } finally { renderer.setRenderTarget(target); }
     }
     const warmCard=()=>document.body.classList.contains('fe-cards');
+    // Without parallel compilation, warm only the textured instanced shadow needed
+    // at the shed. Its first draw otherwise waits until the Drop camera hands over.
+    let firstDraw=true;
+    function warmLanding(camera) {
+      for(const o of world.root.children) {
+        if(!o.isInstancedMesh||!o.castShadow)continue;
+        const m=Array.isArray(o.material)?o.material[0]:o.material;
+        if(!m?.map||m.alphaTest||o.customDepthMaterial)continue;
+        warm.shadows.push({o,m});
+        warmShadows(camera,Infinity,()=>0);
+        break;
+      }
+    }
     // What three.js keys a program on besides the material: the kind of object and what its geometry carries.
     function warmShape(o) {
       const geo=o.geometry;let sig='';
@@ -1327,6 +1342,10 @@ window.PortVisuals = (function () {
     }
     function render(camera,mode,player,santa,actors,combat,box) {
       camera.updateMatrixWorld();
+      if(firstDraw) {
+        firstDraw=false;
+        if(mode==='drop'&&!warm.live&&SETTINGS.warm.enabled&&renderer.shadowMap.enabled)warmLanding(camera);
+      }
       const darkOn=!!dark&&mode==='sneak';
       syncGlow(darkOn);
       let pixelsPerTile=1;
@@ -2067,6 +2086,16 @@ window.PortVisuals = (function () {
       });
       updateRain(realDt,player,mode);
       updateBeams(play,mode,player);
+      // A cooler back edge against the warm practicals. Start from the current dusk blend
+      // every time, including the frame a cut or the blackout restores the regular lights.
+      const mist=dark ? 0 : camera.userData.haze || 0;
+      if(mist || seaMix) {
+        const D=SETTINGS.dusk;
+        blend(hemi.color,SETTINGS.ambientSky,D.ambientSky,duskK).lerp(seaSky,.65*mist);
+        blend(sun.color,SETTINGS.moonColor,D.keyColor,duskK).lerp(seaKey,.68*mist);
+        sun.intensity=litNow.moon*(1+.23*mist);
+        seaMix=mist;
+      }
       darkLights(camera,santa);
       // Graphics pass: animated water, state-coloured vision cones, lantern motes. Read-only on game state.
       try {

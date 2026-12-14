@@ -1,0 +1,1424 @@
+/* Act 2 spreadsheet tabs + floating window styles (owned by sheet2.js, fund.js, suppliers.js).
+   Prefixes: s2- (CalcPro 98 sheets), nv- (NetVoyager browser chrome), np- (the classifieds site),
+   tel- (telephone / rolodex). Win98 chrome itself comes from styles.css. */
+
+/* ============================================================================
+   CALCPRO 98 — ACT 2 SHEETS (cold, calm, orderly)
+   ============================================================================ */
+
+.s2-table td {
+  background: #ffffff;
+  color: #111827;
+  border-color: #cbd5e1;
+  line-height: 1.3;
+}
+
+.s2-table .s2-item { font-weight: 400; }
+.s2-table .s2-need,
+.s2-table .s2-day { white-space: nowrap; }
+
+.s2-table .s2-num {
+  font-family: var(--font-mono);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.s2-table .s2-notes {
+  min-width: 110px;
+  color: #1f2937;
+}
+
+.s2-sub {
+  display: block;
+  font-family: var(--font-sheet);
+  font-size: 10px;
+  font-weight: 400;
+  color: #6b7280;
+  white-space: normal;
+}
+
+.s2-notes .s2-sub { margin-top: 2px; }
+
+/* A row that is covered: plain bold in Have, a light gray fill, nothing else. */
+.s2-row.is-complete td:not(.row-num) {
+  background: #f0f2f4;
+  color: #4b5563;
+}
+
+.s2-row.is-complete td.s2-have {
+  font-weight: 700;
+  color: #111827;
+}
+
+.s2-table .s2-onhand {
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: #374151;
+}
+
+.s2-total td {
+  border-top: 2px solid #4b5563;
+  background: #f8fafc;
+  font-weight: 700;
+}
+
+.s2-sum td { background: #f8fafc; }
+
+/* With collapsed borders a sticky header leaves a 1px seam that scrolled rows show through; cover it. */
+.act2 .sheet-table thead th::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: -1px;
+  right: -1px;
+  height: 3px;
+  background: var(--header-bg);
+}
+
+/* The cell the formula bar is talking about. */
+.sheet-table td.s2-selected {
+  outline: 2px solid #111827;
+  outline-offset: -2px;
+}
+
+.s2-cash .s2-day {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #374151;
+}
+
+/* Forms: the Act 1 sheet, frozen exactly as he left it. Read-only. */
+.s2-forms td { line-height: 1.3; }
+.s2-forms .cell-form-sub { max-width: none; }
+.s2-forms td.cell-notes {
+  max-width: none;
+  font-family: var(--font-sheet) !important;
+  font-weight: 400 !important;
+}
+.s2-forms tr.row-rejected td:not(.row-num):not(.cell-status) { background: #fff7f7; }
+
+/* ============================================================================
+   FLOATING WINDOWS — shared
+   They open in front of the room, so the workbook stays in view while rows fill in.
+   ============================================================================ */
+
+.float-close.btn-98 {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 16px;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  border-width: 1px;
+}
+
+.float-close.btn-98:active:not(:disabled) {
+  padding: 1px 0 0 1px;
+  border-width: 1px;
+}
+
+#fund-window.act2-float { height: 86vh; }
+
+@media (min-width: 961px) {
+  #fund-window.act2-float,
+  #supplier-window.act2-float {
+    left: 26px;
+    top: 42px;
+    transform: none;
+    width: calc(50vw - 44px);
+    min-width: 580px;
+    max-width: 780px;
+  }
+
+  #fund-window.act2-float {
+    height: calc(100vh - 258px);
+    min-height: 430px;
+    max-height: none;
+  }
+
+  #supplier-window.act2-float {
+    max-height: max(430px, calc(100vh - 258px));
+  }
+}
+
+/* ============================================================================
+   NETVOYAGER — browser chrome
+   ============================================================================ */
+
+.nv-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.nv-menubar {
+  display: flex;
+  gap: 12px;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--win-dark);
+  font-size: 11px;
+  user-select: none;
+}
+
+.nv-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 6px;
+  border-top: 1px solid var(--win-light);
+  border-bottom: 1px solid var(--win-dark);
+}
+
+.nv-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  padding: 1px 6px 3px;
+  background: transparent;
+  border: 1px solid transparent;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: #111;
+  cursor: pointer;
+}
+
+.nv-nav:hover:not(:disabled),
+.nv-nav:focus-visible {
+  border-color: var(--win-light) var(--win-darker) var(--win-darker) var(--win-light);
+  outline: none;
+}
+
+.nv-nav:active:not(:disabled) {
+  border-color: var(--win-darker) var(--win-light) var(--win-light) var(--win-darker);
+}
+
+.nv-nav:disabled {
+  color: #8a8a8a;
+  text-shadow: 1px 1px 0 #ffffff;
+  cursor: default;
+}
+
+.nv-nav-glyph {
+  font-size: 17px;
+  line-height: 20px;
+  color: #0a246a;
+}
+
+.nv-nav:disabled .nv-nav-glyph { color: inherit; }
+
+.nv-toolbar-spacer { flex: 1; }
+
+.nv-throbber {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  background:
+    radial-gradient(circle at 76% 22%, #ffffff 0 1.5px, transparent 2px),
+    radial-gradient(circle at 24% 70%, #c9d6ff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 60% 84%, #c9d6ff 0 1px, transparent 1.5px),
+    linear-gradient(160deg, #0a1440, #23408a);
+  color: #ffffff;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 26px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+  border-top: 1px solid var(--win-dark);
+  border-left: 1px solid var(--win-dark);
+  border-right: 1px solid var(--win-light);
+  border-bottom: 1px solid var(--win-light);
+  user-select: none;
+}
+
+.nv-location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  font-size: 11px;
+}
+
+.nv-location-label { color: #222; }
+
+.nv-location-field {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 6px;
+  background: #ffffff;
+  border-top: 1px solid var(--win-dark);
+  border-left: 1px solid var(--win-dark);
+  border-right: 1px solid var(--win-light);
+  border-bottom: 1px solid var(--win-light);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nv-viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 4px;
+  overflow-y: auto;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 1px solid var(--win-light);
+  border-bottom: 1px solid var(--win-light);
+  /* Tiled page background: a 64px wallpaper of small houses, the way a 1998 community page would. */
+  background-color: #f3eed8;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23f3eed8'/%3E%3Cg fill='none' stroke='%23e2d8b4' stroke-width='1.5'%3E%3Cpath d='M8 26l10-9 10 9v11H8z'/%3E%3Cpath d='M15 37v-6h6v6'/%3E%3Cpath d='M40 58l10-9 10 9v11H40z'/%3E%3Cpath d='M40-6l10-9 10 9v11H40z'/%3E%3Cpath d='M47 5v-6h6v6'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.nv-viewport:focus-visible { outline: 1px dotted #111; outline-offset: -4px; }
+
+.nv-status {
+  display: flex;
+  gap: 4px;
+  padding: 3px 6px;
+  font-size: 11px;
+}
+
+.nv-status-cell {
+  padding: 1px 6px;
+  border-top: 1px solid var(--win-dark);
+  border-left: 1px solid var(--win-dark);
+  border-right: 1px solid var(--win-light);
+  border-bottom: 1px solid var(--win-light);
+  white-space: nowrap;
+}
+
+.nv-status-cell:not(.nv-status-grow) { font-family: var(--font-mono); }
+
+.nv-status-grow {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ============================================================================
+   THE CLASSIFIEDS — the page (Times New Roman, tables, horizontal rules, good intentions)
+   ============================================================================ */
+
+.np-page {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 18px 20px 26px;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 15px;
+  line-height: 1.35;
+  color: #1a1a1a;
+  text-align: center;
+}
+
+.np-logo {
+  font-size: 40px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+  color: #1d5b3a;
+  text-shadow: 2px 2px 0 #d9cb93;
+}
+
+.np-tagline {
+  margin-top: 6px;
+  font-size: 13px;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  color: #5b4a1e;
+}
+
+.np-rule {
+  height: 0;
+  margin: 14px 0;
+  border: 0;
+  border-top: 1px solid #8c8468;
+  border-bottom: 1px solid #fffdf2;
+}
+
+.np-headline {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #000080;
+  text-wrap: balance;
+}
+
+.np-organizer {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-style: italic;
+}
+
+.np-counter {
+  margin: 10px 0 14px;
+  font-size: 13px;
+}
+
+.np-digits {
+  display: inline-flex;
+  gap: 1px;
+  margin-left: 6px;
+  padding: 2px;
+  background: #000000;
+  border: 2px ridge #9a9a9a;
+  vertical-align: middle;
+}
+
+.np-digits i {
+  width: 11px;
+  background: #151515;
+  color: #f2f2f2;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+.np-pitch {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  background: #fffef8;
+  border: 2px ridge #b9b08c;
+  font-size: 16px;
+  text-align: left;
+}
+
+.np-table {
+  margin: 0 auto;
+  border-collapse: separate;
+  border-spacing: 2px;
+  border: 2px outset #cfc8ab;
+  background: #e6dfc4;
+  font-size: 14px;
+}
+
+.np-table th,
+.np-table td {
+  padding: 3px 9px;
+  border: 1px inset #cfc8ab;
+  background: #fffef8;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.np-table thead th,
+.np-table thead th.np-money {
+  background: #000080;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.np-totals th {
+  background: #efe9cf;
+  font-weight: 700;
+}
+
+.np-table .np-money {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 13px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.np-heading {
+  margin: 0 0 8px;
+  font-size: 19px;
+  font-weight: 700;
+  color: #000080;
+}
+
+.np-receipts { width: 100%; }
+
+.np-receipt-name b {
+  display: block;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 13px;
+}
+
+.np-receipt-name span {
+  display: block;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.np-receipts td.np-action {
+  width: 1%;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.np-receipts tr.is-posted td {
+  background: #f2edd9;
+  color: #5a5547;
+}
+
+.np-posted {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  color: #7a1414;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  transform: rotate(-3deg);
+}
+
+.np-btn {
+  padding: 2px 10px;
+  background: #d4d0c8;
+  color: #111;
+  border: 2px outset #f2f0ea;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.np-btn:active:not(:disabled) { border-style: inset; }
+
+.np-btn:disabled {
+  color: #888;
+  cursor: default;
+}
+
+.np-postall { margin-top: 10px; }
+
+.np-feed { text-align: left; }
+
+.np-empty {
+  margin: 0;
+  font-style: italic;
+  text-align: center;
+  color: #5b5340;
+}
+
+.np-entry {
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  background: #fffef8;
+  border: 1px solid #b9b08c;
+}
+
+.np-entry-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.np-entry-head b { color: #000080; }
+
+.np-entry-re {
+  font-size: 12px;
+  color: #6b6453;
+}
+
+.np-entry-amount {
+  margin-left: auto;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.np-entry-comment {
+  margin-top: 2px;
+  font-style: italic;
+}
+
+.np-entry-line {
+  margin-top: 3px;
+  font-size: 12px;
+  color: #6b6453;
+}
+
+.np-footer {
+  margin: 0;
+  font-size: 12px;
+  color: #5b5340;
+}
+
+/* Page tabs: plain underlined links, boxed when you are on one. */
+.np-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin: 12px 0 16px;
+  border-bottom: 2px solid #000080;
+}
+
+.np-tab {
+  padding: 3px 12px 4px;
+  background: #e6dfc4;
+  border: 1px solid #8c8468;
+  border-bottom: 0;
+  color: #0000cc;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 15px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.np-tab.is-active {
+  background: #000080;
+  border-color: #000080;
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.np-tabpage[hidden] { display: none; }
+
+/* One classified ad. */
+.np-ad {
+  margin-bottom: 10px;
+  padding: 8px 11px 9px;
+  background: #fffef8;
+  border: 1px solid #b9b08c;
+  text-align: left;
+}
+
+.np-ad-title {
+  color: #0000cc;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: underline;
+}
+
+.np-ad-meta {
+  margin-top: 2px;
+  color: #006400;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.np-ad-body {
+  margin-top: 3px;
+  font-size: 14px;
+}
+
+.np-ad-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.np-ad-actions .np-btn { white-space: normal; }
+
+.np-ad.is-filled {
+  background: #f2edd9;
+  color: #3f3b30;
+}
+
+.np-ad.is-filled .np-ad-title {
+  color: #551a8b;
+  font-weight: 400;
+}
+
+.np-vignette {
+  flex: 1 0 100%;
+  padding-left: 10px;
+  border-left: 3px solid #b9b08c;
+  font-size: 14px;
+}
+
+.np-vignette p { margin: 4px 0 0; }
+
+/* Paid listings. The only part of the page anybody spent money on. */
+.np-tab.np-tab-finance {
+  background: #fff3a6;
+  border-color: #a8872a;
+  font-weight: 700;
+}
+
+.np-tab.np-tab-finance.is-active {
+  background: #000080;
+  border-color: #000080;
+}
+
+.np-sponsored {
+  max-width: 470px;
+  margin: 12px auto 0;
+  padding: 7px 11px 8px;
+  background: #fff8c4;
+  border: 2px dashed #a8872a;
+  font-size: 14px;
+  text-align: left;
+}
+
+.np-sponsored-head {
+  color: #7a1414;
+  font-weight: 700;
+}
+
+.np-sponsored-list {
+  margin: 5px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.np-sponsored-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 3px;
+  line-height: 1.25;
+}
+
+.np-link {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: #0000cc;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.np-sponsored-cash {
+  color: #006400;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.np-sponsored-list li.is-taken .np-link { color: #551a8b; }
+
+.np-sponsored-list li.is-taken .np-sponsored-cash {
+  color: #5a5547;
+  text-decoration: line-through;
+}
+
+.np-ad.np-finance {
+  padding: 9px 12px 10px;
+  background: #fffbdc;
+  border: 3px ridge #c8a63a;
+}
+
+.np-finance-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.np-finance-head .np-ad-title {
+  flex: 1;
+  font-size: 18px;
+}
+
+.np-finance-cash {
+  color: #006400;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.np-finance-lender {
+  margin-top: 2px;
+  font-size: 13px;
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  color: #5b4a1e;
+}
+
+.np-finance .np-ad-meta { color: #7a1414; }
+
+.np-btn.np-btn-finance {
+  padding: 3px 12px;
+  font-weight: 700;
+}
+
+.np-ad.np-finance.is-filled {
+  background: #f2edd9;
+  border-color: #b9b08c;
+}
+
+.np-ad.np-finance.is-filled .np-finance-cash { color: #5a5547; }
+
+/* ============================================================================
+   TELEPHONE — speed dial, the line, and a rolodex of people who just say yes
+   ============================================================================ */
+
+.tel-set {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 8px 6px;
+}
+
+.tel-keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 4px;
+}
+
+.tel-key {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 3px 8px;
+  background: var(--win-bg);
+  color: #111;
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-darker);
+  border-bottom: 2px solid var(--win-darker);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tel-key:active:not(:disabled) {
+  border-top: 2px solid var(--win-darker);
+  border-left: 2px solid var(--win-darker);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+}
+
+.tel-key:disabled {
+  color: #777;
+  cursor: default;
+}
+
+/* Line lamp: dark when the line is idle, steady amber for whoever is on it. It does not blink. */
+.tel-lamp {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 12px;
+  background: #5c574b;
+  border: 1px solid #2f2c25;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.tel-key.is-live .tel-lamp {
+  background: #f2b01e;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.tel-key-num {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.tel-key-name { min-width: 0; }
+
+.tel-line {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 72px;
+  padding: 5px 9px;
+  background: #ffffff;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 1px solid var(--win-light);
+  border-bottom: 1px solid var(--win-light);
+}
+
+.tel-line-who {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.tel-line-text {
+  font-size: 12.5px;
+  line-height: 1.38;
+  color: #111;
+}
+
+.tel-line.is-idle .tel-line-text {
+  color: #6b7280;
+  font-style: italic;
+}
+
+.tel-line-outcome {
+  margin-top: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #4b5563;
+}
+
+.tel-cards {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  margin: 0 4px;
+  padding: 8px 9px 10px;
+  overflow-y: auto;
+  background: #8e8a7e;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 1px solid var(--win-light);
+  border-bottom: 1px solid var(--win-light);
+}
+
+/* A rolodex card: cream stock, typed, a red header rule and blue ruled lines. */
+.tel-card {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 0 0 7px;
+  background: #fbf7e6;
+  color: #1c1b17;
+  border: 1px solid #5f5b4f;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.22);
+  font-family: var(--font-mono);
+}
+
+.tel-card.is-live { box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.42); }
+
+.tel-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 10px 4px;
+  border-bottom: 1px solid #d48a8a;
+}
+
+.tel-card-index {
+  flex: 0 0 auto;
+  min-width: 18px;
+  padding: 0 4px;
+  border: 1px solid #5f5b4f;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.tel-card-name {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.tel-card-contact {
+  margin-left: auto;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.tel-card-blurb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  padding: 4px 10px;
+  border-bottom: 1px solid #b7cfe2;
+  font-size: 11px;
+  color: #5a5547;
+}
+
+.tel-card-greeting { font-style: italic; }
+
+.tel-items {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+
+.tel-items th {
+  padding: 3px 10px 2px;
+  border-bottom: 1px solid #b7cfe2;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+  color: #6b6453;
+}
+
+.tel-items td {
+  padding: 5px 10px;
+  border-bottom: 1px solid #b7cfe2;
+  vertical-align: middle;
+}
+
+.tel-items .tel-num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tel-item-title {
+  display: block;
+  font-weight: 700;
+}
+
+.tel-item-spec,
+.tel-left-qty {
+  display: block;
+  font-size: 10.5px;
+  color: #6b6453;
+}
+
+.tel-left-cost { display: block; }
+
+.tel-items td.tel-item-actions {
+  width: 1%;
+  padding-left: 4px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tel-item-actions .btn-98 {
+  margin-left: 4px;
+  padding: 3px 9px;
+  font-size: 11px;
+}
+
+.tel-item-actions .btn-98:active:not(:disabled) { padding: 4px 8px 2px 10px; }
+
+.tel-item.is-complete td { color: #77725f; }
+
+.tel-item.is-complete .tel-item-have {
+  font-weight: 700;
+  color: #1c1b17;
+}
+
+/* The auction card: three lot tickets side by side. Each has a blue-line side profile with the lot number
+   and the price tagged to its corners, the catalog line, and three spec bars out of ten. */
+.tel-lots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+  padding: 8px 10px 1px;
+}
+
+.tel-lot {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #fffdf2;
+  border: 1px solid #8d8873;
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.18);
+}
+
+.tel-lot-art {
+  position: relative;
+  border-bottom: 1px solid #8d8873;
+  line-height: 0;
+}
+
+.lot-blueprint {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tel-lot-tag,
+.tel-lot-price {
+  position: absolute;
+  top: 5px;
+  padding: 2px 5px 1px;
+  background: #fbf7e6;
+  border: 1px solid #1c1b17;
+  color: #1c1b17;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+}
+
+.tel-lot-tag {
+  left: 5px;
+  text-transform: uppercase;
+}
+
+.tel-lot-price { right: 5px; }
+
+/* Stamped across the drawing once he has taken one. Empty until then. */
+.tel-lot-mark {
+  position: absolute;
+  left: 50%;
+  bottom: 9px;
+  padding: 3px 9px 2px;
+  background: rgba(251, 247, 230, 0.94);
+  border: 2px solid #b3261e;
+  color: #b3261e;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateX(-50%) rotate(-4deg);
+}
+
+.tel-lot-mark:empty { display: none; }
+
+.tel-lot-name {
+  padding: 5px 7px 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.tel-lot-spec {
+  padding: 2px 7px 5px;
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: #6b6453;
+}
+
+.tel-lot-bars {
+  display: grid;
+  gap: 3px;
+  margin-top: auto;
+  padding: 5px 7px 6px;
+  border-top: 1px solid #b7cfe2;
+}
+
+.tel-lot-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-ui);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #6b6453;
+}
+
+.tel-lot-bar-track {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 1px;
+}
+
+.tel-lot-bar-track i {
+  height: 7px;
+  background: #e2dcc4;
+}
+
+.tel-lot-bar-track i.is-on { background: #1c3a5e; }
+
+.tel-lot-foot {
+  padding: 5px 7px 6px;
+  border-top: 1px solid #b7cfe2;
+}
+
+.tel-lot-foot .btn-98 {
+  width: 100%;
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+.tel-lot-foot .btn-98:active:not(:disabled) { padding: 4px 7px 2px 9px; }
+
+/* Decided: the buttons go. His keeps its colour; the other two fade back into the catalog. */
+.tel-lot.is-complete .tel-lot-foot,
+.tel-lot.is-passed .tel-lot-foot {
+  display: none;
+}
+
+.tel-lot.is-complete {
+  border-color: #1c1b17;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.38);
+}
+
+.tel-lot.is-passed {
+  background: #f7f3e3;
+  color: #9a9583;
+}
+
+.tel-lot.is-passed .lot-blueprint {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.tel-lot.is-passed .tel-lot-tag,
+.tel-lot.is-passed .tel-lot-price,
+.tel-lot.is-passed .tel-lot-mark {
+  border-color: #9a9583;
+  color: #8a8573;
+}
+
+.tel-lot.is-passed .tel-lot-mark {
+  border-width: 1px;
+  font-size: 11px;
+  transform: translateX(-50%);
+}
+
+.tel-lot.is-passed .tel-lot-spec,
+.tel-lot.is-passed .tel-lot-bar {
+  color: #a8a391;
+}
+
+.tel-lot.is-passed .tel-lot-bar-track i.is-on { background: #b3ae99; }
+
+.tel-status {
+  display: flex;
+  gap: 4px;
+  padding: 4px 6px 3px;
+  font-size: 11px;
+}
+
+.tel-status-cell {
+  padding: 1px 6px;
+  border-top: 1px solid var(--win-dark);
+  border-left: 1px solid var(--win-dark);
+  border-right: 1px solid var(--win-light);
+  border-bottom: 1px solid var(--win-light);
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.tel-status-grow { flex: 1; }
+
+/* ============================================================================
+   SCROLLBARS — period-correct, and always drawn so a longer list reads as a longer list
+   ============================================================================ */
+
+.nv-viewport::-webkit-scrollbar,
+.tel-cards::-webkit-scrollbar,
+.act2 .sheet-scroll::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+
+.nv-viewport::-webkit-scrollbar-track,
+.tel-cards::-webkit-scrollbar-track,
+.act2 .sheet-scroll::-webkit-scrollbar-track {
+  background-color: #e9e6df;
+  background-image:
+    linear-gradient(45deg, #ffffff 25%, transparent 25%, transparent 75%, #ffffff 75%),
+    linear-gradient(45deg, #ffffff 25%, transparent 25%, transparent 75%, #ffffff 75%);
+  background-position: 0 0, 1px 1px;
+  background-size: 2px 2px;
+}
+
+.nv-viewport::-webkit-scrollbar-thumb,
+.tel-cards::-webkit-scrollbar-thumb,
+.act2 .sheet-scroll::-webkit-scrollbar-thumb,
+.nv-viewport::-webkit-scrollbar-button:single-button,
+.tel-cards::-webkit-scrollbar-button:single-button,
+.act2 .sheet-scroll::-webkit-scrollbar-button:single-button {
+  background-color: #d4d0c8;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #404040;
+  border-bottom: 1px solid #404040;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+}
+
+.nv-viewport::-webkit-scrollbar-button:single-button,
+.tel-cards::-webkit-scrollbar-button:single-button,
+.act2 .sheet-scroll::-webkit-scrollbar-button:single-button {
+  display: block;
+  width: 16px;
+  height: 16px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.nv-viewport::-webkit-scrollbar-button:single-button:vertical:decrement,
+.tel-cards::-webkit-scrollbar-button:single-button:vertical:decrement,
+.act2 .sheet-scroll::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='4'%3E%3Cpath d='M0 4l4-4 4 4z' fill='%23111'/%3E%3C/svg%3E");
+}
+
+.nv-viewport::-webkit-scrollbar-button:single-button:vertical:increment,
+.tel-cards::-webkit-scrollbar-button:single-button:vertical:increment,
+.act2 .sheet-scroll::-webkit-scrollbar-button:single-button:vertical:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='4'%3E%3Cpath d='M0 0l4 4 4-4z' fill='%23111'/%3E%3C/svg%3E");
+}
+
+.act2 .sheet-scroll::-webkit-scrollbar-button:single-button:horizontal:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='8'%3E%3Cpath d='M4 0L0 4l4 4z' fill='%23111'/%3E%3C/svg%3E");
+}
+
+.act2 .sheet-scroll::-webkit-scrollbar-button:single-button:horizontal:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='8'%3E%3Cpath d='M0 0l4 4-4 4z' fill='%23111'/%3E%3C/svg%3E");
+}
+
+.act2 .sheet-scroll::-webkit-scrollbar-corner { background: #d4d0c8; }
+
+/* ============================================================================
+   POST-GIG INSTANT PHOTO CARD & QUIET PERSISTENT MARKS STRIP
+   Not a modal/toast/dialog: uses .gig-photo-card inside #gig-photo-overlay.
+   ============================================================================ */
+
+.gig-photo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 620;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(10, 13, 20, 0.56);
+}
+
+.gig-photo-overlay.hidden {
+  display: none !important;
+}
+
+.gig-photo-card {
+  width: min(390px, 92vw);
+  padding: 14px 14px 16px;
+  background: #f4efe0;
+  color: #1c1b17;
+  border: 2px solid #2b2720;
+  box-shadow: 6px 8px 0 rgba(10, 13, 20, 0.55), inset 0 0 0 1px #ffffff;
+  font-family: var(--font-ui);
+}
+
+.gig-photo-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.gig-photo-kicker {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #4b5563;
+}
+
+.gig-photo-where {
+  color: #5a5547;
+}
+
+.gig-photo-cash {
+  margin-left: auto;
+  font-weight: 700;
+  color: #1d5b3a;
+}
+
+.gig-photo-frame {
+  background: #0a0d14;
+  padding: 4px;
+  border-top: 2px solid #808080;
+  border-left: 2px solid #808080;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  line-height: 0;
+}
+
+.gig-photo-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.gig-photo-caption {
+  margin: 11px 2px 10px;
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.35;
+  color: #1f2937;
+}
+
+.gig-photo-consequences {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 9px;
+  margin-bottom: 10px;
+  background: #ebe4cf;
+  border: 1px solid #b9b08c;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.gig-photo-pill.is-time {
+  align-self: flex-start;
+  padding: 1px 6px;
+  background: #dcd3ba;
+  border: 1px solid #8c8468;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #3f3b30;
+}
+
+.gig-photo-mark {
+  color: #2f2c25;
+}
+
+.gig-photo-mark-label {
+  color: #6b6453;
+}
+
+.gig-photo-mark-note {
+  color: #5a5547;
+}
+
+.gig-photo-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.gig-photo-dismiss {
+  font-weight: 700;
+  padding: 4px 12px;
+}
+
+.marks-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 2px;
+  padding: 4px 7px;
+  background: #ebe7dc;
+  border: 1px solid #aba48f;
+  font-size: 11px;
+  color: #3f3b30;
+}
+
+.marks-strip.hidden {
+  display: none !important;
+}
+
+.marks-strip-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #5a5547;
+}
+
+.mark-chip {
+  padding: 1px 6px;
+  background: #f8f5eb;
+  border: 1px solid #8c8468;
+  font-size: 10.5px;
+  color: #1f2937;
+  cursor: default;
+}

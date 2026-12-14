@@ -1,0 +1,2225 @@
+/* CalcPro 98 / Late-1990s Municipal Desktop Aesthetic */
+:root {
+  --desk-bg: #3b596a;
+  --win-bg: #d4d0c8;
+  --win-light: #ffffff;
+  --win-mid: #dfdfdf;
+  --win-dark: #808080;
+  --win-darker: #404040;
+  --title-start: #0a246a;
+  --title-end: #3a6ea5;
+  --grid-line: #c0c0c0;
+  --header-bg: #e4e1da;
+  --sel-bg: #e7f0ff;
+  --sel-border: #1d4ed8;
+  --font-ui: "Tahoma", "MS Sans Serif", "Segoe UI", Arial, sans-serif;
+  --font-sheet: "Arial", "Helvetica Neue", sans-serif;
+  --font-mono: "Courier New", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--desk-bg);
+  color: #111;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  overflow: hidden;
+}
+
+.hidden { display: none !important; }
+
+/* Inward-glowing red blood-pressure perimeter vignette (no meter label — purely visual).
+   Noticeable early, pulses in time with the 90 BPM music beat; clears to calm on Materials. */
+.pressure-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0;
+  transition: opacity 0.75s ease;
+}
+
+.pressure-glow::before,
+.pressure-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: box-shadow 0.65s ease, background-color 0.65s ease, opacity 0.28s ease-out;
+}
+
+.pressure-glow::before {
+  box-shadow:
+    inset 0 0 var(--glow-blur, 48px) var(--glow-spread, 10px) rgba(215, 20, 30, var(--glow-alpha, 0)),
+    inset 0 0 18px 3px rgba(255, 52, 52, var(--glow-rim, 0));
+  background-color: rgba(170, 14, 24, var(--tint-alpha, 0));
+  opacity: 0.86;
+}
+
+/* Blood-pressure pulse surge layer — fades brighter & lighter in time with the music */
+.pressure-glow::after {
+  box-shadow:
+    inset 0 0 calc(var(--glow-blur, 48px) * 1.28) calc(var(--glow-spread, 10px) * 1.38) rgba(238, 28, 38, var(--glow-alpha, 0)),
+    inset 0 0 26px 5px rgba(255, 76, 76, var(--glow-rim, 0));
+  background-color: rgba(195, 16, 26, var(--tint-alpha, 0));
+  opacity: 0.14;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pressure-glow.is-pulsing:not(.is-beat-synced)::before {
+    animation: pressureBaseBreathe var(--beat-dur, 1.333s) ease-in-out infinite;
+  }
+  .pressure-glow.is-pulsing:not(.is-beat-synced)::after {
+    animation: pressureSurgeBreathe var(--beat-dur, 1.333s) ease-in-out infinite;
+  }
+  .pressure-glow.is-pulsing.is-beat-synced::before {
+    opacity: var(--pulse-floor, 0.72);
+  }
+  .pressure-glow.is-pulsing.is-beat-synced.is-beat-peak::before {
+    opacity: 1;
+  }
+  .pressure-glow.is-pulsing.is-beat-synced::after {
+    opacity: 0.12;
+  }
+  .pressure-glow.is-pulsing.is-beat-synced.is-beat-peak::after {
+    opacity: 0.82;
+  }
+}
+
+@keyframes pressureBaseBreathe {
+  0%, 100% { opacity: var(--pulse-floor, 0.68); }
+  28% { opacity: 1; }
+  52% { opacity: 0.78; }
+}
+
+@keyframes pressureSurgeBreathe {
+  0%, 100% { opacity: 0.08; }
+  28% { opacity: 0.78; }
+  52% { opacity: 0.18; }
+}
+
+.desktop {
+  display: grid;
+  grid-template-columns: minmax(430px, 44%) minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  transition: grid-template-columns 0.2s ease;
+}
+
+.desktop.is-sheet-focused {
+  grid-template-columns: minmax(600px, 66%) minmax(0, 1fr);
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Classic Win98 Beveled Window Chrome */
+.win98-window {
+  display: flex;
+  flex-direction: column;
+  background: var(--win-bg);
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-darker);
+  border-bottom: 2px solid var(--win-darker);
+  box-shadow: inset -1px -1px 0 var(--win-dark), inset 1px 1px 0 var(--win-mid);
+  min-height: 0;
+}
+
+.win98-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 6px;
+  background: linear-gradient(90deg, var(--title-start), var(--title-end));
+  color: #fff;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.01em;
+  user-select: none;
+}
+
+.sheet-title-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.titlebar-btn {
+  padding: 1px 7px;
+  background: var(--win-bg);
+  color: #111;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  border-top: 1px solid var(--win-light);
+  border-left: 1px solid var(--win-light);
+  border-right: 1px solid var(--win-darker);
+  border-bottom: 1px solid var(--win-darker);
+  cursor: pointer;
+  line-height: 1.25;
+}
+
+.titlebar-btn:hover,
+.titlebar-btn:focus-visible {
+  background: #ece8de;
+  outline: 1px dotted #111;
+  outline-offset: -2px;
+}
+
+.titlebar-btn[aria-pressed="true"] {
+  background: #fef3c7;
+  color: #78350f;
+  border-top: 1px solid var(--win-darker);
+  border-left: 1px solid var(--win-darker);
+  border-right: 1px solid var(--win-light);
+  border-bottom: 1px solid var(--win-light);
+}
+
+.win98-controls {
+  display: flex;
+  gap: 2px;
+}
+
+.win98-controls span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 14px;
+  background: var(--win-bg);
+  color: #111;
+  font-size: 10px;
+  font-weight: 700;
+  border-top: 1px solid var(--win-light);
+  border-left: 1px solid var(--win-light);
+  border-right: 1px solid var(--win-darker);
+  border-bottom: 1px solid var(--win-darker);
+}
+
+.clock-badge, .hours-badge {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* LEFT PANE (TOP): ALDER BEND TOURIST MAP
+   The map window is as tall as the map needs at this width (--map-aspect comes from data/map.json bounds),
+   so the town fills its area edge to edge. It is capped so the spreadsheet below always keeps its share. */
+.map-window {
+  flex: 0 0 auto;
+  max-height: 65%;
+}
+
+.desktop.is-sheet-focused .map-window {
+  flex: 0 0 32%;
+}
+
+.desktop.is-sheet-focused .map-container {
+  flex: 1 1 0;
+  aspect-ratio: auto;
+}
+
+.map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--win-dark);
+  font-size: 11px;
+  color: #222;
+}
+
+.map-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 3px;
+  border: 1px solid #333;
+}
+.dot-open { background: #22c55e; }
+.dot-closed { background: #dc2626; }
+.dot-target { background: #f59e0b; }
+
+.map-container {
+  position: relative;
+  container-type: inline-size;
+  flex: 0 1 auto;
+  aspect-ratio: var(--map-aspect, 1.613);
+  min-height: 0;
+  margin: 4px;
+  /* Only seen when the pane is capped or the sheet is focused: the same cream as the map's own frame. */
+  background: #fbf1d4;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.town-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+}
+
+/* Night falls over the town when the last office closes (the clock hands sweep until the first one opens). */
+.map-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: rgb(52, 66, 128);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+.map-container[data-phase="night"]::after {
+  opacity: 0.62;
+}
+
+/* THE TOWN CLOCK: top left of the map, readable at a glance. One clock; every office reads it. */
+.town-clock {
+  /* Sized from the map's own width, so it stays tucked in the upper-left sky corner clear of the banner & Ready-Mix.
+     The time under the dial never drops below 17.5px, so on a small map it is the dial that gives way (--tc-face)
+     and the box moves a few pixels further into the corner: the Ready-Mix sign and the banner's tail stay in view
+     down to a 1024x640 window. tests/playthrough.cjs measures this. */
+  --tc: clamp(82px, 12.8cqw, 114px);
+  --tc-face: clamp(40px, calc(20.4cqw - 52px), calc(var(--tc) * 0.68));
+  position: absolute;
+  top: clamp(6px, calc(3.6cqw - 9.5px), 10px);
+  left: clamp(8px, calc(3.6cqw - 7.5px), 12px);
+  z-index: 2;
+  width: var(--tc);
+  padding: calc(var(--tc) * 0.048) calc(var(--tc) * 0.048) calc(var(--tc) * 0.04);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  background: #16202e;
+  border: 2px solid #f6ecd0;
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px #16202e, 2px 3px 0 rgba(15, 23, 42, 0.45);
+  pointer-events: none;
+  user-select: none;
+  transition: background-color 1.2s ease;
+}
+
+.town-clock-face {
+  width: var(--tc-face);
+  height: var(--tc-face);
+  display: block;
+}
+
+.tc-rim { fill: #f6ecd0; stroke: #8a6a3c; stroke-width: 2; }
+.tc-dial { fill: #fffaf0; stroke: #1e3a5f; stroke-width: 1.4; transition: fill 1.2s ease; }
+.tc-tick { stroke: #1e3a5f; stroke-width: 1.6; stroke-linecap: round; transition: stroke 1.2s ease; }
+.tc-tick-major { stroke-width: 3; }
+.tc-hand { stroke: #111827; stroke-linecap: round; transition: stroke 1.2s ease; }
+.tc-hand-hour { stroke-width: 5; }
+.tc-hand-minute { stroke-width: 3; }
+.tc-cap { fill: #b91c1c; stroke: #111827; stroke-width: 1; }
+.tc-sun circle { fill: #f59e0b; }
+.tc-sun line { stroke: #f59e0b; stroke-width: 1.2; stroke-linecap: round; }
+.tc-moon { fill: #fde68a; opacity: 0; transition: opacity 1.2s ease; }
+.tc-sun { transition: opacity 1.2s ease; }
+
+.town-clock[data-phase="night"] { background: #0b1020; }
+.town-clock[data-phase="night"] .tc-dial { fill: #1b2a4a; }
+.town-clock[data-phase="night"] .tc-tick { stroke: #dbe4f5; }
+.town-clock[data-phase="night"] .tc-hand { stroke: #f8fafc; }
+.town-clock[data-phase="night"] .tc-sun { opacity: 0; }
+.town-clock[data-phase="night"] .tc-moon { opacity: 1; }
+
+.town-clock-time {
+  font-family: var(--font-mono);
+  font-size: max(17.5px, calc(var(--tc) * 0.215));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: #fde68a;
+  font-variant-numeric: tabular-nums;
+}
+
+.town-clock-label {
+  font-family: var(--font-mono);
+  font-size: max(8px, calc(var(--tc) * 0.085));
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  text-align: center;
+  white-space: pre-line;
+  color: #f6ecd0;
+}
+
+.town-clock[data-phase="night"] .town-clock-label {
+  color: #c7d2fe;
+}
+
+.parcel-office {
+  cursor: pointer;
+  transition: filter 0.14s ease, transform 0.14s ease;
+}
+
+.parcel-office:hover {
+  filter: brightness(1.06);
+}
+
+.parcel-office:hover rect.parcel-box,
+.parcel-office:focus-visible rect.parcel-box {
+  stroke: #1d4ed8;
+  stroke-width: 3.4;
+}
+
+.parcel-office:focus-visible {
+  outline: none;
+}
+
+.parcel-office.is-selected rect.parcel-box {
+  stroke: #0a246a;
+  stroke-width: 4.2;
+}
+
+.parcel-office.is-selected rect.parcel-ring {
+  stroke: rgba(29, 78, 216, 0.55);
+  stroke-width: 3.5;
+}
+
+.parcel-office.is-target rect.parcel-ring {
+  stroke: #f59e0b;
+  stroke-width: 4;
+  stroke-dasharray: 9 5;
+}
+
+.parcel-target-tag {
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.parcel-office.is-target .parcel-target-tag {
+  opacity: 1;
+}
+
+/* Vintage postcard interactive office overlays (clear art underneath, crisp cardstock callouts) */
+.parcel-office-postcard rect.parcel-box {
+  fill-opacity: 0.01;
+  stroke: rgba(74, 59, 44, 0.24);
+  stroke-width: 1.8;
+  transition: fill-opacity 0.14s ease, stroke 0.14s ease, stroke-width 0.14s ease;
+}
+
+.parcel-office-postcard.is-color-coded rect.parcel-box {
+  fill-opacity: 0.25;
+  stroke: var(--clerk-color);
+  stroke-width: 3.2;
+}
+
+.parcel-office-postcard:hover rect.parcel-box,
+.parcel-office-postcard:focus-visible rect.parcel-box {
+  fill-opacity: 0.16;
+  stroke: #1d4ed8;
+  stroke-width: 3.6;
+}
+
+.parcel-office-postcard.is-color-coded:hover rect.parcel-box,
+.parcel-office-postcard.is-color-coded:focus-visible rect.parcel-box {
+  fill-opacity: 0.34;
+  stroke: #1d4ed8;
+}
+
+.parcel-office-postcard.is-selected rect.parcel-box {
+  fill-opacity: 0.18;
+  stroke: #0a246a;
+  stroke-width: 4;
+}
+
+.parcel-office-postcard.is-selected.is-color-coded rect.parcel-box {
+  fill-opacity: 0.34;
+  stroke: #0a246a;
+}
+
+.parcel-office-postcard.is-target rect.parcel-ring {
+  stroke: #f59e0b;
+  stroke-width: 4.5;
+  stroke-dasharray: 10 6;
+}
+
+.parcel-office-postcard.is-closed .office-hours-bg {
+  fill: rgba(78, 22, 22, 0.9);
+  stroke: #fecaca;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .parcel-office.is-target .parcel-target-tag {
+    animation: targetTagPulse 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes targetTagPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
+
+/* RIGHT PANE: LARGE MUNICIPAL SERVICE COUNTER STAGE */
+.office-window {
+  flex: 1 1 0;
+}
+
+.office-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 10px;
+  gap: 10px;
+}
+
+.office-visual {
+  container-type: size;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: clamp(220px, 41dvh, 360px);
+  background: #232724;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.office-visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: background 0.55s ease, box-shadow 0.55s ease;
+}
+
+/* Keep the portrait and its moving face registered. The counter signs occupy
+   84-94% of the art. Show them whole, or crop above them when the frame
+   is wider than 2.2:1 after the clerk's zoom (1, 1.07, 1.16 or 1.26). */
+.office-visual img,
+.office-visual .office-face {
+  --focus-y: 75%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center var(--focus-y);
+  display: block;
+  transform-origin: 50% var(--focus-y);
+  transition: transform 0.55s ease, filter 0.55s ease, object-position 0.55s ease, transform-origin 0.55s ease;
+}
+.office-visual[data-anger-level="3"] > :is(img, .office-face) { --focus-y: 8%; }
+@container (min-aspect-ratio: 1.9) {
+  .office-visual[data-anger-level="2"] > :is(img, .office-face) { --focus-y: 8%; }
+}
+@container (min-aspect-ratio: 2.06) {
+  .office-visual[data-anger-level="1"] > :is(img, .office-face) { --focus-y: 8%; }
+}
+@container (min-aspect-ratio: 2.2) {
+  .office-visual[data-anger-level="0"] > :is(img, .office-face) { --focus-y: 8%; }
+}
+@container (min-aspect-ratio: 2.4) {
+  .office-visual[data-anger-level] > :is(img, .office-face) { --focus-y: 30%; }
+}
+
+/* Reactive escalating clerk expressions (Levels 0 -> 3): lighting, zoom & framing shift */
+.office-visual[data-anger-level="0"] img {
+  transform: scale(1);
+  filter: brightness(1.03) saturate(1.06) sepia(0.04);
+}
+.office-visual[data-anger-level="0"]::after {
+  background: radial-gradient(circle at 50% 36%, rgba(255, 244, 214, 0.08) 0%, rgba(0, 0, 0, 0.06) 100%);
+  box-shadow: inset 0 0 24px rgba(180, 140, 70, 0.08);
+}
+
+.office-visual[data-anger-level="1"] img {
+  transform: scale(1.07);
+  filter: brightness(0.98) saturate(0.84) contrast(1.07) hue-rotate(-4deg);
+}
+.office-visual[data-anger-level="1"]::after {
+  background: radial-gradient(circle at 50% 34%, transparent 38%, rgba(24, 34, 48, 0.24) 100%);
+  box-shadow: inset 0 0 34px rgba(30, 58, 95, 0.22);
+}
+
+.office-visual[data-anger-level="2"] img {
+  transform: scale(1.16);
+  filter: brightness(0.93) saturate(0.68) contrast(1.15) hue-rotate(-10deg);
+}
+.office-visual[data-anger-level="2"]::after {
+  background: radial-gradient(circle at 50% 33%, rgba(191, 219, 254, 0.04) 24%, rgba(15, 23, 42, 0.42) 100%);
+  box-shadow: inset 0 0 48px rgba(15, 23, 42, 0.45), inset 0 0 0 2px rgba(185, 28, 28, 0.45);
+}
+
+.office-visual[data-anger-level="3"] img {
+  transform: scale(1.26);
+  filter: brightness(0.89) saturate(0.5) contrast(1.24) hue-rotate(-16deg);
+}
+.office-visual[data-anger-level="3"]::after {
+  background: radial-gradient(circle at 50% 32%, rgba(219, 234, 254, 0.07) 18%, rgba(12, 18, 34, 0.56) 100%);
+  box-shadow: inset 0 0 64px rgba(10, 18, 36, 0.6), inset 0 0 0 3px rgba(185, 28, 28, 0.78);
+}
+
+/* Municipal counter placard overlay (laminated notice on the glass) */
+.anger-placard {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 2;
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.42);
+  border: 2px solid #92400e;
+  background: #fef9c3;
+  color: #78350f;
+}
+
+.office-visual[data-anger-level="2"] .anger-placard {
+  background: #fff1f2;
+  border-color: #b91c1c;
+  color: #991b1b;
+}
+
+.office-visual[data-anger-level="3"] .anger-placard {
+  background: #991b1b;
+  border-color: #fef08a;
+  color: #ffffff;
+}
+
+.window-sign {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 2;
+  background: rgba(248, 245, 232, 0.95);
+  color: #1f2937;
+  border: 1px solid #374151;
+  padding: 3px 9px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+  /* Stays left of the painted counter sign: the widest one starts 32% across at the clerk's closest zoom that shows it. */
+  max-width: calc(31% - 10px);
+  text-wrap: balance;
+}
+
+.queue-ticket {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  z-index: 2;
+  width: 136px;
+  background: #fdf6e3;
+  border: 2px solid #991b1b;
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
+}
+
+.ticket-head {
+  text-align: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: #991b1b;
+  border-bottom: 1px dashed #991b1b;
+  padding-bottom: 2px;
+  margin-bottom: 4px;
+}
+
+.ticket-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 10px;
+  color: #222;
+}
+
+.ticket-row strong {
+  font-size: 15px;
+  color: #b91c1c;
+}
+
+.closed-blind {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(218, 214, 199, 0.92) 0px,
+    rgba(218, 214, 199, 0.92) 14px,
+    rgba(165, 160, 145, 0.92) 14px,
+    rgba(165, 160, 145, 0.92) 16px
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #7f1d1d;
+  text-shadow: 0 1px 0 #fff;
+}
+
+.office-dialog {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 8px;
+}
+
+.clerk-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 14.5px;
+}
+
+.clerk-role {
+  color: #4b5563;
+  font-size: 12px;
+}
+
+.clerk-speech {
+  margin: 0;
+  flex: 0 1 auto;
+  min-height: 68px;
+  max-height: 132px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 13px;
+  background: #ffffff;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 1px solid var(--win-light);
+  border-bottom: 1px solid var(--win-light);
+  font-size: 13.5px;
+  line-height: 1.46;
+  color: #111;
+}
+
+.clerk-speech.is-accidental {
+  background: #ecfdf5;
+  color: #064e3b;
+}
+
+.clerk-speech.is-fined {
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+
+/* Baldur's Gate-style 4-option player response list */
+.dialogue-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: #e9e4d8;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 1px solid var(--win-light);
+  border-bottom: 1px solid var(--win-light);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+}
+
+.choice-btn {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.38;
+  padding: 8px 11px;
+  background: #f8f6f0;
+  color: #111827;
+  border: 1px solid #9ca3af;
+  cursor: pointer;
+}
+
+.choice-btn:hover,
+.choice-btn:focus-visible {
+  background: #dbeafe;
+  border-color: #1d4ed8;
+  color: #0f172a;
+  outline: none;
+}
+
+.choice-btn.is-curse {
+  color: #7f1d1d;
+  border-color: #d6a4a4;
+  background: #fdf4f4;
+}
+
+.choice-btn.is-curse:hover,
+.choice-btn.is-curse:focus-visible {
+  background: #fee2e2;
+  border-color: #b91c1c;
+  color: #7f1d1d;
+}
+
+.choice-num {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: #1d4ed8;
+  flex-shrink: 0;
+}
+
+.choice-btn.is-curse .choice-num {
+  color: #b91c1c;
+}
+
+.choice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.choice-text {
+  display: block;
+}
+
+.tb-btn-interactive {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  cursor: pointer;
+  color: #111;
+}
+.tb-btn-interactive:hover { background: #ebe7de; }
+
+tr.row-citation td:not(.row-num) {
+  background: #fef2f2 !important;
+  color: #7f1d1d !important;
+}
+tr.row-citation td.cell-status {
+  background: #991b1b !important;
+  color: #ffffff !important;
+}
+
+/* Muted amber/warm-gray municipal tax & overhead ledger rows */
+tr.row-tax td:not(.row-num) {
+  background: #f5efe1 !important;
+  color: #574931 !important;
+  border-color: #d6c8a8 !important;
+}
+tr.row-tax td.cell-status {
+  background: #d8c390 !important;
+  color: #453415 !important;
+}
+tr.row-tax td.cell-fee {
+  color: #78350f !important;
+  font-weight: 700;
+}
+
+.outcome-strip {
+  padding: 5px 10px;
+  background: #efeae0;
+  border: 1px solid #9ca3af;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: #374151;
+}
+
+.outcome-strip.is-void-alert {
+  background: #fee2e2;
+  border-color: #b91c1c;
+  color: #7f1d1d;
+  font-weight: 700;
+}
+
+.office-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+/* The red edge glow lies over the whole desktop (z-index 999). Anything he has to press is lifted clear of
+   it, so every action stays readable at full pressure: the glow burns around the buttons, never across them. */
+.btn-98,
+.choice-btn,
+.sheet-tab,
+.status-cell {
+  position: relative;
+  z-index: 1000;
+}
+
+.btn-98 {
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  padding: 6px 14px;
+  background: var(--win-bg);
+  color: #111;
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-darker);
+  border-bottom: 2px solid var(--win-darker);
+  cursor: pointer;
+}
+
+.btn-98:active:not(:disabled) {
+  border-top: 2px solid var(--win-darker);
+  border-left: 2px solid var(--win-darker);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  padding: 7px 13px 5px 15px;
+}
+
+.btn-98:disabled {
+  color: #5f5f5f;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  font-weight: 700;
+}
+
+/* LEFT PANE (BOTTOM): CALCPRO 98 SPREADSHEET */
+.sheet-window {
+  flex: 1 1 0;
+}
+
+.sheet-menubar {
+  display: flex;
+  gap: 10px;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--win-dark);
+  font-size: 11px;
+  user-select: none;
+}
+
+.sheet-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  row-gap: 3px;
+  column-gap: 6px;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--win-dark);
+  background: #dcd8d0;
+  font-size: 11px;
+}
+
+.tb-group {
+  display: flex;
+  gap: 3px;
+}
+
+.tb-btn {
+  padding: 1px 6px;
+  background: var(--win-bg);
+  border-top: 1px solid var(--win-light);
+  border-left: 1px solid var(--win-light);
+  border-right: 1px solid var(--win-dark);
+  border-bottom: 1px solid var(--win-dark);
+  color: #333;
+}
+
+.tb-sep {
+  width: 2px;
+  height: 16px;
+  border-left: 1px solid var(--win-dark);
+  border-right: 1px solid var(--win-light);
+}
+
+.tb-spacer { flex: 1; }
+
+.tb-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #1f2937;
+}
+
+.tb-fees {
+  font-weight: 700;
+}
+
+.formula-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--win-dark);
+  background: var(--win-bg);
+}
+
+.cell-ref {
+  width: 54px;
+  text-align: center;
+  padding: 2px 4px;
+  background: #fff;
+  border-top: 1px solid var(--win-dark);
+  border-left: 1px solid var(--win-dark);
+  border-right: 1px solid var(--win-light);
+  border-bottom: 1px solid var(--win-light);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.fx-label {
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  color: #374151;
+  padding: 0 4px;
+}
+
+.formula-input {
+  flex: 1;
+  padding: 2px 6px;
+  background: #fff;
+  border-top: 1px solid var(--win-dark);
+  border-left: 1px solid var(--win-dark);
+  border-right: 1px solid var(--win-light);
+  border-bottom: 1px solid var(--win-light);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #111;
+}
+
+.sheet-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  background: #9c9c9c;
+  margin: 0 4px;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 1px solid var(--win-light);
+  border-bottom: 1px solid var(--win-light);
+}
+
+.sheet-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  font-family: var(--font-sheet);
+  font-size: 11px;
+  table-layout: auto;
+}
+
+.sheet-table th,
+.sheet-table td {
+  border: 1px solid var(--grid-line);
+  padding: 2.5px 4px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.sheet-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--header-bg);
+  color: #222;
+  font-weight: 700;
+  font-size: 11px;
+  text-align: center;
+  border-bottom: 2px solid var(--win-dark);
+  user-select: none;
+}
+
+.col-letter {
+  display: block;
+  font-size: 10px;
+  color: #555;
+  font-weight: 400;
+}
+
+.col-who-header {
+  background: #f5d0d0 !important;
+  color: #7f1d1d !important;
+  letter-spacing: 0.03em;
+}
+
+.row-num {
+  width: 30px;
+  text-align: center !important;
+  background: var(--header-bg) !important;
+  color: #444;
+  font-size: 11px;
+  user-select: none;
+}
+
+.sheet-row {
+  cursor: pointer;
+}
+
+.sheet-row:hover td:not(.row-num) {
+  filter: brightness(0.97);
+}
+
+.sheet-row.is-selected td:not(.row-num) {
+  outline: 1px solid var(--sel-border);
+  outline-offset: -1px;
+  box-shadow: inset 0 0 0 1px rgba(29, 78, 216, 0.25);
+}
+
+.sheet-row.is-selected .row-num {
+  background: #c7d9f8 !important;
+  color: #0a246a;
+  font-weight: 700;
+}
+
+.cell-form {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cell-form-sub {
+  display: block;
+  font-family: var(--font-sheet);
+  font-weight: 400;
+  font-size: 10px;
+  color: #4b5563;
+  white-space: normal;
+  max-width: 120px;
+}
+
+.cell-office {
+  white-space: normal;
+  max-width: 78px;
+}
+.cell-fee {
+  font-family: var(--font-mono);
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.cell-status {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.cell-stamps {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.stamp-pill {
+  display: inline-block;
+  padding: 0 3px;
+  margin: 1px 2px 1px 0;
+  border: 1px solid #9ca3af;
+  background: #f3f4f6;
+  font-size: 9.5px;
+}
+
+.stamp-pill.is-held {
+  background: #dcfce7;
+  border-color: #15803d;
+  color: #14532d;
+  font-weight: 700;
+}
+
+.cell-notes {
+  min-width: 115px;
+  max-width: 175px;
+  line-height: 1.28;
+}
+
+.cell-who {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #7f1d1d;
+  white-space: normal;
+  min-width: 96px;
+  max-width: 118px;
+}
+
+/* FRUSTRATION STAGES — ONLY IN THE SPREADSHEET, NO BAR */
+.sheet-stage-1 tr.row-rejected td.cell-status {
+  background: #fde8e8;
+  color: #9b1c1c;
+}
+
+.sheet-stage-2 tr.row-rejected td.cell-status {
+  background: #fca5a5;
+  color: #7f1d1d;
+}
+.sheet-stage-2 tr.row-rejected td:not(.row-num) {
+  border-color: #e2a3a3;
+}
+.sheet-stage-2 tr.row-rejected td.cell-notes {
+  font-weight: 600;
+  color: #450a0a;
+}
+
+.sheet-stage-3 tr.row-rejected td.cell-status {
+  background: #b91c1c !important;
+  color: #ffffff !important;
+}
+.sheet-stage-3 tr.row-rejected td:not(.row-num) {
+  border-color: #c98989;
+}
+.sheet-stage-3 tr.row-rejected td.cell-notes {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: #3b0a0a;
+}
+
+/* Accidental Approval + Voided Rows */
+tr.row-accidental td.cell-status {
+  background: #bbf7d0 !important;
+  color: #065f46 !important;
+}
+tr.row-accidental td.cell-notes {
+  color: #064e3b;
+  font-weight: 700;
+}
+
+tr.row-voided td:not(.row-num) {
+  background: #fee2e2 !important;
+  color: #7f1d1d !important;
+  text-decoration: line-through;
+}
+tr.row-voided td.cell-status {
+  text-decoration: none;
+  background: #7f1d1d !important;
+  color: #ffffff !important;
+}
+
+.row-total td {
+  background: #f1efe8 !important;
+  font-weight: 700;
+  border-top: 2px solid #555 !important;
+}
+
+/* Materials Tab (Clean, Calm, Cold) */
+.materials-table td {
+  background: #ffffff !important;
+  color: #111827 !important;
+  border-color: #cbd5e1 !important;
+}
+
+.materials-table tr:first-child td:not(.row-num) {
+  font-weight: 700;
+}
+
+.clerk-key-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 3px 8px;
+  background: #ebe7de;
+  border-top: 1px solid var(--win-dark);
+  font-size: 10px;
+  color: #222;
+}
+
+.clerk-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.clerk-swatch i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #555;
+}
+
+/* Bottom Worksheet Tabs */
+.sheet-tabs-bar {
+  display: flex;
+  align-items: flex-end;
+  padding: 0 6px;
+  background: #c8c4bc;
+  border-top: 1px solid var(--win-dark);
+  height: 24px;
+}
+
+.sheet-tabs {
+  display: flex;
+  gap: 2px;
+}
+
+.sheet-tab {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  padding: 3px 14px 2px;
+  background: #bcb8b0;
+  color: #222;
+  border: 1px solid var(--win-darker);
+  border-top: none;
+  cursor: pointer;
+}
+
+.sheet-tab.active {
+  background: #ffffff;
+  color: #000;
+  font-weight: 700;
+  padding-top: 4px;
+  border-bottom: 2px solid var(--win-darker);
+}
+
+.sheet-tab-filler { flex: 1; }
+
+.sheet-statusbar {
+  display: flex;
+  gap: 4px;
+  padding: 3px 6px;
+  background: var(--win-bg);
+  border-top: 1px solid var(--win-light);
+  font-size: 11px;
+}
+
+.status-cell {
+  padding: 1px 6px;
+  border-top: 1px solid var(--win-dark);
+  border-left: 1px solid var(--win-dark);
+  border-right: 1px solid var(--win-light);
+  border-bottom: 1px solid var(--win-light);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.status-grow {
+  flex: 1;
+  font-family: var(--font-ui);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 960px) {
+  .desktop {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  html, body { overflow: auto; }
+}
+
+/* ============================================================================
+   OPENING SEQUENCE: MOUNTAIN SUNRISE + STAR WARS CRAWL + 3D CHROME TITLE CARD
+   ============================================================================ */
+
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  background: #0d0a0c;
+  color: #fef3c7;
+  overflow: hidden;
+  opacity: 1;
+  transition:
+    display,
+    opacity ease-out;
+  transition-duration: 0.65s;
+  transition-behavior: allow-discrete;
+}
+
+@starting-style {
+  .intro-overlay {
+    opacity: 0;
+  }
+}
+
+.intro-overlay:where([hidden], [data-closing]) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-overlay[hidden] {
+  display: none;
+}
+
+.intro-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.intro-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: contrast(1.04) saturate(1.06);
+}
+
+.intro-overlay.is-paused .crawl-track,
+.intro-overlay.is-paused .chrome-sheen-rect,
+.intro-overlay.is-paused .sun-glint {
+  animation-play-state: paused !important;
+}
+
+.intro-sun-aura {
+  position: absolute;
+  left: 50%;
+  top: 31%;
+  width: min(68vw, 720px);
+  height: min(68vw, 720px);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 244, 196, 0.34) 0%,
+    rgba(251, 191, 36, 0.16) 36%,
+    rgba(234, 88, 12, 0.06) 62%,
+    rgba(0, 0, 0, 0) 76%
+  );
+  mix-blend-mode: screen;
+  opacity: 0.72;
+  transition: opacity 0.8s ease;
+}
+
+.intro-overlay[data-phase="title"] .intro-sun-aura {
+  opacity: 1;
+}
+
+.intro-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(10, 9, 16, 0.28) 0%,
+    rgba(12, 10, 14, 0.14) 36%,
+    rgba(10, 9, 14, 0.52) 66%,
+    rgba(8, 7, 11, 0.82) 100%
+  );
+  transition: background 0.7s ease;
+}
+
+.intro-overlay[data-phase="title"] .intro-scrim {
+  background: linear-gradient(
+    to bottom,
+    rgba(10, 9, 16, 0.36) 0%,
+    rgba(12, 10, 14, 0.26) 34%,
+    rgba(10, 9, 14, 0.62) 68%,
+    rgba(8, 7, 11, 0.86) 100%
+  );
+}
+
+/* Top-right controls (Pause / Title Card / Skip Intro) */
+.intro-controls {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  z-index: 10;
+  display: flex;
+  gap: 8px;
+}
+
+.intro-ctrl-btn {
+  padding: 6px 12px;
+  background: rgba(16, 14, 20, 0.66);
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.intro-ctrl-btn:hover,
+.intro-ctrl-btn:focus-visible {
+  background: rgba(217, 119, 6, 0.42);
+  border-color: #fef08a;
+  color: #ffffff;
+  outline: 2px solid #fef08a;
+  outline-offset: 2px;
+}
+
+/* PHASE 1: STAR WARS PERSPECTIVE CRAWL */
+.intro-crawl-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  opacity: 1;
+  transition: opacity 0.65s ease;
+}
+
+.intro-overlay[data-phase="title"] .intro-crawl-stage,
+.intro-overlay[data-phase="press"] .intro-crawl-stage {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-overlay[data-phase="press"] .intro-controls {
+  display: none;
+}
+
+/* PHASE 0: PRESS START. One full-screen card in the title's own type; the first click or key press starts
+   the score and the crawl together. */
+.intro-press-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  width: 100%;
+  margin: 0;
+  padding: 24px 16px;
+  border: none;
+  background: linear-gradient(to bottom, rgba(10, 9, 16, 0.5) 0%, rgba(10, 9, 14, 0.34) 42%, rgba(8, 7, 11, 0.78) 100%);
+  color: #fde68a;
+  cursor: pointer;
+  text-align: center;
+}
+
+.intro-overlay[data-phase="press"] .intro-press-stage {
+  display: flex;
+}
+
+.intro-press-stage:focus-visible {
+  outline: none;
+}
+
+.press-eyebrow {
+  font-family: var(--font-mono);
+  font-size: clamp(12px, 1.3vw, 16px);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: #fde68a;
+  text-shadow: 2px 2px 0 #0d090f;
+}
+
+.press-start-label {
+  padding: 16px 46px 14px;
+  background: linear-gradient(180deg, #fff3a1 0%, #f59e0b 48%, #9a3412 52%, #d97706 100%);
+  color: #140c08;
+  border-top: 4px solid #ffffff;
+  border-left: 4px solid #fef08a;
+  border-right: 4px solid #451a03;
+  border-bottom: 4px solid #1c0a02;
+  box-shadow: 6px 6px 0 #0b0810;
+  font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
+  font-size: clamp(34px, 5.2vw, 76px);
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.intro-press-stage:hover .press-start-label {
+  filter: brightness(1.12);
+}
+
+.press-hint {
+  font-family: var(--font-mono);
+  font-size: clamp(11px, 1.1vw, 14px);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(254, 243, 199, 0.86);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .press-start-label {
+    animation: pressStartBlink 1.3333s steps(1, end) infinite;
+  }
+}
+
+@keyframes pressStartBlink {
+  0%, 62% { opacity: 1; }
+  63%, 100% { opacity: 0.42; }
+}
+
+.crawl-viewport {
+  position: relative;
+  width: min(96vw, 1300px);
+  height: 82vh;
+  height: 82dvh;
+  overflow: hidden;
+  perspective: 460px;
+  perspective-origin: 50% 14%;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.8) 20%,
+    #000 44%,
+    #000 90%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.8) 20%,
+    #000 44%,
+    #000 90%,
+    transparent 100%
+  );
+}
+
+/* Classic News Gothic / Bahnschrift SemiCondensed upright Star Wars crawl typography */
+.crawl-track {
+  position: relative;
+  width: 100%;
+  padding: 20px 24px 120px;
+  text-align: center;
+  font-family: "Bahnschrift SemiCondensed", "Bahnschrift Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  font-style: normal;
+  font-size: clamp(40px, 5.3vw, 72px);
+  font-weight: 700;
+  line-height: 1.42;
+  letter-spacing: 0.02em;
+  color: #ffe81f;
+  text-shadow:
+    0 3px 0 #1a1004,
+    0 6px 14px rgba(0, 0, 0, 0.95);
+  transform-origin: 50% 100%;
+}
+
+.crawl-track p {
+  margin: 0 0 1.2em;
+}
+
+.crawl-eyebrow {
+  font-family: "Bahnschrift SemiCondensed", "Bahnschrift Condensed", "Arial Narrow", Arial, sans-serif;
+  font-style: normal;
+  font-size: 0.6em;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  color: #ffe81f;
+  margin-bottom: 1.4em !important;
+}
+
+.crawl-callout {
+  font-size: 1.14em;
+  color: #ffe81f;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Separated cleanly from the rest of the crawl so "You are..." lingers and fades out before the beat + title slam */
+.crawl-final {
+  font-size: 1.38em;
+  color: #fff380;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-top: 3.2em !important;
+  text-shadow:
+    0 3px 0 #261404,
+    0 0 14px rgba(255, 232, 31, 0.6);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .crawl-track.is-running {
+    /* --crawl-seconds is set from data.intro: the crawl lasts exactly as long as the build-up cue. */
+    animation: starWarsCrawl var(--crawl-seconds, 73.7s) linear forwards;
+  }
+}
+
+@keyframes starWarsCrawl {
+  0% {
+    transform: rotateX(25deg) translateY(72vh) translateZ(0);
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotateX(25deg) translateY(-116%) translateZ(-320px);
+    opacity: 0;
+  }
+}
+
+.intro-hint {
+  position: relative;
+  z-index: 3;
+  margin: 0 0 18px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(254, 243, 199, 0.78);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+/* PHASE 2: STANDALONE 16-BIT ARCADE CHROME TITLE SCREEN (CONTRA / AIR HAWK / VAN HALEN WINGS) */
+.intro-title-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.65s ease;
+}
+
+.intro-overlay[data-phase="title"] .intro-title-stage {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.chrome-logo-wrap {
+  width: min(94vw, 960px);
+  margin: 0 auto;
+  transform-origin: center center;
+}
+
+.chrome-title-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro-title-stage.is-revealed .chrome-logo-wrap {
+    animation: chromeSlam 0.72s steps(10, end) 0.1s both;
+  }
+
+  .intro-title-stage.is-revealed .title-subtitle,
+  .intro-title-stage.is-revealed .title-actions {
+    animation: titleFadeUp 0.5s steps(8, end) 0.9s both;
+  }
+}
+
+@keyframes chromeSlam {
+  0% {
+    opacity: 0;
+    transform: scale(1.32) translateY(-14px);
+    filter: brightness(1.45);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.985) translateY(2px);
+    filter: brightness(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: brightness(1);
+  }
+}
+
+@keyframes titleFadeUp {
+  0% { opacity: 0; transform: translateY(12px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.title-subtitle {
+  margin: 10px 0 20px;
+  font-family: var(--font-mono);
+  font-size: clamp(11px, 1.25vw, 14px);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: #fde68a;
+  text-shadow: 2px 2px 0 #0d090f;
+}
+
+.title-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Crisp 16-bit beveled arcade steel-and-gold start button */
+.btn-intro-start {
+  padding: 11px 32px;
+  background: linear-gradient(180deg, #fff3a1 0%, #f59e0b 48%, #9a3412 52%, #d97706 100%);
+  color: #140c08;
+  border-top: 3px solid #ffffff;
+  border-left: 3px solid #fef08a;
+  border-right: 3px solid #451a03;
+  border-bottom: 3px solid #1c0a02;
+  box-shadow: 4px 4px 0 #0b0810;
+  font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.1s ease;
+}
+
+.btn-intro-start:hover,
+.btn-intro-start:focus-visible {
+  filter: brightness(1.12);
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #0b0810;
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.btn-intro-start:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #0b0810;
+}
+
+.intro-replay-link {
+  background: transparent;
+  border: none;
+  color: rgba(254, 243, 199, 0.85);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.intro-replay-link:hover,
+.intro-replay-link:focus-visible {
+  color: #ffffff;
+  outline: 1px solid #fef08a;
+  outline-offset: 2px;
+}
+
+/* Quiet Chapter / Jump Strip on Title Card */
+.title-chapters {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 5px 12px;
+  background: rgba(11, 8, 16, 0.58);
+  border: 1px solid rgba(254, 240, 138, 0.28);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.chapter-pill {
+  background: transparent;
+  border: none;
+  padding: 2px 5px;
+  color: rgba(254, 243, 199, 0.78);
+  font: inherit;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.chapter-pill.has-save::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f59e0b;
+}
+
+.chapter-pill:hover,
+.chapter-pill:focus-visible {
+  color: #ffffff;
+  text-decoration: underline;
+  outline: 1px solid #fef08a;
+  outline-offset: 2px;
+}
+
+/* Act III is a built bundle; on a checkout that has not built it yet the pill says so instead of 404ing. */
+.chapter-pill.is-unavailable {
+  color: rgba(254, 243, 199, 0.38);
+  text-decoration: line-through;
+  cursor: help;
+}
+
+.chapter-sep {
+  color: rgba(254, 243, 199, 0.35);
+}
+
+/* The Materials tab announces itself: a green light on the tab flicks over a few times (with one soft chime
+   from the score), then settles into a steady quiet light until it is clicked. No modal, toast or banner. */
+.sheet-tab.is-new-tab {
+  padding-left: 25px;
+  background: #dcfce7;
+  color: #14532d;
+  font-weight: 700;
+  border-color: #166534;
+}
+
+.sheet-tab.is-new-tab::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 1px #14532d, 0 0 5px 1px rgba(34, 197, 94, 0.75);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-tab.is-new-tab.is-blinking {
+    animation: tab-green-blink var(--tab-blink-ms, 380ms) linear var(--tab-blinks, 7);
+  }
+  .sheet-tab.is-new-tab.is-blinking::before {
+    animation: tab-light-blink var(--tab-blink-ms, 380ms) linear var(--tab-blinks, 7);
+  }
+}
+
+@keyframes tab-green-blink {
+  0%, 54.9% {
+    background: #22c55e;
+    color: #052e16;
+    box-shadow: 0 0 12px 3px rgba(34, 197, 94, 0.9);
+  }
+  55%, 100% {
+    background: #bcb8b0;
+    color: #222;
+    box-shadow: none;
+  }
+}
+
+@keyframes tab-light-blink {
+  0%, 54.9% {
+    background: #dcfce7;
+    box-shadow: 0 0 0 1px #052e16, 0 0 8px 3px rgba(240, 253, 244, 0.95);
+  }
+  55%, 100% {
+    background: #3f5a47;
+    box-shadow: 0 0 0 1px #14532d;
+  }
+}
+
+/* ============================================================================
+   PAUSE-MENU TOURISM & OVERARCHING LEVEL MAP (WIN98 WINDOW OVERLAY)
+   ============================================================================ */
+
+.tourism-map-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(10, 15, 24, 0.74);
+  backdrop-filter: blur(2px);
+}
+
+.tourism-map-window {
+  width: min(94vw, 940px);
+  max-height: 92vh;
+  max-height: 92dvh;
+}
+
+.tourism-map-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  min-height: 0;
+}
+
+.tourism-map-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #141a22;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  padding: 4px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tourism-map-frame img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: calc(92vh - 132px);
+  max-height: calc(92dvh - 132px);
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.tourism-map-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 6px 8px;
+  background: #e9e4d8;
+  border-top: 1px solid var(--win-dark);
+  border-left: 1px solid var(--win-dark);
+  border-right: 1px solid var(--win-light);
+  border-bottom: 1px solid var(--win-light);
+}
+
+.tourism-map-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #1f2937;
+}
+
+.tourism-map-legend strong {
+  font-size: 12px;
+  color: #0a246a;
+}
+
+/* ============================================================================
+   ACT 1 -> ACT 2 LATE-80s NEON-NOIR INTERSTITIAL CUTSCENE
+   ============================================================================ */
+
+.noir-interstitial {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: grid;
+  place-items: center;
+  background: #06090e;
+  color: #f5e6c8;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  user-select: none;
+}
+
+.noir-interstitial.is-visible {
+  opacity: 1;
+}
+
+.noir-stage {
+  position: relative;
+  width: min(100vw, 1440px);
+  height: min(100vh, 810px);
+  max-height: 100dvh;
+  overflow: hidden;
+  background: #05080d;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(56, 189, 248, 0.16);
+}
+
+.noir-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 1;
+  transition: opacity 0.24s ease;
+}
+
+.noir-image.is-swapping {
+  opacity: 0.08;
+}
+
+.noir-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(2, 6, 12, 0.24) 2px,
+    rgba(2, 6, 12, 0.24) 4px
+  );
+  opacity: 0.48;
+}
+
+.noir-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 48%, rgba(4, 7, 13, 0.72) 100%),
+    linear-gradient(to top, rgba(4, 7, 12, 0.94) 0%, rgba(4, 7, 12, 0.45) 26%, rgba(4, 7, 12, 0) 52%);
+}
+
+.noir-caption-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 24px clamp(24px, 5vw, 64px) clamp(24px, 4vh, 42px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: opacity 0.22s ease;
+}
+
+.noir-caption-bar.is-swapping {
+  opacity: 0.15;
+}
+
+.noir-eyebrow {
+  font-family: var(--font-mono);
+  font-size: clamp(11px, 1.1vw, 13px);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #f59e0b;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+.noir-caption {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(18px, 2.1vw, 28px);
+  line-height: 1.32;
+  color: #f8eed9;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+  max-width: 44ch;
+}
+
+.noir-loader {
+  width: min(360px, 72vw);
+  height: 6px;
+  margin-top: 6px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  overflow: hidden;
+}
+
+.noir-loader-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #0284c7, #38bdf8 55%, #f59e0b);
+  transform-origin: left center;
+  animation: noirLoadFill var(--noir-load-ms, 1650ms) linear forwards;
+}
+
+@keyframes noirLoadFill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.noir-skip-hint {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  z-index: 2;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(248, 238, 217, 0.72);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+  pointer-events: none;
+}
+
+/* Smooth cross-act curtain (dusk for Act 1 -> Act 2, warm daylight for Bay 2 -> Act 3) */
+.act-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  background: #0b0e14;
+  transition: opacity 0.45s ease;
+}
+
+.act-curtain[data-tone="daylight"] {
+  background: #f4ead3;
+}
+
+.act-curtain.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Reduced motion: keep static final state clearly visible, no scrolling or scaling */
+@media (prefers-reduced-motion: reduce) {
+  .act-curtain {
+    transition-duration: 0.05s;
+  }
+  .intro-overlay {
+    transition-duration: 0.12s;
+  }
+  .crawl-viewport {
+    perspective: none;
+    height: auto;
+    max-height: 72vh;
+    overflow-y: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .crawl-track {
+    transform: none;
+    font-size: clamp(20px, 2.2vw, 28px);
+    padding: 24px 28px;
+    background: rgba(12, 10, 16, 0.62);
+    border: 2px solid rgba(255, 232, 31, 0.45);
+  }
+}

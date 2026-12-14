@@ -1,0 +1,22 @@
+/* Room art styles (owned by src/act2/room.js).
+   The room is one canvas: a 320x240 buffer upscaled by an integer factor in room.js and then fitted
+   to the container here, letterboxed on a dark background. */
+
+.room-container.room-view {
+  background: #08080b;
+}
+
+.room-canvas {
+  position: absolute;
+  display: block;
+  cursor: default;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* When the fit happens to be an exact multiple, keep it razor sharp. */
+.room-canvas.is-integer-scale {
+  image-rendering: pixelated;
+}

@@ -679,7 +679,8 @@ window.PortFrontend = (function () {
 
     function padPressed() {
       let pads = [];
-      try { pads = navigator.getGamepads ? navigator.getGamepads() : []; } catch (_) {}
+      // gamepad.js's list: a real pad is left alone while this page is hidden or behind another window
+      try { pads = window.PortGamepad && PortGamepad.pads ? PortGamepad.pads() : navigator.getGamepads ? navigator.getGamepads() : []; } catch (_) {}
       for (const p of pads) if (p && p.connected && p.buttons.some((b, i) => b && (b.pressed || b.value > .5) && !(card === 'more' && (i === 0 || i === 1 || i === 9)))) return true;   // under the stats A / B / Start are R and L (gamepad.js)
       return false;
     }

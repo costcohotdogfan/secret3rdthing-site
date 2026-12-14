@@ -130,7 +130,8 @@ window.PortVideos = (function () {
     try { if (item.after) item.after(result); } catch (e) { console.error('videos:', e); }
     item.resolve(result);
   }
-  const padDown = () => { try { return [...(navigator.getGamepads ? navigator.getGamepads() : [])].some(p => p && p.connected && p.buttons.some(b => b.pressed)); } catch (e) { return false; } };
+  // (gamepad.js's list where it is loaded: no real pad while the page is in the background, so a press meant for another window skips nothing here)
+  const padDown = () => { try { return [...(window.PortGamepad && PortGamepad.pads ? PortGamepad.pads() : navigator.getGamepads ? navigator.getGamepads() : [])].some(p => p && p.connected && p.buttons.some(b => b.pressed)); } catch (e) { return false; } };
 
   function ensureOverlay() {
     if (overlay) return;

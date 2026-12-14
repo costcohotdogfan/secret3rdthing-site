@@ -109,12 +109,14 @@ window.PortPost = (function () {
       uniforms: {tScene: {value: target ? target.texture : null}, tNear: {value: lut(coarse.near, first)}, tNext: {value: lut(coarse.next, first)}, uRes: {value: size.clone()},
         uBlock: {value: 2}, uPalette: {value: S.palette}, uDither: {value: S.dither}, uGrain: {value: S.grain}, uTime: {value: 0},
         uGrade: {value: new THREE.Vector3()}, uSpriteGrade: {value: new THREE.Vector3()}, uLut: {value: first},
+        uMist: {value: new THREE.Vector3()},
         tDepth: {value: target ? target.depthTexture : null}, uEdge: {value: new THREE.Vector4()}, uInk: {value: new THREE.Color(S.outlineColor)}},
       vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }',
       fragmentShader: `
         precision highp float;
         uniform sampler2D tScene, tNear, tNext, tDepth; uniform vec2 uRes; uniform vec3 uGrade, uSpriteGrade, uInk; uniform vec4 uEdge;
         uniform float uBlock, uPalette, uDither, uGrain, uTime, uLut;
+        uniform vec3 uMist; // strength, depth at deck centre, depth scale
         vec3 display(vec3 c){ return clamp(c, 0.0, 1.0); }   // the target is already tone mapped and sRGB
         vec3 grade(vec3 c, float contrast, float saturation){
           c = (c - 0.5) * contrast + 0.5;
@@ -134,9 +136,8 @@ window.PortPost = (function () {
         }
         // The ink line: 1 where this world pixel is the near side of a step in depth, or sits on a bend in it.
         // uEdge: strength, step, bend, first person (the depth buffer is then 1 / z, so both are taken relative).
-        float ink(vec2 px){
+        float ink(vec2 px, float c){
           vec2 e = 1.0 / uRes, uv = px * e;
-          float c = texture2D(tDepth, uv).r;
           if (c >= 0.99999) return 0.0;
           float l = texture2D(tDepth, uv - vec2(e.x, 0.0)).r, r = texture2D(tDepth, uv + vec2(e.x, 0.0)).r;
           float d = texture2D(tDepth, uv - vec2(0.0, e.y)).r, u = texture2D(tDepth, uv + vec2(0.0, e.y)).r;
@@ -161,7 +162,15 @@ window.PortPost = (function () {
           w = grade(display(w) * uGrade.z, uGrade.x, uGrade.y);
           float lum = dot(w, vec3(0.2126, 0.7152, 0.0722));
           w = onPalette(w, cell, uPalette);
-          if (uEdge.x > 0.0 && sprite < 0.5) w = mix(w, uInk, uEdge.x * ink((cell + 0.5) * uBlock));
+          if ((uEdge.x > 0.0 || uMist.x > 0.0) && sprite < 0.5) {
+            vec2 at = (cell + 0.5) * uBlock;
+            float depth = texture2D(tDepth, at / uRes).r;
+            // Cool the unlit faces and scatter light behind the focal plane. Ink goes on last.
+            float air = smoothstep(0.0, 1.0, (depth - uMist.y) * uMist.z);
+            float shade = 1.0 - smoothstep(0.03, 0.48, lum);
+            w += uMist.x * (shade * vec3(0.002, 0.025, 0.042) + air * (vec3(0.046, 0.095, 0.133) - 0.16 * w));
+            if (uEdge.x > 0.0) w = mix(w, uInk, uEdge.x * ink(at, depth));
+          }
           float g = (hash(cell + floor(uTime) * 17.0) - 0.5) * 2.0 * uGrain;
           w += g * (0.35 + lum);
           vec3 s = grade(display(raw.rgb) * uGrade.z, uSpriteGrade.x, uSpriteGrade.y);
@@ -241,6 +250,13 @@ window.PortPost = (function () {
       renderer.setRenderTarget(target);
       let drew;   // false: visuals.js held the world's first draw back (its GPU warm-up, under the title card): nothing to put on screen
       try { drew = fn(); } finally { renderer.setRenderTarget(null); renderer.autoClear = clear; }
+      // Orthographic depth is linear. Follow the rig's zoom without moving the camera.
+      const haze = camera?.isOrthographicCamera && camera.userData.haze;
+      if (haze) {
+        const span = camera.far - camera.near;
+        const focus = camera.position.y / camera.matrixWorld.elements[9];
+        u.uMist.value.set(haze, (focus - camera.near) / span, span * camera.zoom / 5);
+      } else u.uMist.value.set(0, 0, 0);
       if ((quadReady || programReady(camera)) && drew !== false) renderer.render(scene, camera);
     }
     return {render, settings: S, target, paletteSize: pal.length, setOutline, material,

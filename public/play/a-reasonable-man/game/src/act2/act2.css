@@ -1,0 +1,623 @@
+/* Act 2 shell layout. Room art lives in room.css; spreadsheet tabs and floating windows in panels.css. */
+
+.act2-desktop {
+  grid-template-columns: minmax(480px, 50%) 1fr;
+}
+
+/* Compact Lot 14B Compound Map strip above the walkable room */
+.compound-window {
+  flex: 0 0 auto;
+}
+
+.compound-map {
+  position: relative;
+  height: clamp(92px, 12.8vh, 122px);
+  margin: 4px;
+  background: #0e121c;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.compound-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  user-select: none;
+}
+
+.compound-tag {
+  position: absolute;
+  pointer-events: none;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  line-height: 1.1;
+  padding: 1px 4px;
+  background: rgba(10, 13, 20, 0.85);
+  border: 1px solid #3f4c63;
+  color: #9fb2ca;
+  text-shadow: 1px 1px 0 #0a0d14;
+  white-space: nowrap;
+}
+
+.compound-tag-plant {
+  left: 2.5%;
+  bottom: 8%;
+}
+
+.compound-tag-stub {
+  left: 84%;
+  top: 7%;
+  color: #f4b4a8;
+  border-color: #8f2d24;
+  font-size: 8px;
+  padding: 1px 3px;
+  transform: translateX(-50%);
+}
+
+.compound-tag-road {
+  right: 1%;
+  bottom: 8%;
+  color: #a4eef0;
+  border-color: #2f5b66;
+}
+
+.compound-building {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 2px solid transparent;
+  cursor: pointer;
+  outline: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 3px;
+}
+
+.compound-building:hover {
+  border-color: #f0aa5a;
+  background: rgba(240, 170, 90, 0.08);
+}
+
+.compound-building:focus-visible {
+  border-color: #ffe28c;
+}
+
+.compound-building.is-active {
+  border-color: #6ecbd0;
+  box-shadow: inset 0 0 0 1px #0a0d14, 0 0 0 1px #0a0d14;
+}
+
+.compound-building .bldg-plate {
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #d9e3ee;
+  background: rgba(10, 13, 20, 0.88);
+  border: 1px solid #3f4c63;
+  padding: 2px 5px;
+  white-space: nowrap;
+  text-shadow: 1px 1px 0 #0a0d14;
+}
+
+.compound-building.is-active .bldg-plate {
+  border-color: #6ecbd0;
+  color: #a4eef0;
+}
+
+.compound-building .bldg-you-pin {
+  position: absolute;
+  top: -6px;
+  right: 4px;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 2px 4px;
+  background: #0a0d14;
+  color: #a4eef0;
+  border: 1px solid #6ecbd0;
+  opacity: 0;
+}
+
+.compound-building.is-active .bldg-you-pin {
+  opacity: 1;
+}
+
+body.act2-ended .compound-building {
+  cursor: default;
+}
+
+body.act2-ended .compound-building:hover {
+  border-color: transparent;
+  background: transparent;
+}
+
+body.act2-ended .compound-building.is-active {
+  border-color: #6ecbd0;
+}
+
+.room-window {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.room-container {
+  position: relative;
+  flex: 0 1 auto;
+  aspect-ratio: 4 / 3; /* matches the room buffer in data/act2_rooms.json */
+  /* Size the box from its height so it stays 4:3 and the picture fills it edge to edge.
+     Tall screens get a bigger room; the narration window keeps what is left. */
+  --room-h: max(clamp(235px, 49.5vh, 470px), min(620px, calc(100vh - 470px)));
+  width: min(calc(100% - 10px), calc(var(--room-h) * 4 / 3));
+  max-height: var(--room-h);
+  align-self: center;
+  box-sizing: border-box;
+  min-height: 0;
+  margin: 5px;
+  background: #101014;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  overflow: hidden;
+}
+
+.narration-window {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.narration-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px;
+  flex: 1;
+  min-height: 120px;
+  overflow-y: auto;
+}
+
+.narration-body .clerk-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 15px;
+}
+
+.narration-text {
+  min-height: 44px;
+  max-height: 82px;
+  font-size: 12.5px;
+}
+
+.narration-text[data-kind="sold"] { background: #fdf8e7; }
+.narration-text[data-kind="repurposed"] { background: #eef1f4; }
+.narration-text[data-kind="ended"] { background: #1b1d22; color: #d9dde3; }
+
+#narration-choices {
+  flex: 0 1 auto;
+}
+
+.choice-btn.is-locked {
+  color: #777;
+  cursor: not-allowed;
+}
+
+/* Floating late-90s windows (NeighborPitch browser, supplier phone list) */
+.act2-float {
+  position: fixed;
+  z-index: 500;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(760px, 92vw);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 6px 8px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* ============================================================================
+ * Oblique Dark-Shop Welding & Hammering Montage (Open the bay door -> Act 3)
+ * Only shown after user clicks #btn-open-bay-door on the Cut List tab.
+ * ============================================================================ */
+
+.welding-montage {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: #07080b;
+  color: #e2e6ec;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+  opacity: 0;
+  transition: opacity 0.28s ease-out;
+}
+
+.welding-montage[hidden] {
+  display: none;
+}
+
+.welding-montage.is-active {
+  opacity: 1;
+}
+
+.montage-topbar {
+  width: min(900px, 92vw);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: #8f98a6;
+}
+
+.montage-skip-btn {
+  appearance: none;
+  background: rgba(24, 28, 36, 0.9);
+  color: #d7dde6;
+  border: 1px solid #485264;
+  padding: 5px 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.montage-skip-btn:hover {
+  background: #222936;
+  color: #ffffff;
+  border-color: #7c8aa1;
+}
+
+.montage-skip-btn:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.montage-stage {
+  position: relative;
+  width: min(900px, 92vw);
+  aspect-ratio: 16 / 9;
+  background: #090b10;
+  border: 2px solid #262b34;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72), inset 0 0 40px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+}
+
+.montage-scenes {
+  position: absolute;
+  inset: 0;
+}
+
+.montage-shot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease-out;
+}
+
+.montage-shot.is-visible {
+  opacity: 1;
+}
+
+.montage-shot svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.montage-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Heavy corrugated bay door rolling upward into daylight */
+.montage-bay-door {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  pointer-events: none;
+}
+
+.montage-bay-door.is-closed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.montage-bay-door.is-opening {
+  opacity: 1;
+  transform: translate3d(0, -104%, 0);
+  transition: transform 0.78s cubic-bezier(0.32, 0.04, 0.2, 1);
+}
+
+.montage-bay-slats {
+  flex: 1;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      #343a40 0px,
+      #343a40 16px,
+      #202429 16px,
+      #202429 19px,
+      #464e56 19px,
+      #464e56 21px
+    );
+  box-shadow: inset 0 -18px 28px rgba(0, 0, 0, 0.55);
+}
+
+.montage-bay-lip {
+  height: 12px;
+  background: #171a1e;
+  border-top: 2px solid #59636d;
+}
+
+/* Warm Alder Bend mountain daylight flooding in beneath the rising bay door */
+.montage-daylight {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 95% 75% at 50% 82%,
+    #ffffff 0%,
+    #fff5dc 34%,
+    #f5d293 66%,
+    #d69e63 100%
+  );
+  transition: opacity 0.65s ease-in;
+}
+
+.montage-daylight.is-flooding {
+  opacity: 1;
+}
+
+.montage-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, rgba(7, 8, 11, 0) 0%, rgba(7, 8, 11, 0.88) 65%);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  color: #cfd6e0;
+  text-transform: uppercase;
+}
+
+.montage-progress {
+  display: flex;
+  gap: 6px;
+}
+
+.montage-pip {
+  width: 20px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.22);
+  transition: background-color 0.18s ease;
+}
+
+.montage-pip.is-done {
+  background: rgba(226, 232, 240, 0.58);
+}
+
+.montage-pip.is-current {
+  background: #f5b951;
+}
+
+/* Shot-specific compositor-only animations (gated by reduced-motion preference) */
+@media (prefers-reduced-motion: no-preference) {
+  .montage-shot.is-visible .arc-core {
+    animation: arcGlowPulse 0.42s ease-in-out infinite alternate;
+  }
+  .montage-shot.is-visible .hammer-arm {
+    transform-origin: 430px 150px;
+    animation: hammerStrike 0.41s cubic-bezier(0.55, 0.05, 0.85, 0.25) 3;
+  }
+  .montage-shot.is-visible .anvil-glow {
+    animation: anvilHeat 0.41s ease-out 3;
+  }
+  .montage-shot.is-visible .slurry-fill {
+    transform-origin: 320px 300px;
+    animation: slurryRise 1.15s ease-out forwards;
+  }
+  .montage-shot.is-visible .slurry-stream {
+    animation: slurryPour 0.36s linear infinite;
+  }
+  .montage-shot.is-visible .crt-screen-1 {
+    animation: crtWake 0.16s ease-out 0.08s both;
+  }
+  .montage-shot.is-visible .crt-screen-2 {
+    animation: crtWake 0.16s ease-out 0.28s both;
+  }
+  .montage-shot.is-visible .crt-screen-3 {
+    animation: crtWake 0.16s ease-out 0.48s both;
+  }
+  .montage-shot.is-visible .crt-screen-4 {
+    animation: crtWake 0.16s ease-out 0.68s both;
+  }
+}
+
+@keyframes arcGlowPulse {
+  0% { opacity: 0.78; transform: scale(0.94); }
+  100% { opacity: 1; transform: scale(1.08); }
+}
+
+@keyframes hammerStrike {
+  0% { transform: rotate(-28deg); }
+  45% { transform: rotate(-32deg); }
+  72% { transform: rotate(2deg); }
+  84% { transform: rotate(-5deg); }
+  100% { transform: rotate(-28deg); }
+}
+
+@keyframes anvilHeat {
+  0%, 66% { opacity: 0.58; }
+  74% { opacity: 1; }
+  100% { opacity: 0.65; }
+}
+
+@keyframes slurryRise {
+  0% { transform: scaleY(0.16); }
+  100% { transform: scaleY(1); }
+}
+
+@keyframes slurryPour {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -18; }
+}
+
+@keyframes crtWake {
+  0% { opacity: 0; transform: scaleY(0.08); }
+  65% { opacity: 1; transform: scaleY(1.03); }
+  100% { opacity: 1; transform: scaleY(1); }
+}
+
+/* Reduced-motion calm 2x2 storyboard fallback */
+.welding-montage.is-reduced-motion .montage-stage {
+  aspect-ratio: auto;
+  padding: 14px 14px 44px;
+}
+
+.welding-montage.is-reduced-motion .montage-scenes {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.welding-montage.is-reduced-motion .montage-shot {
+  position: relative;
+  inset: auto;
+  opacity: 1;
+  aspect-ratio: 16 / 9;
+  border: 1px solid #2b323d;
+  overflow: hidden;
+}
+
+.welding-montage.is-reduced-motion .montage-fx,
+.welding-montage.is-reduced-motion .montage-bay-door,
+.welding-montage.is-reduced-motion .montage-daylight,
+.welding-montage.is-reduced-motion .montage-progress {
+  display: none;
+}
+
+.montage-reduced-actions {
+  display: flex;
+  justify-content: center;
+}
+
+/* Cut List sheet footer bar — places "Start on the cut list" right beneath the cut list */
+.cutlist-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 6px 8px;
+  background: #ece8de;
+  border-top: 1px solid var(--win-dark);
+}
+
+.cutlist-action-bar.hidden {
+  display: none;
+}
+
+.cutlist-start-btn {
+  font-weight: 700;
+  padding: 4px 14px;
+}
+
+/* ============================================================================
+ * Pause / Tourism Level Planning Map window (Town Map button / M shortcut)
+ * ============================================================================ */
+
+#btn-town-map[aria-pressed="true"] {
+  background: #ece8de;
+  border-top: 1px solid var(--win-darker);
+  border-left: 1px solid var(--win-darker);
+  border-right: 1px solid var(--win-light);
+  border-bottom: 1px solid var(--win-light);
+}
+
+#town-map-window.town-map-window {
+  z-index: 560;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(820px, 92vw);
+  max-height: 88vh;
+}
+
+.town-map-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 4px;
+  padding: 4px;
+  background: #0d111b;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.town-map-img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(88vh - 76px);
+  width: auto;
+  height: auto;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.town-map-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 8px 5px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #374151;
+}

@@ -392,7 +392,7 @@ window.PortDrop = (function () {
         const g = c.createRadialGradient(px, py, 0, px, py, r);
         g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(.55, `rgba(${col},${a * .62})`); g.addColorStop(1, `rgba(${col},0)`);
         c.fillStyle = g; c.fillRect(px - r, py - r, r * 2, r * 2); };
-      const belly = '13,21,38', mid = '36,52,79', crest = '109,139,181';
+      const belly = '12,22,46', mid = '36,66,98', crest = '126,177,207';
       for (const [px, py, r] of puffs) blob(px, py + r * .14, r, belly, wisp ? .3 : .8);
       for (const [px, py, r] of puffs) blob(px, py - r * .12, r * .8, mid, wisp ? .3 : .62);
       for (const [px, py, r] of puffs) blob(px - r * .12, py - r * .4, r * .5, crest, (wisp ? .24 : .5) * (1.15 - py / H));
@@ -428,7 +428,8 @@ window.PortDrop = (function () {
         if (rings.some(r => Math.abs(r.h - h) < 7)) d += 9;   // never a wisp across a wreath
         cloud('low', 3, rnd(14, 30), rnd(.38, .5), rnd(.4, .58), a, d, h, mist);
       } }
-    const bolt = new THREE.PointLight(0xc8d8ff, 0, 500, 1.2); root.add(bolt);
+    // The storm group hides at handoff. Keep its light in the shader set even on a mid-strike skip.
+    const bolt = new THREE.PointLight(0xc8d8ff, 0, 500, 1.2); scene.add(bolt);
 
     // Wave 4: real branching sky lightning. One pre-made ribbon buffer (camera-facing quads, a wide
     // cyan-blue glow under a thin blue-white core), refilled when a strike fires: a jagged main bolt
@@ -447,7 +448,7 @@ window.PortDrop = (function () {
     const CORE = new THREE.Color(0xeef8ff), GLOW = new THREE.Color(0x6bb8ff);
     const bloom = new THREE.Sprite(new THREE.SpriteMaterial(additive({map: haloTex, color: 0x9cc8ff, opacity: 0})));
     bloom.visible = false; bloom.renderOrder = 4; root.add(bloom);
-    let flash = 0, strobe = 2;
+    let flash = 0;
     function pushSeg(ax, ay, az, bx, by, bz, w, k) {
       if (nSeg >= BOLT_SEG) return;
       const i = nSeg * 3; segA[i] = ax; segA[i + 1] = ay; segA[i + 2] = az; segB[i] = bx; segB[i + 1] = by; segB[i + 2] = bz;
@@ -516,13 +517,12 @@ window.PortDrop = (function () {
       boltGeo.setDrawRange(0, bo / 3);
       boltGeo.attributes.position.needsUpdate = boltGeo.attributes.color.needsUpdate = true;
     }
-    const strobeOn = s => s > .24 || (s > .1 && s < .17) || (strobe > 2 && s > .02 && s < .06);   // a double strobe, sometimes triple
     // The storm, every frame from the top of the descent to the chute (it stops only when the Drop's root hides)
     function storm(dt) {
       strikeIn -= dt;
       if (strikeIn <= 0) {
         strikeIn = S.lightning[0] + Math.random() * (S.lightning[1] - S.lightning[0]);
-        strike = .32; thunderAt = .25 + Math.random() * .6; strobe = Math.random() < .35 ? 3 : 2;
+        strike = .32; thunderAt = .25 + Math.random() * .6;
         const c = stormClouds[Math.floor(Math.random() * stormClouds.length)];
         bolt.position.copy(c.position).y += 5;
         for (const cl of clouds.children) { const q = Math.max(0, 1 - cl.position.distanceTo(c.position) / S.strikeReach); cl.userData.lit = q * q * (3 - 2 * q); }
@@ -530,9 +530,10 @@ window.PortDrop = (function () {
       }
       if (strike > 0) {
         strike -= dt;
-        const on = strobeOn(strike);
-        flash = on ? 1 : flash * Math.exp(-dt * 16);
-        bolt.intensity = on ? 900 : 900 * flash * .25; flashA = on ? .06 : flashA * .8;
+        // One soft attack and a continuous decay, including on slow frames.
+        const age = .32 - strike;
+        flash = Math.min(1, age / .065) * Math.exp(-Math.max(0, age - .065) * 10);
+        bolt.intensity = 580 * flash * flash; flashA = .028 * flash;
       } else { flash *= Math.exp(-dt * 12); bolt.intensity = 0; flashA *= .85; }
       if (flash > .004) { for (const cl of clouds.children) cl.material.color.copy(cl.userData.base).lerp(cloudLit, (cl.userData.lit || 0) * flash); }
       else if (flash > 0) { flash = 0; for (const cl of clouds.children) cl.material.color.copy(cl.userData.base); }
@@ -642,7 +643,8 @@ window.PortDrop = (function () {
     shardPts.frustumCulled = false; root.add(shardPts);
 
     if (active) {
-      savedFog = {near: scene.fog.near, far: scene.fog.far};
+      savedFog = {near: scene.fog.near, far: scene.fog.far, color: scene.fog.color.clone(), sky: scene.background.clone()};
+      scene.fog.color.set(0x1c4664); scene.background.set(0x0e243e);
       scene.fog.near = 160; scene.fog.far = 700;   // the descent; it closes to 70-260 as he comes down
     }
 
@@ -721,8 +723,12 @@ window.PortDrop = (function () {
       active = false; phase = 'done';
       windOff();   // playtest 7: and on the way out by Esc / Start, from any height
       player.x = target.x; player.y = target.z;
+      bolt.intensity = 0;
       root.visible = false; canopy.visible = false;
-      if (savedFog) { scene.fog.near = savedFog.near; scene.fog.far = savedFog.far; }
+      if (savedFog) {
+        scene.fog.near = savedFog.near; scene.fog.far = savedFog.far;
+        scene.fog.color.copy(savedFog.color); scene.background.copy(savedFog.sky);
+      }
       santa.rotation.order = 'XYZ'; santa.rotation.set(0, santa.rotation.y, 0);
       santa.scale.setScalar(1); undress();   // the sack's back on his shoulder (visuals.js shows it again)
       diver.visible = false; santa.visible = true;
@@ -760,7 +766,7 @@ window.PortDrop = (function () {
         if (hold) { t = 0; holdT += dt; } else alt -= (S.introAlt - S.alt0) / S.introTime * dt;
         const k = Math.max(0, Math.min(1, (alt - S.alt0) / (S.introAlt - S.alt0)));   // 1 at the top, 0 at the game
         scene.fog.near = 70 + 90 * k; scene.fog.far = 260 + 440 * k;
-        // lightning: a forked bolt and a double (or triple) strobe somewhere in the storm, thunder a beat later
+        // lightning: a forked bolt somewhere in the storm, thunder a beat later
         storm(dt);
         rush(dt, hold ? S.rain.intro * .45 : S.rain.intro, .3);
         tickWreaths(dt);

@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script data-s3t-gate-guard>/* Secret 3rd Thing playtester gate (tools/sync_arm_build.mjs) */(function(){var k="s3t_arm_playtester_v1",g="/play/a-reasonable-man/",readable=false,pass=false;["localStorage","sessionStorage"].forEach(function(n){try{var s=window[n],d=JSON.parse(s.getItem(k)||"null");readable=true;if(d&&d.v===1)pass=true}catch(e){}});if(pass||!readable)return;try{window.stop()}catch(e){}try{window.top.location.replace(g)}catch(e){window.location.replace(g)}})();</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Reasonable Man — Act 1</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="stylesheet" href="src/styles.css">
+  <link rel="stylesheet" href="src/home.css">
+</head>
+<body>
+  <!-- Opening Sequence: Press Start + Mountain Sunrise + Star Wars Crawl + 3D Chrome Title Card -->
+  <section id="intro-overlay" class="intro-overlay" data-phase="press" aria-label="Opening title sequence">
+    <div class="intro-backdrop" aria-hidden="true">
+      <img
+        id="intro-sunrise-img"
+        class="intro-bg"
+        src="assets/intro_sunrise_16bit.png"
+        alt="16-bit pixel art snow-capped mountain peaks at sunrise above Alder Bend"
+        fetchpriority="high"
+      >
+      <div class="intro-sun-aura"></div>
+      <div class="intro-scrim"></div>
+    </div>
+
+    <div class="intro-controls">
+      <button id="btn-intro-pause" class="intro-ctrl-btn" type="button">Pause</button>
+      <button id="btn-intro-title" class="intro-ctrl-btn" type="button">Title Card</button>
+      <button id="btn-intro-skip" class="intro-ctrl-btn" type="button">Skip Intro</button>
+    </div>
+
+    <!-- Phase 0: one full-screen card. Browsers hold audio until a gesture, so this one click or key press
+         starts the music and the crawl together. -->
+    <button id="intro-press-stage" class="intro-press-stage" type="button" aria-label="Press start">
+      <span class="press-eyebrow">ALDER BEND · MARROW COUNTY</span>
+      <span class="press-start-label">PRESS START</span>
+      <span class="press-hint">Click or press any key</span>
+    </button>
+
+    <!-- Phase 1: Star Wars perspective crawl over the sunrise peaks -->
+    <div id="intro-crawl-stage" class="intro-crawl-stage">
+      <div class="crawl-viewport">
+        <div id="crawl-track" class="crawl-track">
+          <p class="crawl-eyebrow">ALDER BEND · MARROW COUNTY</p>
+          <p>
+            You are Harvey Mayerhofer. For twelve quiet years, you ran your small auto body &amp;
+            muffler shop on Lot 14B in Alder Bend—fixing neighbors' cars, keeping a tidy bay, and
+            paying every county tax on time—until the neighboring Marrow Ready-Mix Concrete plant
+            and the town council started boxing your parcel in.
+          </p>
+          <p>
+            Over the past five years, you—a simple, reasonable muffler mechanic—have been trying
+            to get your shop up to code and connect twenty-two feet of pipe to the sewer main.
+          </p>
+          <p>
+            Now, the entire town and your enemies in the business community seem to be conspiring
+            against you to keep you from achieving your goals.
+          </p>
+          <p class="crawl-callout">Don't let them win.</p>
+          <p class="crawl-final">You are...</p>
+        </div>
+      </div>
+      <p class="intro-hint">Click anywhere to advance · Esc to skip</p>
+    </div>
+
+    <!-- Phase 2: Standalone 16-Bit Arcade Chrome Title Card (Contra / Air Hawk / Van Halen Wings) -->
+    <div id="intro-title-stage" class="intro-title-stage" aria-hidden="true">
+      <div class="chrome-logo-wrap">
+        <canvas
+          id="chrome-title-canvas"
+          class="chrome-title-canvas"
+          width="480"
+          height="198"
+          role="img"
+          aria-label="A Reasonable Man"
+        ></canvas>
+      </div>
+
+      <p class="title-subtitle">ACT I · LOT 14B COMMERCIAL SEWER HOOKUP</p>
+
+      <div class="title-actions">
+        <button id="btn-intro-start" class="btn-intro-start" type="button">BEGIN PAPERWORK</button>
+        <button id="btn-intro-replay" class="intro-replay-link" type="button">Replay Opening Crawl</button>
+        <nav class="title-chapters" aria-label="Jump to act">
+          <button type="button" class="chapter-pill" data-act-jump="1">Act I · Forms</button>
+          <span class="chapter-sep" aria-hidden="true">·</span>
+          <a class="chapter-pill" data-act-jump="2" href="act2.html">Act II · Lot 14B</a>
+          <span class="chapter-sep" aria-hidden="true">·</span>
+          <a class="chapter-pill" data-act-jump="3" href="drive/dist/index.html" data-missing-title="Act III is not built on this computer yet. Run: node tools/demo.cjs">Act III · Main St</a>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <!-- Silent inward-bleeding red edge glow (no meter label; fades to clear calm on Materials tab) -->
+  <div id="pressure-glow" class="pressure-glow" aria-hidden="true"></div>
+  <div id="app" class="desktop">
+    <!-- LEFT PANE: Alder Bend Tourist Map (top) + CalcPro 98 Spreadsheet (bottom) -->
+    <section class="pane pane-left" aria-label="Alder Bend Town Map and Permit Tracking Spreadsheet">
+      <div class="win98-window map-window">
+        <div class="win98-titlebar">
+          <span class="title-text">Welcome to Alder Bend! — Municipal Office Map</span>
+          <span id="clock-badge" class="clock-badge">Day 1 · 8:30 AM</span>
+        </div>
+        <div class="map-toolbar">
+          <span class="map-hint">Click an office building to visit its counter</span>
+          <span class="map-legend">
+            <span class="dot dot-open"></span>Open
+            <span class="dot dot-closed"></span>Closed
+            <span class="dot dot-target"></span>Selected Form's Office
+          </span>
+        </div>
+        <div id="map-container" class="map-container"></div>
+      </div>
+
+      <div class="win98-window sheet-window">
+        <div class="win98-titlebar sheet-titlebar">
+          <span id="sheet-window-title" class="title-text">CalcPro 98 — sewer_hookup_tracking.xls</span>
+          <div class="sheet-title-actions">
+            <button id="btn-sheet-focus" class="titlebar-btn" type="button" aria-pressed="false" title="Widen spreadsheet to read fine print">Focus</button>
+            <div class="win98-controls" aria-hidden="true">
+              <span>_</span><span>□</span><span>×</span>
+            </div>
+          </div>
+        </div>
+        <div class="sheet-menubar" aria-hidden="true">
+          <span><u>F</u>ile</span>
+          <span><u>E</u>dit</span>
+          <span><u>V</u>iew</span>
+          <span><u>I</u>nsert</span>
+          <span><u>F</u>ormat</span>
+          <span><u>T</u>ools</span>
+          <span><u>D</u>ata</span>
+          <span><u>H</u>elp</span>
+        </div>
+        <div class="sheet-toolbar">
+          <span class="tb-group">
+            <span class="tb-btn" aria-hidden="true">New</span>
+            <span class="tb-btn" aria-hidden="true">Save</span>
+            <button id="btn-music" class="tb-btn tb-btn-interactive" type="button" title="Toggle synth soundtrack">Music: ON</button>
+            <button id="btn-replay-intro" class="tb-btn tb-btn-interactive" type="button" title="Replay mountain sunrise opening crawl">Intro</button>
+            <button id="btn-tourism-map" class="tb-btn tb-btn-interactive" type="button" aria-expanded="false" title="Pause and view Alder Bend Visitor &amp; Route Guide (P or M)">Map [P]</button>
+          </span>
+          <span class="tb-sep" aria-hidden="true"></span>
+          <span class="tb-meta" id="stamps-summary">Stamps Held: None</span>
+          <span class="tb-spacer"></span>
+          <span class="tb-meta tb-fees" id="fees-summary">Fees Paid: $0.00</span>
+        </div>
+        <div class="formula-bar">
+          <span id="cell-ref" class="cell-ref">A2</span>
+          <span class="fx-label">fx</span>
+          <input id="formula-input" class="formula-input" type="text" readonly value="=SUM(F2:F2)" aria-label="Formula bar">
+        </div>
+
+        <div id="sheet-scroll" class="sheet-scroll">
+          <table id="sheet-table" class="sheet-table">
+            <thead id="sheet-head"></thead>
+            <tbody id="sheet-body"></tbody>
+          </table>
+        </div>
+
+        <div id="clerk-key-bar" class="clerk-key-bar hidden"></div>
+
+        <div class="sheet-tabs-bar">
+          <div id="sheet-tabs" class="sheet-tabs" role="tablist">
+            <button id="tab-forms" class="sheet-tab active" role="tab" aria-selected="true" type="button">Forms</button>
+          </div>
+          <div class="sheet-tab-filler"></div>
+        </div>
+
+        <div class="sheet-statusbar">
+          <span id="status-left" class="status-cell status-grow">Ready</span>
+          <span id="status-rejections" class="status-cell">REJECTIONS=0</span>
+          <span id="status-paid" class="status-cell">SUM=$0.00</span>
+          <span id="status-approvals" class="status-cell">APPROVALS=0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANE: Large Municipal Service Counter & Dialogue Stage -->
+    <section class="pane pane-right" aria-label="Municipal Service Counter">
+      <div class="win98-window office-window">
+        <div class="win98-titlebar">
+          <span id="office-titlebar" class="title-text">Sanitation &amp; Sewer Board</span>
+          <span id="office-hours-badge" class="hours-badge">8:30 AM – 11:45 AM</span>
+        </div>
+        <div class="office-body">
+          <div id="office-visual" class="office-visual" data-anger-level="0">
+            <img id="office-image" src="assets/offices/sanitation.png" alt="Municipal office service counter">
+            <!-- The same portrait's face, re-drawn a little grimmer each time he pushes back (src/clerk_face.js) -->
+            <canvas id="office-face" class="office-face" aria-hidden="true"></canvas>
+            <div id="anger-placard" class="anger-placard hidden" aria-live="polite"></div>
+            <div id="window-sign" class="window-sign">SEWER WINDOW CLOSES 11:45 AM SHARP</div>
+            <div id="queue-ticket" class="queue-ticket hidden" aria-live="polite">
+              <div class="ticket-head">TAKE A NUMBER</div>
+              <div class="ticket-row"><span>NOW SERVING</span><strong id="queue-serving">41</strong></div>
+              <div class="ticket-row"><span>YOUR TICKET</span><strong id="queue-yours">44</strong></div>
+            </div>
+            <div id="closed-blind" class="closed-blind hidden">WINDOW CLOSED</div>
+          </div>
+
+          <div class="office-dialog">
+            <div class="clerk-header">
+              <strong id="clerk-name">Dale Prentiss</strong>
+              <span id="clerk-role" class="clerk-role">Lateral Permits Officer</span>
+            </div>
+            <p id="clerk-speech" class="clerk-speech"></p>
+            <div id="dialogue-choices" class="dialogue-choices hidden" role="group" aria-label="Your response"></div>
+            <div id="outcome-strip" class="outcome-strip hidden"></div>
+            <div class="office-actions">
+              <button id="btn-submit" class="btn-98 btn-primary" type="button">Submit Form 27-B ($45.00)</button>
+              <button id="btn-talk" class="btn-98" type="button">Talk to Clerk</button>
+              <button id="btn-jump-office" class="btn-98 hidden" type="button">Go to Office</button>
+              <button id="btn-wait-open" class="btn-98 hidden" type="button">Wait Until Open</button>
+              <button id="btn-go-home" class="btn-98 hidden" type="button"></button>
+            </div>
+            <!-- Where he stands (plain numbers) and the one useful thing to do next -->
+            <div class="progress-strip">
+              <span id="progress-cell" class="status-cell"></span>
+              <span id="next-step" class="next-step" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- His patience: hidden for the first days, then along the bottom inside the red glow (src/patience.js) -->
+  <div id="patience-bar" class="patience-bar hidden">
+    <canvas id="patience-bust" class="patience-bust" width="16" height="20"></canvas>
+    <span id="patience-label" class="patience-label">PATIENCE</span>
+    <div id="patience-track" class="patience-track" role="meter" aria-labelledby="patience-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+      <div id="patience-fill" class="patience-fill"></div>
+      <div id="patience-poison" class="patience-poison"></div>
+    </div>
+    <span id="patience-note" class="patience-note" aria-live="polite"></span>
+  </div>
+
+  <!-- Pause-menu Visitor & Route Guide overlay (Win98 window; pauses live town clock while open) -->
+  <section id="tourism-map-overlay" class="tourism-map-overlay hidden" aria-label="Alder Bend Visitor and Route Guide" aria-hidden="true">
+    <div class="win98-window tourism-map-window">
+      <div class="win98-titlebar">
+        <span class="title-text">Alder Bend Visitor &amp; Route Guide — Marrow County Tourism Council</span>
+        <div class="sheet-title-actions">
+          <span class="clock-badge">CLOCK PAUSED</span>
+          <button id="btn-tourism-map-x" class="titlebar-btn" type="button" aria-label="Close Visitor Guide">×</button>
+        </div>
+      </div>
+      <div class="tourism-map-body">
+        <div class="tourism-map-frame">
+          <img
+            id="tourism-map-img"
+            src="assets/maps/map_pause_tourism_level.png"
+            alt="Alder Bend Visitor and Route Guide overarching pixel map of Marrow County"
+          >
+        </div>
+        <div class="tourism-map-footer">
+          <div class="tourism-map-legend">
+            <strong>Alder Bend Visitor &amp; Route Guide</strong>
+            <span>Municipal counters (Planning, Sanitation, Assessor, Records, Treasurer), Lot 14B Auto Shop, Marrow Ready-Mix Concrete, Civic Parking, and Tri-County Metal &amp; Salvage along Alder Creek. The town clock pauses while this guide is open.</span>
+          </div>
+          <button id="btn-tourism-map-close" class="btn-98 btn-primary" type="button">Close [Esc]</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Act 1 -> Act 2 Late-80s Neon-Noir Interstitial Cutscene (plays only after #btn-go-home) -->
+  <section id="noir-interstitial" class="noir-interstitial hidden" aria-label="Leaving Alder Bend" aria-hidden="true">
+    <div class="noir-stage">
+      <img id="noir-image" class="noir-image" src="" alt="">
+      <div class="noir-scanlines" aria-hidden="true"></div>
+      <div class="noir-vignette" aria-hidden="true"></div>
+      <div id="noir-caption-bar" class="noir-caption-bar">
+        <div id="noir-eyebrow" class="noir-eyebrow"></div>
+        <p id="noir-caption" class="noir-caption"></p>
+        <div id="noir-loader" class="noir-loader hidden" aria-hidden="true">
+          <span class="noir-loader-fill"></span>
+        </div>
+      </div>
+      <p class="noir-skip-hint">Click or press any key to continue · Esc to skip</p>
+    </div>
+  </section>
+
+  <div id="act-curtain" class="act-curtain" aria-hidden="true"></div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -59,7 +59,11 @@
     #rain-audio { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); z-index:5; padding:6px 10px; border:1px solid #d8ad62; background:#172238; color:#ffe08a; font:bold 12px monospace; cursor:pointer; }
   </style>
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
-  <script>window.WE_ASSET_BASE = '../';</script>
+  <script>
+    window.WE_ASSET_BASE = '../';
+    // HTTP previews of unpacked PNGs are opt-in so a normal visit never requests absent art.
+    window.WE_LOOSE_ART = /[?&#]looseart(?:&|$|#)/.test(location.search + location.hash);
+  </script>
   <script src="../levels.js"></script>
   <script src="../stealth.js"></script>
   <script src="../dialogue.js"></script>
