@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script data-s3t-gate-guard>/* Secret 3rd Thing playtester gate (tools/sync_arm_build.mjs) */(function(){var k="s3t_arm_playtester_v1",g="/play/a-reasonable-man/",readable=false,pass=false;["localStorage","sessionStorage"].forEach(function(n){try{var s=window[n],d=JSON.parse(s.getItem(k)||"null");readable=true;if(d&&d.v===1)pass=true}catch(e){}});if(pass||!readable)return;try{window.stop()}catch(e){}try{window.top.location.replace(g)}catch(e){window.location.replace(g)}})();</script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Reasonable Man — Alder Bend Planning Model</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1b222a;
+      color: #efe7d2;
+      font-family: 'Courier New', Courier, monospace;
+      user-select: none;
+    }
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    #arrival-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0;
+      background: #070e12;
+      transition: opacity 0.6s ease;
+    }
+    #arrival-curtain.is-dusk {
+      background: #070e12;
+    }
+    #arrival-curtain.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #arrival-curtain .loading-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    #loading-art {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+    .loading-caption {
+      position: absolute;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      background: rgba(7, 15, 20, 0.86);
+      border: 1px solid rgba(114, 212, 214, 0.48);
+      color: #d6f5f3;
+      font-size: 11.5px;
+      font-weight: bold;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+    .loading-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffae42;
+      box-shadow: 0 0 8px #ffae42;
+      animation: loadingPulse 1.1s ease-in-out infinite;
+    }
+    @keyframes loadingPulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #arrival-curtain { transition-duration: 0.05s; }
+      .loading-dot { animation: none; }
+    }
+    #game {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #tilt-shift-lens {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    #tilt-shift-lens .ts-band {
+      position: absolute;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+    }
+    #tilt-shift-lens .ts-top {
+      top: 0;
+      height: 22%;
+      backdrop-filter: blur(4.5px) saturate(1.08);
+      -webkit-backdrop-filter: blur(4.5px) saturate(1.08);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.85) 36%, rgba(0, 0, 0, 0.28) 72%, rgba(0, 0, 0, 0) 100%);
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.85) 36%, rgba(0, 0, 0, 0.28) 72%, rgba(0, 0, 0, 0) 100%);
+      background: linear-gradient(to bottom, rgba(255, 240, 206, 0.10) 0%, rgba(255, 240, 206, 0) 100%);
+    }
+    #tilt-shift-lens .ts-bottom {
+      bottom: 0;
+      height: 17%;
+      backdrop-filter: blur(4px) saturate(1.06);
+      -webkit-backdrop-filter: blur(4px) saturate(1.06);
+      -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.8) 34%, rgba(0, 0, 0, 0.22) 70%, rgba(0, 0, 0, 0) 100%);
+      mask-image: linear-gradient(to top, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.8) 34%, rgba(0, 0, 0, 0.22) 70%, rgba(0, 0, 0, 0) 100%);
+      background: linear-gradient(to top, rgba(16, 22, 28, 0.14) 0%, rgba(16, 22, 28, 0) 100%);
+    }
+    body.cab-view #tilt-shift-lens,
+    body.is-paused #tilt-shift-lens,
+    body.selftest-mode #tilt-shift-lens,
+    body.overview-mode #tilt-shift-lens {
+      display: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #tilt-shift-lens .ts-top,
+      #tilt-shift-lens .ts-bottom {
+        backdrop-filter: blur(2px) saturate(1.04);
+        -webkit-backdrop-filter: blur(2px) saturate(1.04);
+      }
+    }
+    #hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Top-left: Diesel gauge + Municipal Radio */
+    #clock-card {
+      position: absolute;
+      top: 16px;
+      left: 18px;
+      width: 310px;
+      background: rgba(247, 242, 226, 0.95);
+      color: #1f252c;
+      border: 2px solid #2b3440;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      padding: 10px 12px;
+    }
+    #clock-card .kicker {
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 0.1em;
+      color: #5b636c;
+    }
+    #clock-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 2px;
+    }
+    #fuel-readout {
+      font-size: 28px;
+      font-weight: bold;
+      letter-spacing: 0.06em;
+      color: #1c242b;
+    }
+    #fuel-readout.urgent { color: #b5241b; }
+    #fuel-track {
+      position: relative;
+      height: 12px;
+      margin-top: 5px;
+      background: #d9d1ba;
+      border: 1px solid #2b3440;
+    }
+    #fuel-fill {
+      height: 100%;
+      width: 100%;
+      background: #3c8a4c;
+      transition: width 120ms linear;
+    }
+    #fuel-fill.low { background: #b5241b; }
+    #fuel-track .tick {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: rgba(31, 37, 44, 0.55);
+    }
+    #fuel-sub {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3px;
+      font-size: 10px;
+      font-weight: bold;
+      color: #4a5059;
+    }
+    #run-legend {
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px dashed #9e967e;
+      font-size: 10px;
+      line-height: 1.4;
+      color: #2c333b;
+    }
+    #run-legend .lg-head { font-weight: bold; color: #7d251d; }
+    #run-legend .lg-item { color: #8a6500; font-weight: bold; }
+    #run-legend .lg-fuel { color: #b5241b; font-weight: bold; }
+    #horn-badge {
+      font-size: 11px;
+      font-weight: bold;
+      padding: 2px 6px;
+      border: 1px solid #3c6e47;
+      background: #e3f2e6;
+      color: #1d5129;
+    }
+    #horn-badge.active {
+      background: #fff2b2;
+      border-color: #b88412;
+      color: #5e3f00;
+    }
+    #radio-box {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #9e967e;
+      font-size: 11px;
+      line-height: 1.35;
+      color: #363d45;
+      min-height: 30px;
+    }
+    #radio-box .station {
+      font-weight: bold;
+      color: #7d251d;
+    }
+
+    /* Top-center: what is still standing */
+    #target-pill {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      background: rgba(247, 242, 226, 0.95);
+      color: #1f252c;
+      border: 2px solid #2b3440;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.26);
+      font-size: 11.5px;
+      font-weight: bold;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    #target-pill .pill-seg { padding: 5px 13px; }
+    #target-pill .pill-seg + .pill-seg { border-left: 2px solid #2b3440; }
+    #target-pill strong { color: #9e1f18; font-size: 13px; }
+
+    /* Under the pill: the Ready-Mix plant, once somebody has touched it */
+    #plant-strip {
+      position: absolute;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      gap: 12px;
+      background: rgba(24, 30, 38, 0.92);
+      color: #f2d58a;
+      border: 2px solid #e9ae58;
+      padding: 4px 12px;
+      font-size: 10.5px;
+      font-weight: bold;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    #plant-strip.show { display: flex; }
+    /* Stay in the corridor between the fuel card and the tape: wrap onto a second row instead of sliding under them. */
+    #plant-strip { max-width: calc(100vw - 730px); flex-wrap: wrap; justify-content: center; row-gap: 2px; white-space: normal; }
+    #plant-strip > span { white-space: nowrap; }
+    #plant-strip .stage { color: #e3e9ef; }
+    #plant-strip .stage.down { color: #7f8a95; text-decoration: line-through; }
+    #plant-strip .pips { color: #ff8a3d; letter-spacing: 0; }
+
+    /* Bottom-centre: the county loudspeaker, always polite */
+    #loudspeaker {
+      position: absolute;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      max-width: min(620px, calc(100vw - 800px));
+      min-width: 280px;
+      background: rgba(24, 30, 38, 0.9);
+      border: 1px solid #c9b27a;
+      color: #f4ecd4;
+      padding: 6px 12px;
+      font-size: 12px;
+      line-height: 1.35;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 200ms ease;
+    }
+    #loudspeaker.show { opacity: 1; }
+    #loudspeaker .who { display: block; color: #c9b27a; font-size: 9.5px; font-weight: bold; letter-spacing: 0.1em; }
+
+    /* The cab view has its own dashboard: fold the diorama HUD down to what a driver needs */
+    #view-hint {
+      display: inline-block;
+      margin-top: 7px;
+      padding: 5px 10px;
+      background: rgba(72, 182, 201, 0.16);
+      border: 1px solid #48b6c9;
+      border-radius: 3px;
+      color: #a9edf7;
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: background 120ms ease, border-color 120ms ease, transform 90ms ease;
+    }
+    #view-hint:hover {
+      background: rgba(72, 182, 201, 0.3);
+      border-color: #9feef9;
+      color: #ffffff;
+    }
+    #view-hint:active { transform: translateY(1px); }
+    body.cab-view #view-hint {
+      background: rgba(255, 138, 61, 0.18);
+      border-color: #ff9c5c;
+      color: #ffd7b8;
+    }
+    body.cab-view #tape-lines,
+    body.cab-view #cab-strip,
+    body.cab-view #civic-response { display: none; }
+    body.cab-view #clock-card,
+    body.cab-view #tape,
+    body.cab-view #telemetry { opacity: 0.94; }
+    /* The monitors own the middle 54% of the cab (cabview.js): the four cards keep to the gutters
+       beside them, so no card sits over a picture or over the lens named under it. */
+    body.cab-view #clock-card,
+    body.cab-view #tape,
+    body.cab-view #minimap-card { max-width: calc(22vw - 22px); }
+    body.cab-view #telemetry { min-width: 0; max-width: min(430px, calc(22vw - 22px)); }
+
+    /* Top-right: Live Adding-Machine Assessor Tape */
+    #tape {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      width: 316px;
+      background: #f9f4e4;
+      color: #1d2228;
+      border: 1px solid #c5b997;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+      padding: 11px 13px;
+      font-size: 11px;
+      line-height: 1.42;
+    }
+    #tape .tape-hdr {
+      font-weight: bold;
+      border-bottom: 1px dashed #6d6652;
+      padding-bottom: 5px;
+      margin-bottom: 6px;
+      letter-spacing: 0.05em;
+    }
+    /* Newest lines stay visible: any overflow is clipped off the top of the tape. */
+    #tape-lines {
+      max-height: 168px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 2px;
+    }
+    .tape-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tape-row.major {
+      font-weight: bold;
+      color: #9e1f18;
+      background: rgba(201, 59, 43, 0.08);
+      padding: 1px 3px;
+    }
+    .tape-row.bonus {
+      color: #1c5a2c;
+      font-weight: bold;
+    }
+    #tape-alert {
+      display: none;
+      margin-top: 7px;
+      padding: 5px 7px;
+      background: #fff0a8;
+      border: 1px solid #a9790c;
+      color: #3f2c00;
+      font-size: 10.5px;
+      font-weight: bold;
+      line-height: 1.38;
+    }
+    #tape-alert.show { display: block; }
+    #tape-alert .alert-lead { display: block; }
+    #tape-alert .alert-injuries { color: #1f542c; }
+    #tape-total-row {
+      display: flex;
+      justify-content: space-between;
+      border-top: 2px solid #222;
+      margin-top: 7px;
+      padding-top: 6px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    #tape-injuries {
+      margin-top: 6px;
+      padding: 3px 6px;
+      background: #e3f2e6;
+      border: 1px solid #4d8a5b;
+      color: #1f542c;
+      font-weight: bold;
+      text-align: center;
+      font-size: 10.5px;
+    }
+
+    /* Bottom-left: Escalation, Momentum, Torque Surge, Bay 2 build */
+    #telemetry {
+      position: absolute;
+      bottom: 16px;
+      left: 18px;
+      background: rgba(24, 30, 38, 0.9);
+      border-left: 4px solid #d69a24;
+      padding: 9px 12px;
+      font-size: 11px;
+      line-height: 1.5;
+      min-width: 290px;
+      max-width: 430px;
+    }
+    #civic-response {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0 0.65rem;
+      margin-bottom: 6px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #596572;
+    }
+    #civic-stars {
+      color: #ffd77f;
+      font-size: 16px;
+      letter-spacing: 0.08em;
+    }
+    #mom-track {
+      width: 100%;
+      height: 8px;
+      background: #36414f;
+      margin: 4px 0 6px;
+      overflow: hidden;
+    }
+    #mom-fill {
+      height: 100%;
+      width: 0%;
+      background: #d69a24;
+      transition: width 60ms linear;
+    }
+    #surge-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    #surge-status { color: #8fe0ee; font-weight: bold; }
+    #surge-track {
+      width: 100%;
+      height: 6px;
+      background: #36414f;
+      margin: 3px 0 7px;
+      overflow: hidden;
+    }
+    #surge-fill {
+      height: 100%;
+      width: 100%;
+      background: #48b6c9;
+      transition: width 80ms linear;
+    }
+    #telemetry.surging #surge-fill { background: #ff8a3d; }
+    #telemetry.surging #surge-status { color: #ffb27a; }
+    #hull-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: #b7c2d0;
+    }
+    #hull-status {
+      color: #7ee39b;
+      font-weight: bold;
+    }
+    #hull-track {
+      width: 100%;
+      height: 6px;
+      background: #36414f;
+      margin: 3px 0 7px;
+      overflow: hidden;
+      transition: box-shadow 120ms ease;
+    }
+    #hull-track.is-hit {
+      box-shadow: 0 0 8px rgba(255, 196, 92, 0.85);
+    }
+    #hull-fill {
+      height: 100%;
+      width: 100%;
+      background: #5ad17a;
+      transition: background-color 120ms ease;
+    }
+    #hull-track.is-hit #hull-fill { background: #ffd166; }
+    #cab-strip {
+      border-top: 1px solid #596572;
+      padding-top: 5px;
+      margin-bottom: 5px;
+      line-height: 1.45;
+      color: #e3e9ef;
+    }
+    #cab-strip .cab-kicker { color: #f2d58a; font-weight: bold; letter-spacing: 0.06em; }
+    #cab-machine { font-weight: bold; }
+    #cab-keepsakes { color: #aebbc8; font-size: 10px; }
+    #cab-keepsakes:empty { display: none; }
+    /* What the estate left him, once it is on the machine: raw plate, so the line is rust, not paint. */
+    #cab-estate { color: #e0a070; font-size: 10px; }
+    #cab-estate:empty { display: none; }
+    #controls-hint {
+      color: #c5ced6;
+      font-size: 10.5px;
+    }
+
+    /* Bottom-right: Alder Bend visitor map, above the perf strip */
+    #minimap-card {
+      position: absolute;
+      right: 18px;
+      bottom: 52px;
+      width: 316px;
+      background: #f9f4e4;
+      color: #1f252c;
+      border: 2px solid #2b3440;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+      padding: 5px 6px 6px;
+    }
+    .mm-header {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: bold;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    .mm-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    #btn-open-map {
+      pointer-events: auto;
+      cursor: pointer;
+      background: #2b3440;
+      color: #f9f4e4;
+      border: 1px solid #2b3440;
+      font: inherit;
+      font-size: 9.5px;
+      font-weight: bold;
+      padding: 1px 6px;
+      letter-spacing: 0.04em;
+    }
+    #btn-open-map:hover { background: #3e4a59; }
+    .mm-legend { font-size: 9.5px; color: #4a5059; letter-spacing: 0; }
+    .mm-legend .you { color: #c07800; }
+    .mm-legend .item { color: #b58600; }
+    .mm-legend .loss { color: #c8161d; }
+    .mm-legend .fuel { color: #c8372b; }
+    .mm-edge-label {
+      font: bold 21px 'Arial Narrow', Arial, sans-serif;
+      text-anchor: middle;
+      fill: #2a2218;
+      stroke: #fff6e0;
+      stroke-width: 5px;
+      paint-order: stroke;
+    }
+    .mm-closed {
+      font: bold 17px 'Arial Narrow', Arial, sans-serif;
+      text-anchor: middle;
+      fill: #6b5a3a;
+    }
+    #minimap {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1000 / 620;
+      border: 1px solid #8c7a55;
+    }
+    .mm-label {
+      font: bold 28px 'Arial Narrow', Arial, sans-serif;
+      text-anchor: middle;
+      fill: #241c0c;
+      stroke: #fffaea;
+      stroke-width: 6px;
+      paint-order: stroke;
+    }
+    .mm-water-label {
+      font: italic bold 25px Georgia, serif;
+      text-anchor: middle;
+      fill: #ffffff;
+      stroke: #0c6f7c;
+      stroke-width: 5px;
+      paint-order: stroke;
+    }
+    .mm-ping { fill: rgba(255, 255, 255, 0.5); stroke: #ffffff; stroke-width: 4px; }
+    .total-loss .mm-roof,
+    .total-loss .mm-wall { fill: #a39a8c; stroke: #6b6357; }
+
+    /* Bottom-right: Perf / Debug readout */
+    #perf {
+      position: absolute;
+      bottom: 16px;
+      right: 18px;
+      background: rgba(24, 30, 38, 0.82);
+      padding: 6px 10px;
+      font-size: 10.5px;
+      color: #b9c5d1;
+      text-align: right;
+    }
+
+    /* Center toast (Total Loss / Courtesy Horn / Stuck) */
+    #toast {
+      position: absolute;
+      left: 50%;
+      top: 18%;
+      transform: translateX(-50%);
+      background: rgba(249, 244, 228, 0.96);
+      color: #8f1d16;
+      border: 3px solid #8f1d16;
+      padding: 8px 18px;
+      font-weight: bold;
+      font-size: 16px;
+      letter-spacing: 0.08em;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transition: opacity 160ms ease;
+      text-align: center;
+      white-space: pre-line;
+      width: max-content;
+      max-width: 90vw;
+    }
+    #toast.show { opacity: 1; }
+
+    /* Keep temporary notices off the cab glass and its lens labels, too. */
+    body.cab-view #cab-notices,
+    body.cab-view #plant-strip {
+      position: absolute;
+      top: 50%;
+      left: 18px;
+      width: min(320px, calc(22vw - 22px));
+      max-width: none;
+      transform: translateY(-50%);
+    }
+    body.cab-view #cab-notices { display: grid; gap: 8px; }
+    body.cab-view #plant-strip { left: auto; right: 18px; gap: 4px 8px; }
+    body.cab-view #toast,
+    body.cab-view #loudspeaker {
+      position: static;
+      transform: none;
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+      padding: 7px;
+      font-size: 12px;
+      letter-spacing: normal;
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 1100px) {
+      body.cab-view #target-pill { flex-direction: row; top: 10px; font-size: 0.94vw; }
+      body.cab-view #target-pill .pill-seg { padding: 4px 0.5vw; }
+      body.cab-view #target-pill .pill-seg + .pill-seg { border-top: 0; border-left: 1px solid #2b3440; }
+    }
+
+    /* Stuck ending: the citation and the full itemized invoice, docked right so the driver stays in view */
+    #stuck-card {
+      position: absolute;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: min(560px, 94vw);
+      max-height: calc(100vh - 28px);
+      overflow-y: auto;
+      font-size: 11.5px;
+      line-height: 1.4;
+      background: #fbf6e6;
+      color: #1f252c;
+      border: 3px solid #2b3440;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      padding: 20px 22px;
+      display: none;
+      pointer-events: auto;
+      z-index: 2;
+    }
+    #stuck-card.show { display: block; }
+    #stuck-card h2 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      letter-spacing: 0.06em;
+      border-bottom: 2px solid #2b3440;
+      padding-bottom: 6px;
+    }
+    #stuck-card .quote {
+      font-style: italic;
+      margin: 10px 0;
+      padding: 8px 10px;
+      background: #efe8d0;
+      border-left: 3px solid #b5241b;
+    }
+    .inv-section {
+      margin-top: 9px;
+      padding-top: 5px;
+      border-top: 1px dashed #6d6652;
+    }
+    .inv-head { font-weight: bold; letter-spacing: 0.04em; color: #2b3440; }
+    .inv-row { display: flex; justify-content: space-between; gap: 10px; }
+    .inv-row .amt { white-space: nowrap; }
+    .inv-row.loss { color: #9e1f18; font-weight: bold; }
+    .inv-row.estate { color: #7a4418; font-weight: bold; }
+    .inv-note { color: #5b636c; font-size: 10.5px; padding-left: 10px; }
+    .inv-sub { display: flex; justify-content: space-between; font-weight: bold; margin-top: 2px; }
+    .inv-total {
+      display: flex;
+      justify-content: space-between;
+      border-top: 2px solid #222;
+      margin-top: 9px;
+      padding-top: 6px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .inv-plan { font-weight: bold; color: #7d251d; margin-top: 3px; }
+    .inv-injuries {
+      margin-top: 8px;
+      padding: 3px 6px;
+      background: #e3f2e6;
+      border: 1px solid #4d8a5b;
+      color: #1f542c;
+      font-weight: bold;
+      text-align: center;
+    }
+    .inv-driver { color: #1f542c; font-weight: bold; }
+    .stuck-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    #stuck-card button {
+      padding: 8px 14px;
+      background: #2b3440;
+      color: #fbf6e6;
+      border: 2px solid #2b3440;
+      font: inherit;
+      font-weight: bold;
+      cursor: pointer;
+      letter-spacing: 0.06em;
+    }
+    #stuck-card button:hover { background: #3e4a59; }
+    #stuck-card #btn-rebuild {
+      background: transparent;
+      color: #2b3440;
+    }
+    #stuck-card #btn-rebuild:hover { background: #efe8d0; }
+    /* The way back to Act I is a footnote on the citation, not a third call to action. */
+    #stuck-card #btn-act1 {
+      margin-left: auto;
+      padding: 8px 4px;
+      background: transparent;
+      border-color: transparent;
+      color: #5b6470;
+      font-weight: normal;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    #stuck-card #btn-act1:hover { background: transparent; color: #2b3440; }
+    #stuck-card button:disabled { cursor: default; opacity: 0.6; text-decoration: none; }
+
+    /* Pause / Tourism & Level Planning Map overlay */
+    #pause-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(11, 17, 23, 0.78);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      pointer-events: auto;
+    }
+    #pause-overlay.show { display: flex; }
+    .pause-modal {
+      background: #f8f1dc;
+      color: #1f252c;
+      border: 3px solid #2b3440;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62);
+      width: min(980px, 94vw);
+      max-height: 94vh;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 14px;
+      gap: 10px;
+    }
+    .pause-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      border-bottom: 2px solid #2b3440;
+      padding-bottom: 6px;
+    }
+    .pause-title {
+      font-size: 14px;
+      font-weight: bold;
+      letter-spacing: 0.06em;
+    }
+    #pause-stats {
+      font-size: 11px;
+      font-weight: bold;
+      color: #3a424c;
+      letter-spacing: 0.04em;
+    }
+    .pause-map-stage {
+      position: relative;
+      width: min(100%, calc((94vh - 136px) * 1200 / 896));
+      aspect-ratio: 1200 / 896;
+      margin: 0 auto;
+      border: 2px solid #5c4928;
+      background: #1e2a24;
+      overflow: hidden;
+    }
+    #pause-map-art {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+    #pause-map-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .pause-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      border-top: 1px dashed #8c7a55;
+      padding-top: 8px;
+    }
+    .pause-legend {
+      font-size: 10.5px;
+      font-weight: bold;
+      color: #363d45;
+      letter-spacing: 0.03em;
+    }
+    .pause-legend .lg-you { color: #b87400; }
+    .pause-legend .lg-target { color: #a67800; }
+    .pause-legend .lg-loss { color: #c8161d; }
+    .pause-legend .lg-fuel { color: #c8372b; }
+    .pause-legend .lg-plant { color: #8c5216; }
+    .pause-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    #pause-overlay button {
+      padding: 6px 12px;
+      background: transparent;
+      color: #2b3440;
+      border: 2px solid #2b3440;
+      font: inherit;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      letter-spacing: 0.06em;
+    }
+    #pause-overlay button:hover { background: #efe8d0; }
+    #pause-overlay button.primary {
+      background: #2b3440;
+      color: #fbf6e6;
+    }
+    #pause-overlay button.primary:hover { background: #3e4a59; }
+
+    /* 720p capture width: the pill tightens so it clears the fuel card and the tape */
+    @media (max-width: 1400px) {
+      #target-pill { font-size: 10.5px; }
+      #target-pill .pill-seg { padding: 5px 9px; }
+    }
+
+    /* Narrow or short windows: stack the pill, shrink the map, keep the tape's INJURIES line clear */
+    @media (max-width: 1100px) {
+      #target-pill { flex-direction: column; border-radius: 10px; font-size: 10px; }
+      #target-pill .pill-seg { padding: 3px 9px; }
+      #target-pill .pill-seg + .pill-seg { border-left: 0; border-top: 1px solid #2b3440; }
+      #minimap-card { width: 232px; }
+      .mm-legend { display: none; }
+      #toast { max-width: max(220px, calc(100vw - 700px)); font-size: 13px; letter-spacing: 0.04em; }
+      #loudspeaker { display: none; }
+      #plant-strip { top: 86px; font-size: 9.5px; gap: 7px; }
+    }
+    @media (max-width: 860px) {
+      #clock-card, #tape { width: 250px; }
+    }
+    @media (max-height: 660px) {
+      #tape-lines { max-height: 112px; }
+      #minimap-card { width: 232px; }
+      .mm-legend { display: none; }
+      #cab-keepsakes { display: none; }
+      #cab-estate { display: none; }
+      #run-legend { display: none; }
+    }
+    @media (max-width: 860px) and (max-height: 720px) {
+      #tape-lines { max-height: 84px; }
+    }
+  </style>
+  <script type="module" crossorigin src="./assets/index-Mtqcq2H-.js"></script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="game"></canvas>
+    <div id="tilt-shift-lens" aria-hidden="true">
+      <div class="ts-band ts-top"></div>
+      <div class="ts-band ts-bottom"></div>
+    </div>
+    <div id="hud">
+      <div id="clock-card">
+        <div class="kicker">DIESEL · THE TANK IS THE CLOCK</div>
+        <div id="clock-row">
+          <div id="fuel-readout">100%</div>
+          <div id="horn-badge">HORN [SPACE]</div>
+        </div>
+        <div id="fuel-track" role="meter" aria-label="Diesel remaining">
+          <div id="fuel-fill"></div>
+          <span class="tick" style="left:25%"></span><span class="tick" style="left:50%"></span><span class="tick" style="left:75%"></span>
+        </div>
+        <div id="fuel-sub"><span>E · ¼ · ½ · ¾ · F</span><span id="fuel-cans">CANS ON MAP: 0</span></div>
+        <div id="radio-box">
+          <span class="station">AM 1420 COUNCIL:</span>
+          <span id="radio-text">Roll call complete. Council is in Regular Session.</span>
+        </div>
+        <div id="run-legend"></div>
+      </div>
+
+      <div id="target-pill">
+        <span class="pill-seg">MUNICIPAL TARGETS: <strong id="pill-targets">0 / 6</strong></span>
+        <span class="pill-seg">PERSONAL GRUDGES: <strong id="pill-grudges">0 / 8</strong></span>
+        <span class="pill-seg">PRIVATE (COLLATERAL): <strong id="pill-collateral">0 / 3</strong></span>
+      </div>
+      <div id="plant-strip" role="status"></div>
+
+      <div id="tape">
+        <div class="tape-hdr">MARROW COUNTY ASSESSOR — LIVE TAPE<br>ALDER BEND MUNICIPAL DISTRICT</div>
+        <div id="tape-lines"></div>
+        <div id="tape-alert" role="status">
+          <div id="tape-alert-head"></div>
+          <div id="tape-alert-detail"></div>
+          <div class="alert-injuries" id="alert-injuries">INJURIES: 0</div>
+        </div>
+        <div id="tape-total-row">
+          <span>TOTAL ASSESSED</span>
+          <span id="tape-total">$0.00</span>
+        </div>
+        <div id="tape-injuries">INJURIES: 0</div>
+      </div>
+
+      <div id="telemetry">
+        <div id="civic-response" aria-label="Municipal escalation" role="group">
+          <span id="civic-stars" aria-hidden="true">&#9733;&#9734;&#9734;&#9734;&#9734;</span>
+          <span id="civic-status" role="status">Level 1 of 5 &middot; CODE VIOLATION</span>
+        </div>
+        <div>DOZER MOMENTUM · <span id="speed-readout">0.0 MPH</span> · <span id="parcels-readout">0 / 6 TOTAL LOSS</span></div>
+        <div id="mom-track"><div id="mom-fill"></div></div>
+        <div id="surge-row"><span>TORQUE SURGE [SHIFT]</span><span id="surge-status">READY</span></div>
+        <div id="surge-track"><div id="surge-fill"></div></div>
+        <div id="hull-row"><span>HULL INTEGRITY</span><span id="hull-status">100% · UNBOTHERED</span></div>
+        <div id="hull-track"><div id="hull-fill"></div></div>
+        <div id="cab-strip">
+          <div><span class="cab-kicker">BAY 2 BUILD</span> · <span id="cab-machine">MARROWTRACK 900</span></div>
+          <div>PLOW <span id="cab-plow">RIBBED BLADE</span> · ARMOR <span id="cab-armor">BALANCED</span></div>
+          <div id="cab-keepsakes"></div>
+          <div id="cab-estate"></div>
+        </div>
+        <div id="controls-hint">WASD DRIVE · SHIFT/E SURGE · SPACE HORN · P MAP/PAUSE · R RESET · M MUTE</div>
+        <button id="view-hint" type="button" title="Toggle Cab View (C)">C · CAB VIEW</button>
+      </div>
+
+      <div id="minimap-card">
+        <div class="mm-header">
+          <span class="mm-title-row">
+            <span>ALDER BEND VISITOR MAP</span>
+            <button id="btn-open-map" type="button" title="Open full tourism & route planning map (P)">MAP [P]</button>
+          </span>
+          <span class="mm-legend"><span class="you">▲</span>YOU <span class="item">●</span>GRUDGE <span class="fuel">◆</span>FUEL <span class="loss">✕</span>LOSS</span>
+        </div>
+        <svg id="minimap" viewBox="0 0 1000 620" role="img" aria-label="Alder Bend visitor map"></svg>
+      </div>
+
+      <div id="perf">BOOTING…</div>
+      <div id="cab-notices">
+        <div id="toast"></div>
+        <div id="loudspeaker" role="status"><span class="who" id="loudspeaker-who"></span><span id="loudspeaker-text"></span></div>
+      </div>
+
+      <div id="stuck-card">
+        <h2 id="stuck-title">MUNICIPAL PARKING CITATION #4081</h2>
+        <div id="stuck-summary"></div>
+        <div id="stuck-invoice"></div>
+        <div class="quote">Harvey Mayerhofer, on being handed the ticket: "<span id="stuck-quote">That's fair.</span>"</div>
+        <div class="stuck-actions">
+          <button id="btn-retry" type="button">DRIVE AGAIN [R]</button>
+          <button id="btn-rebuild" type="button">REBUILD IN BAY 2</button>
+          <button id="btn-act1" type="button"></button>
+        </div>
+      </div>
+
+      <div id="pause-overlay" role="dialog" aria-modal="true" aria-label="Alder Bend Visitor and Route Planning Map">
+        <div class="pause-modal">
+          <div class="pause-hdr">
+            <span class="pause-title">ALDER BEND VISITOR &amp; ROUTE MAP &mdash; PAUSED</span>
+            <span id="pause-stats">MUNICIPAL 0 / 6 &middot; GRUDGES 0 / 8 &middot; DIESEL 100% &middot; INJURIES: 0</span>
+          </div>
+          <div class="pause-map-stage">
+            <img id="pause-map-art" alt="Alder Bend Visitor Tourism and Planning Map" />
+            <svg id="pause-map-overlay" viewBox="0 0 1200 896" role="img" aria-label="Live route planning overlay"></svg>
+          </div>
+          <div class="pause-footer">
+            <div class="pause-legend">
+              <span class="lg-you">&#9650;</span> YOU &middot;
+              <span class="lg-target">&#9678;</span> TARGET &middot;
+              <span class="lg-loss">&#10005;</span> TOTAL LOSS &middot;
+              <span class="lg-fuel">&#9670;</span> DIESEL &middot;
+              <span class="lg-target">&#9679;</span> GRUDGE &middot;
+              <span class="lg-plant">&#9881;</span> READY-MIX
+            </div>
+            <div class="pause-actions">
+              <button id="btn-pause-resume" type="button" class="primary">RESUME [P]</button>
+              <button id="btn-pause-reset" type="button">RESET RUN [R]</button>
+              <button id="btn-pause-bay2" type="button">BACK TO BAY 2</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="arrival-curtain" aria-hidden="true">
+    <div class="loading-frame">
+      <img id="loading-art" alt="" />
+      <div class="loading-caption">
+        <span class="loading-dot" aria-hidden="true"></span>
+        <span>ALDER BEND &middot; MARROW COUNTY &mdash; LOADING PLANNING MODEL...</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

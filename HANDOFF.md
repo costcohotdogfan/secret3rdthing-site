@@ -22,7 +22,7 @@
 - `src/pages/play/a-reasonable-man/index.astro` (new)
 - `tools/sync_arm_build.mjs` (new), `tools/verify_arm_gate.mjs` (new), `package.json`
 - `public/play/wolfepstein-3d/game/**`, `public/play/a-reasonable-man/game/**`, `public/media/reasonable-man-preview.png`
-- `public/robots.txt`, `.gitattributes`, `HANDOFF.md`, `HOW-TO-UPDATE.md`
+- `public/robots.txt`, `.gitattributes`, `.gitignore`, `HANDOFF.md`, `HOW-TO-UPDATE.md`
 
 **Left alone on purpose:** untracked `public/lab/` and `screenshots/*.png` (never committed).
 
