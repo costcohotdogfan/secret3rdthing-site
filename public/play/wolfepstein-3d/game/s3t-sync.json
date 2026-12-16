@@ -1,10 +1,10 @@
 {
   "tool": "tools/sync_we3d_build.mjs",
-  "syncedAt": "2026-12-16T03:31:58.867Z",
+  "syncedAt": "2026-12-16T03:52:27.690Z",
   "files": 951,
-  "bytes": 283803661,
-  "builtAt": "2026-12-16T02:52:19.652Z",
-  "sourceCommit": "6e93ca7",
+  "bytes": 283804019,
+  "builtAt": "2026-12-16T03:49:48.088Z",
+  "sourceCommit": "504dcfb",
   "sourceUncommittedFiles": 2,
   "wrapperGuard": {
     "kind": "canonical play-wrapper guard",

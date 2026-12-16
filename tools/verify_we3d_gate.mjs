@@ -216,6 +216,15 @@ const moments = (events, milestone) => events.filter((e) => e.event === 'meaning
 
 async function liveSuite(browser, config, shots) {
   const G = 'live';
+  const endCard = (frame) => frame.evaluate((game) => window.parent.postMessage(
+    { type: 's3t:milestone', game, milestone: 'level1:complete' }, window.location.origin), GAME_SLUG);
+  if (!args.stubGame) {
+    const frontend = fs.readFileSync(path.join(REPO_ROOT, 'public', GAME_PREFIX, 'port3d/frontend.js'), 'utf8');
+    check(G, 'synced end card invites players to sign up', frontend.includes("endHead: 'END OF LEVEL 1'") &&
+      frontend.includes('WANT MORE LEVELS, MORE GAMES, AND UPDATES? SIGN UP FOR OUR EMAIL — WE PROMISE NOT TO SPAM YOU.'));
+    check(G, 'synced end card posts completion to the same origin',
+      frontend.includes("name === 'end'") && frontend.includes("window.parent.postMessage({ type: 's3t:milestone', game: 'wolfepstein-3d', milestone: 'level1:complete' }, window.location.origin)"));
+  }
   const s = await openSession(browser);
   const { page, context } = s;
   const wrapperUrl = `${args.base}${WRAPPER_PATH}`;
@@ -252,7 +261,7 @@ async function liveSuite(browser, config, shots) {
     events.some((e) => e.event === 'visit' && e.game === GAME_SLUG) &&
       events.some((e) => e.event === 'play_start' && e.mode === 'advisory_accept'));
   check(G, 'play: zero Loops requests', s.loopsCalls.length === 0, `calls=${s.loopsCalls.length}`);
-  check(G, 'play: toolbar offers Fullscreen, Build Alerts, Notes and Show advisory',
+  check(G, 'play: toolbar offers Fullscreen, More Levels & Updates, Notes and Show advisory',
     (await page.locator(SEL.fullscreen).isVisible()) && (await page.locator(SEL.toolbarAlerts).isVisible()) &&
       (await page.locator(SEL.notes).isVisible()) && (await page.locator(SEL.showAdvisory).isVisible()));
 
@@ -327,15 +336,24 @@ async function liveSuite(browser, config, shots) {
   await page.waitForTimeout(300);
   check(G, 'postMessage from anywhere but the game iframe is ignored', moments(await funnel(page), 'verify:spoof').length === 0);
 
-  const t0 = Date.now();
+  await page.locator(SEL.ppToggle).click();
+  await waitState(page, 'collapsed', 3000);
   await emit(frame, 'boss:part3_won');
-  await page.waitForTimeout(2500);
-  check(G, 'finale: the dialog waits before opening', !(await dialogOpen(page)));
-  const opened = await waitDialog(page, true, 9000);
-  const waited = Date.now() - t0;
-  check(G, 'finale: boss:part3_won opens the dialog after ~5 s', opened && waited >= 4500 && waited < 9500, `${waited} ms`);
-  check(G, 'finale: moment recorded as major', moments(await funnel(page), 'boss:part3_won')[0]?.weight === 'major');
-  shots.push({ label: '4 · DESKTOP · Level 1 finale: sign-up dialog (once per session)', png: await page.screenshot() });
+  check(G, 'boss win expands only the docked bar', await waitState(page, 'expanded', 3000) &&
+    moments(await funnel(page), 'boss:part3_won')[0]?.weight === 'minor' &&
+    (await page.locator(SEL.ppPanel).innerText()).toLowerCase().includes('level 1 cleared!'));
+  await page.waitForTimeout(5500);
+  check(G, 'ending cutscene stays clear past the old five-second timer', !(await dialogOpen(page)));
+  shots.push({ label: '4 · DESKTOP · Boss win · bar only (simulated event)', png: await page.screenshot({ fullPage: true }) });
+
+  await endCard(frame);
+  const opened = await waitDialog(page, true, 3000);
+  check(G, 'end card: iframe level1:complete opens the dialog', opened &&
+    moments(await funnel(page), 'level1:complete')[0]?.weight === 'major');
+  const dialogText = (await page.locator(SEL.ppDialog).innerText()).toLowerCase();
+  check(G, 'end card: update invitation and no-spam promise', dialogText.includes('more levels, more games, and updates') &&
+    dialogText.includes('we promise not to spam you') && !dialogText.includes('ost samples'));
+  shots.push({ label: '5 · DESKTOP · End card signup (simulated iframe message)', png: await page.screenshot() });
 
   await page.keyboard.press('Escape');
   check(G, 'Esc closes the dialog', await waitDialog(page, false, 3000));
@@ -346,7 +364,8 @@ async function liveSuite(browser, config, shots) {
 
   /* 5 · toolbar dialog, sign-up, Studio Pass */
   await page.locator(SEL.toolbarAlerts).click();
-  check(G, 'toolbar: "Get Build Alerts & OST Samples" opens the dialog', await waitDialog(page, true, 3000));
+  check(G, 'toolbar: "More Levels & Updates" opens the dialog',
+    (await page.locator(SEL.toolbarAlerts).textContent()).trim() === 'More Levels & Updates' && await waitDialog(page, true, 3000));
   const email = dialog.locator('input[type="email"]');
   const send = dialog.locator('.pp-submit');
   const status = dialog.locator('[data-pp-status]');
@@ -374,7 +393,7 @@ async function liveSuite(browser, config, shots) {
   check(G, 'sign-up: no "@" anywhere in the funnel events', !JSON.stringify(events).includes('@'));
   const signup = await stored(page, 's3t_signup_v1');
   check(G, 'sign-up: s3t_signup_v1 holds the group and no email', Boolean(signup) && signup.includes('Early Access') && !signup.includes('@'), signup || 'null');
-  shots.push({ label: '5 · DESKTOP · signed up (mocked Loops) with Studio Pass tiers', png: await page.screenshot() });
+  shots.push({ label: '6 · DESKTOP · signed up (mocked Loops) with Studio Pass tiers', png: await page.screenshot() });
 
   const [popup] = await Promise.all([context.waitForEvent('page'), dialog.locator('[data-pp-tier="10"]').click()]);
   await popup.close();
@@ -419,11 +438,11 @@ async function liveSuite(browser, config, shots) {
   await q.page.goto(wrapperUrl, { waitUntil: 'load' });
   await q.page.locator(SEL.accept).click();
   const quick = await waitForGame(q.page);
-  await emit(quick, 'boss:part3_won');
-  await q.page.waitForTimeout(6500);
+  await endCard(quick);
+  await q.page.waitForTimeout(1500);
   check(G, 'under 90 s of play: a major moment is downgraded (bar only, no dialog)',
     !(await dialogOpen(q.page)) && (await ppState(q.page)) === 'expanded' &&
-      moments(await funnel(q.page), 'boss:part3_won')[0]?.weight === 'minor');
+      moments(await funnel(q.page), 'level1:complete')[0]?.weight === 'minor');
   await q.context.close();
 
   /* 7 · direct link to the raw build */
@@ -457,20 +476,20 @@ async function liveSuite(browser, config, shots) {
   await m.page.waitForTimeout(800);
   check(G, '390×844: advisory fits with no sideways scroll',
     (await overflowPx(m.page)) <= 0 && (await m.page.locator(SEL.accept).isVisible()), `overflow=${await overflowPx(m.page)}px`);
-  shots.push({ label: '6 · MOBILE 390 · content advisory', png: await m.page.screenshot(), mobile: true });
+  shots.push({ label: '7 · MOBILE 390 · content advisory', png: await m.page.screenshot(), mobile: true });
   await m.page.locator(SEL.accept).click();
   await waitForGame(m.page);
   await m.page.locator(SEL.ppToggle).click();
   await m.page.waitForTimeout(500);
   check(G, '390×844: playing with the bar open has no sideways scroll', (await overflowPx(m.page)) <= 0, `overflow=${await overflowPx(m.page)}px`);
-  shots.push({ label: '7 · MOBILE 390 · playing, bar expanded', png: await m.page.screenshot({ fullPage: true }), mobile: true });
+  shots.push({ label: '8 · MOBILE 390 · playing, bar expanded', png: await m.page.screenshot({ fullPage: true }), mobile: true });
   await m.page.locator(SEL.toolbarAlerts).click();
   await waitDialog(m.page, true, 3000);
   check(G, '390×844: dialog fits the screen', await m.page.evaluate((sel) => {
     const box = document.querySelector(sel).getBoundingClientRect();
     return box.left >= 0 && box.right <= window.innerWidth && box.height <= window.innerHeight;
   }, SEL.ppDialog));
-  shots.push({ label: '8 · MOBILE 390 · build-alert dialog', png: await m.page.screenshot(), mobile: true });
+  shots.push({ label: '9 · MOBILE 390 · updates dialog', png: await m.page.screenshot(), mobile: true });
   for (const route of ['/', '/games/wolfepstein-3d/', '/games/a-reasonable-man/', '/privacy/']) {
     await m.page.goto(`${args.base}${route}`, { waitUntil: 'load' });
     check(G, `390×844: ${route} has no sideways scroll`, (await overflowPx(m.page)) <= 0, `overflow=${await overflowPx(m.page)}px`);

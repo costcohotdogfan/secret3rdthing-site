@@ -197,7 +197,7 @@ const collapsed = initialState === 'collapsed';
     var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     var ALREADY_RE = /\balready\b/i;
     var MILESTONE_RE = /^[a-z0-9:_-]{1,64}$/;
-    var MAJOR = ['level1:complete', 'boss:part3_won', 'act2:arrive', 'act3:arrive', 'act3:complete'];
+    var MAJOR = ['level1:complete', 'act2:arrive', 'act3:arrive', 'act3:complete'];
     var REQUEST_TIMEOUT_MS = 15000;
     var DEFAULT_MIN_MAJOR_MS = 90000;
     var DISMISS_MS = 7 * 24 * 60 * 60 * 1000;
@@ -434,7 +434,7 @@ const collapsed = initialState === 'collapsed';
         if (!canOffer()) return;
         markOffered();
         open('auto');
-      }, id === 'boss:part3_won' ? 5000 : 800);
+      }, 800);
     }
 
     /* ---- hooks into the same-origin game ---- */

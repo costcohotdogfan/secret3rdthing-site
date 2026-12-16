@@ -1,5 +1,13 @@
 # HANDOFF — secret3rdthing-site
 
+## 2026-12-15 - Wolfepstein 3D end card (504dcfb)
+
+Synced game commit 504dcfb4b3b5caefe317a362843afea7d40b009b over site base 22ea8d7. All 951 files matched (283,804,019 bytes). Only port3d/frontend.js and s3t-sync.json changed in the game. Keep the 42 existing videos. No media rebuild needed.
+
+Updated src/data/launch.ts, the Wolfepstein play page and PostPlayConversion.astro. The boss win expands the bar only. The end card sends level1:complete for the automatic dialog, subject to the existing 90-second, session, subscriber and dismissal rules. More Levels & Updates opens it manually.
+
+Astro built 10 pages. tools/verify_we3d_gate.mjs passed 70/70 with simulated milestones in the real iframe. ARM passed 44/44. Loops mocked. Reviewed screenshots/we3d_play_first_proof_2026-12-15.png locally. Check the deployed wrapper and frontend against this sync after Pages publishes.
+
 ## 2026-12-15 — Priority #3 Funnel Overhaul (play first, sign up after) + Wolfepstein 3D `6e93ca7` (42 cutscenes)
 
 **Status:** live. Both playable web builds are synced without email pre-play gating, `npm run build` and all local Playwright suites passed 100%, and `main` is pushed to GitHub Pages (`deploy.yml`). Total published site footprint is ~331 MB (33.1% of GitHub Pages' 1 GB limit).

@@ -44,8 +44,8 @@ window.PortFrontend = (function () {
     videoSkip: 'ESC · SKIP',
     endFile: '[ OPERATION REPORT // STAGE 01 COMPLETE ]',
     endHead: 'END OF LEVEL 1',
-    endLines: ['THAT WAS THE BOAT.', 'THE ISLAND IS STILL STANDING. WE ARE WORKING ON IT.'],
-    linkLead: 'FOLLOW THE OPERATION',
+    endLines: ['THAT WAS THE BOAT. THE ISLAND IS STILL STANDING.', 'WANT MORE LEVELS, MORE GAMES, AND UPDATES? SIGN UP FOR OUR EMAIL — WE PROMISE NOT TO SPAM YOU.'],
+    linkLead: 'MORE LEVELS, GAMES & UPDATES (NO SPAM)',
     linkText: 'secret3rdthing.co',
     linkHref: 'https://secret3rdthing.co',
     creditsHead: 'MADE BY',
@@ -596,6 +596,11 @@ window.PortFrontend = (function () {
       root.dataset.card = name || '';
       document.body.classList.toggle('fe-cards', name === 'title' || name === 'content');
       document.body.classList.toggle('fe-prompt', name === 'more');
+      if (name === 'end' && window.parent && window.parent !== window) {
+        try {
+          window.parent.postMessage({ type: 's3t:milestone', game: 'wolfepstein-3d', milestone: 'level1:complete' }, window.location.origin);
+        } catch (_) {}
+      }
     }
     // The key on the title: the bar slams over the second half of the word (the stamp, in the same gesture that unlocks
     // the sound), the halves split, and REDACT s on the content card is up. The card is 'title' throughout, so the game
