@@ -11,6 +11,7 @@ import {
   STUDIO,
   STUDIO_SLATE,
   TRAILER,
+  WE3D_CONTENT_BADGE,
   WE3D_PLAY,
   WE3D_PLAYABLE_LIVE,
 } from '../data/launch';
@@ -51,7 +52,7 @@ const gameSchema = {
     priceCurrency: 'USD',
     ...(WE3D_PLAYABLE_LIVE
       ? {
-          description: 'Free Level 1 browser playtest with early-release playtester email sign-up',
+          description: 'Free Level 1 browser playtest — no sign-up required',
           url: `${STUDIO.url}${WE3D_PLAY.path}`,
         }
       : {
@@ -60,6 +61,30 @@ const gameSchema = {
         }),
   },
 };
+
+const showcaseGames = STUDIO_SLATE.filter((item) => item.zone === 'showcase');
+const matureGames = STUDIO_SLATE.filter((item) => item.zone === 'mature');
+
+const inquiries = [
+  {
+    cta: 'inquiry_press',
+    label: 'Press & creators',
+    subject: 'Press inquiry',
+    detail: 'Keys, footage, interviews and coverage questions.',
+  },
+  {
+    cta: 'inquiry_commercial',
+    label: 'Commercial & licensing',
+    subject: 'Commercial and licensing inquiry',
+    detail: 'Publishing, platform, licensing and commission work.',
+  },
+  {
+    cta: 'inquiry_general',
+    label: 'Everything else',
+    subject: 'Studio inquiry',
+    detail: 'Collaboration ideas and general questions.',
+  },
+];
 
 const itemListSchema = {
   '@context': 'https://schema.org',
@@ -87,9 +112,9 @@ const itemListSchema = {
         <span class="brand-name">{STUDIO.name}</span>
       </a>
       <nav class="topnav" aria-label="Primary navigation">
-        <a href="/games/wolfepstein-3d/">Wolfepstein 3D</a>
-        <a href="/games/a-reasonable-man/">A Reasonable Man</a>
+        <a href="#studio">Games</a>
         <a href="#support">Studio Pass</a>
+        <a href="#inquiries">Work With Us</a>
         {WE3D_PLAYABLE_LIVE ? (
           <a href={WE3D_PLAY.path} class="topnav-cta" data-we3d-play-cta="header">
             {WE3D_PLAY.ctaLabelShort}
@@ -111,6 +136,8 @@ const itemListSchema = {
     </header>
 
     <main class="stage-main">
+      <section class="mature-zone" aria-label="Wolfepstein 3D — mature shock satire">
+      <p class="rating-badge">{WE3D_CONTENT_BADGE}</p>
       <TrailerStage
         kind={TRAILER.kind}
         label={TRAILER.label}
@@ -125,6 +152,9 @@ const itemListSchema = {
           <p class="eyebrow">{GAME.genre} · {GAME.pricingNote}</p>
           <h1 class="game-title">{GAME.title}</h1>
           <p class="game-summary">{GAME.summary}</p>
+          <p class="advisory-line">
+            Fiction and parody for adults (17+): shooting and death scenes, crude dark humor, and satire of powerful people’s crimes.
+          </p>
 
           <div class="action-row">
             {WE3D_PLAYABLE_LIVE && (
@@ -149,9 +179,9 @@ const itemListSchema = {
                 target="_blank"
                 rel="noopener noreferrer"
                 class="cta-secondary"
-                onclick="window.S3T_ATTRIBUTION?.trackPatreonClick('hero')"
+                onclick="window.S3T_ATTRIBUTION?.trackPatreonClick('hero',{game:'wolfepstein-3d'})"
               >
-                Back on Patreon ($5/mo)
+                Studio Pass from $5/mo
               </a>
             )}
             {steamUrl && (
@@ -188,19 +218,24 @@ const itemListSchema = {
         </div>
       </section>
 
-      <section class="band" id="games" aria-labelledby="games-heading">
+      </section>
+
+      <section class="band" id="studio" aria-labelledby="studio-heading">
         <div class="band-head">
-          <h2 id="games-heading" class="band-title">Games in Active Production</h2>
-          <p class="band-sub">{STUDIO.tagline} One Studio Pass covers early builds across our slate.</p>
+          <div>
+            <h2 id="studio-heading" class="band-title">Secret 3rd Thing: Studio Showcase</h2>
+            <p class="band-sub">{STUDIO.tagline} Satire games from a two-person studio.</p>
+          </div>
         </div>
         <div class="slate-grid">
-          {STUDIO_SLATE.map((item) => (
+          {showcaseGames.map((item) => (
             <article class="slate-card">
               <a href={item.pagePath} class="slate-media">
                 <img src={item.imageUrl} alt={item.imageAlt} loading="lazy" />
               </a>
               <div class="slate-body">
                 <span class="slate-badge">{item.badge}</span>
+                {item.rating && <span class="rating-badge slate-rating">{item.rating}</span>}
                 <h3 class="slate-title">
                   <a href={item.pagePath}>{item.title}</a>
                 </h3>
@@ -212,7 +247,7 @@ const itemListSchema = {
                     data-we3d-play-cta={item.slug === 'wolfepstein-3d' ? 'slate' : undefined}
                     data-arm-play-cta={item.slug === 'a-reasonable-man' ? 'slate' : undefined}
                   >
-                    {item.playableLabel || `${WE3D_PLAY.ctaLabelShort} — playtester access →`}
+                    {item.playableLabel}
                   </a>
                 )}
                 <a href={item.pagePath} class="slate-link">{item.actionLabel}</a>
@@ -222,11 +257,73 @@ const itemListSchema = {
         </div>
       </section>
 
+      <section class="band band--mature" id="mature" aria-labelledby="mature-heading">
+        <div class="band-head">
+          <div>
+            <p class="rating-badge">{WE3D_CONTENT_BADGE}</p>
+            <h2 id="mature-heading" class="band-title mature-title">Separate label: Wolfepstein 3D</h2>
+            <p class="band-sub">Mature shock satire for adults (17+), kept apart from the studio showcase.</p>
+          </div>
+        </div>
+        <div class="slate-grid slate-grid--single">
+          {matureGames.map((item) => (
+            <article class="slate-card">
+              <a href={item.pagePath} class="slate-media">
+                <img src={item.imageUrl} alt={item.imageAlt} loading="lazy" />
+              </a>
+              <div class="slate-body">
+                <span class="slate-badge">{item.badge}</span>
+                {item.rating && <span class="rating-badge slate-rating">{item.rating}</span>}
+                <h3 class="slate-title">
+                  <a href={item.pagePath}>{item.title}</a>
+                </h3>
+                <p class="slate-desc">{item.description}</p>
+                {item.playableUrl && item.playableUrl !== item.pagePath && (
+                  <a
+                    href={item.playableUrl}
+                    class="slate-link"
+                    data-we3d-play-cta={item.slug === 'wolfepstein-3d' ? 'slate' : undefined}
+                    data-arm-play-cta={item.slug === 'a-reasonable-man' ? 'slate' : undefined}
+                  >
+                    {item.playableLabel}
+                  </a>
+                )}
+                <a href={item.pagePath} class="slate-link">{item.actionLabel}</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="band" id="inquiries" aria-labelledby="inquiries-heading">
+        <div class="band-head">
+          <div>
+            <h2 id="inquiries-heading" class="band-title">Commercial, Press &amp; Licensing</h2>
+            <p class="band-sub">Email goes straight to the two people who make the games.</p>
+          </div>
+        </div>
+        <ul class="inquiry-grid">
+          {inquiries.map((item) => (
+            <li>
+              <a
+                class="inquiry-card"
+                href={`mailto:${STUDIO.email}?subject=${encodeURIComponent(item.subject)}`}
+                data-s3t-cta={item.cta}
+                data-s3t-dest="inquiry"
+              >
+                <span class="inquiry-label">{item.label} →</span>
+                <span class="inquiry-detail">{item.detail}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section class="band" id="support" aria-labelledby="support-heading">
         <div class="band-head">
           <div>
-            <h2 id="support-heading" class="band-title">Patreon Game Studio Pass</h2>
-            <p class="band-sub">Back Secret 3rd Thing directly — unlock early builds across both titles and get on the Naughty List.</p>
+            <h2 id="support-heading" class="band-title">Studio Pass</h2>
+            <p class="band-sub">Back Secret 3rd Thing on Patreon — work-in-progress builds first, across both titles.</p>
           </div>
           {patreonUrl ? (
             <a
@@ -256,6 +353,17 @@ const itemListSchema = {
                   <li>{perk}</li>
                 ))}
               </ul>
+              {patreonUrl && (
+                <a
+                  href={patreonUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="tier-join"
+                  onclick={`window.S3T_ATTRIBUTION?.trackPatreonClick('support_tier',{tier:'${tier.tierNum}'})`}
+                >
+                  Join at {tier.price} →
+                </a>
+              )}
             </article>
           ))}
         </div>
@@ -268,6 +376,7 @@ const itemListSchema = {
         <a href="/games/wolfepstein-3d/">Wolfepstein 3D</a>
         <a href="/games/a-reasonable-man/">A Reasonable Man</a>
         <a href="#support">Studio Pass</a>
+        <a href="#inquiries">Work With Us</a>
         <a href={LINKS.xUrl} target="_blank" rel="noopener noreferrer">X ({LINKS.xHandle})</a>
         <a href="/privacy/">Privacy</a>
         <a href={`mailto:${STUDIO.email}`} class="foot-email">{STUDIO.email}</a>
@@ -318,6 +427,7 @@ const itemListSchema = {
     font-size: 15px;
     font-weight: 600;
     color: var(--ink);
+    white-space: nowrap;
   }
 
   .topnav {
@@ -353,8 +463,29 @@ const itemListSchema = {
     padding-block: 8px 44px;
   }
 
+  .mature-zone {
+    display: grid;
+    justify-items: stretch;
+    gap: 14px;
+  }
+
+  .mature-zone > .rating-badge {
+    justify-self: start;
+  }
+
+  .advisory-line {
+    margin: 10px 0 0;
+    padding-left: 10px;
+    border-left: 2px solid var(--error);
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink-muted);
+    max-width: 52ch;
+  }
+
   .details {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
 
@@ -477,6 +608,70 @@ const itemListSchema = {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
+  }
+
+  .slate-grid--single {
+    grid-template-columns: minmax(0, 520px);
+  }
+
+  .band--mature {
+    border: 1px solid var(--error);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .mature-title {
+    margin-top: 10px;
+  }
+
+  .slate-rating {
+    justify-self: start;
+  }
+
+  .inquiry-grid {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .inquiry-grid li {
+    display: grid;
+  }
+
+  .inquiry-card {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    text-decoration: none;
+  }
+
+  .inquiry-card:hover {
+    border-color: var(--ink);
+  }
+
+  .inquiry-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .inquiry-detail {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+
+  .tier-join {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
   }
 
   .slate-card {
@@ -605,6 +800,7 @@ const itemListSchema = {
 
   @media (max-width: 759px) {
     .slate-grid,
+    .inquiry-grid,
     .tier-grid {
       grid-template-columns: 1fr;
     }

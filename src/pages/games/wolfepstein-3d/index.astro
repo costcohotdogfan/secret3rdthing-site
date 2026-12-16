@@ -11,6 +11,7 @@ import {
   SIGNUP,
   STUDIO,
   TRAILER,
+  WE3D_CONTENT_BADGE,
   WE3D_PLAY,
   WE3D_PLAYABLE_LIVE,
   WOLFEPSTEIN_FAQ,
@@ -48,7 +49,7 @@ const gameSchema = {
     priceCurrency: 'USD',
     ...(WE3D_PLAYABLE_LIVE
       ? {
-          description: 'Free Level 1 browser playtest with early-release playtester email sign-up',
+          description: 'Free Level 1 browser playtest — no sign-up required',
           url: `${STUDIO.url}${WE3D_PLAY.path}`,
         }
       : {
@@ -119,10 +120,15 @@ const breadcrumbSchema = {
 
       <section class="hero-grid" id="early-access" aria-label="Game details and build alerts">
         <div>
+          <p class="rating-badge">{WE3D_CONTENT_BADGE}</p>
           <p class="eyebrow">Retro 3D Stealth-Action &amp; Boomer Shooter · Level 1 Vertical Slice</p>
           <h1 class="title">Wolfepstein 3D</h1>
           <p class="lead">
             Santa is an exhausted civil servant (N. Kringle, GS-14). The Naughty List came back from Washington mostly redacted — and he has to check it twice on the fictional Caribbean compound of Little St. Nick.
+          </p>
+          <p class="advisory-note">
+            Content advisory: fiction and parody for adults (17+). Shooting and death scenes, crude dark humor, and satire of
+            powerful people’s crimes.
           </p>
 
           <div class="cta-row">
@@ -201,7 +207,7 @@ const breadcrumbSchema = {
             HALO-drop onto Little St. Nick, slip past dockhands, stewards, and sniffing guard dogs inside a walking striped gift box (<code>Z</code>), line up laser-sighted Silent Night <code>.22</code> shots (<code>Left Click</code>), dodge-roll into a candy-cane shiv finisher (<code>Right Click</code> / <code>Ctrl</code>), unleash a 3-man sack slam (<code>F</code>), and cut yard floodlights for the R.U.D.O.L.F. blackout protocol (<code>N</code> chest lamp / <code>H</code> nose flash). Dockworkers, stewards, and guard dogs are not on the Naughty List — harm one and earn a <strong>Dock Union citation (-25 PTS)</strong>.
           </p>
           <p>
-            Breach ambush Doom Rooms and the Superyacht Sun Deck for instant first-person boomer-shooter combat with the 10-round <strong>Candy-Cane Pump-Action Shotgun</strong>, face a hidden 7-stage transforming Dock Manager behind the false bookcase Moloch Shrine, and bat live grenades back (<code>Q</code>) in the Yachtmaster &amp; Attack Chopper finale — across <em>Nice</em>, <em>Naughty</em>, and <em>International Criminal Court</em> modes with 9 cutscenes, live corner Elfcom CRT radio (<code>C</code>), and 10 Evidence files.
+            Breach ambush Doom Rooms and the Superyacht Sun Deck for instant first-person boomer-shooter combat with the 10-round <strong>Candy-Cane Pump-Action Shotgun</strong>, face a hidden 7-stage transforming Dock Manager behind the false bookcase Moloch Shrine, and bat live grenades back (<code>Q</code>) in the Yachtmaster &amp; Attack Chopper finale — across <em>Nice</em>, <em>Naughty</em>, and <em>International Criminal Court</em> modes with 42 cutscenes, live corner Elfcom CRT radio (<code>C</code>), and 10 Evidence files.
           </p>
 
           <h3>Level 1–4 Campaign Roadmap</h3>
@@ -343,6 +349,7 @@ const breadcrumbSchema = {
 
   .hero-grid {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
 
@@ -378,6 +385,18 @@ const breadcrumbSchema = {
     line-height: 1.5;
   }
 
+  .hero-grid .rating-badge {
+    margin-bottom: 12px;
+  }
+
+  .advisory-note {
+    margin: 12px 0 0;
+    padding-left: 10px;
+    border-left: 2px solid var(--error);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
   .cta-row {
     margin-top: 16px;
     display: flex;
@@ -397,7 +416,8 @@ const breadcrumbSchema = {
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
-    white-space: nowrap;
+    padding-block: 8px;
+    text-align: center;
     box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.28);
   }
 

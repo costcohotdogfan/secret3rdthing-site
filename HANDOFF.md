@@ -1,5 +1,41 @@
 # HANDOFF — secret3rdthing-site
 
+## 2026-12-15 — Priority #3 Funnel Overhaul (play first, sign up after) + Wolfepstein 3D `6e93ca7` (42 cutscenes)
+
+**Status:** live. Both playable web builds are synced without email pre-play gating, `npm run build` and all local Playwright suites passed 100%, and `main` is pushed to GitHub Pages (`deploy.yml`). Total published site footprint is ~331 MB (33.1% of GitHub Pages' 1 GB limit).
+
+**What changed:**
+- **Instant free play:** Removed the "No Email, No Play" wall on both `/play/wolfepstein-3d/` (one-click Content & Satire Advisory saved in `s3t_we3d_advisory_v1`) and `/play/a-reasonable-man/` (instant auto-mount on load). Unlock keys (`s3t_we3d_playtester_v1`, `s3t_arm_playtester_v1`) remain strictly as non-PII canonical play-wrapper guard flags so direct raw links route back to the wrapper pages (`GET` still returns 200).
+- **Non-blocking post-play conversion:** `src/components/PostPlayConversion.astro` docks under `.stage-bar` and expands on gameplay milestones (`save:checkpoint`, `doom:clear`, `boss:part1_won`, `boss:part2_won`, `arm.act1.handoff`, `arm.act2.result`) plus opens an accessible `<dialog closedby="any">` from the toolbar `"Get Build Alerts & OST Samples"` button or major completion beats (`boss:part3_won`, `act2:arrive`, `act3:arrive`, max once/session, 7-day dismiss cooldown). Landing-page `EarlyAccessForm` sign-ups also write `s3t_signup_v1` so play pages remember existing subscribers.
+- **Tier & brand separation:** Home page separates `#studio` (`Secret 3rd Thing: Studio Showcase`: *A Reasonable Man*, *SMOOVE OFF*) from the fenced `MATURE · SHOCK SATIRE` label (*Wolfepstein 3D*) and adds `#inquiries` (`Commercial, Press & Licensing`). `$25` Executive Producer Patreon copy drops unbounded custom in-game cameos for sustainable EP credit roll, scheduled group playtests, and Studio Vault access.
+- **Lightweight funnel telemetry:** `BaseLayout.astro` exposes `window.S3T_ATTRIBUTION` v2 (`visit`, `cta_click`, `play_start`, `meaningful_moment`, `email_signup`, `membership_click`), emitting `s3t:funnel` CustomEvents into a 100-entry ring buffer and forwarding to `gtag` only when `ANALYTICS.gtagId` is set.
+- **Synced builds:**
+  - *Wolfepstein 3D* (`6e93ca7`): **951 files, 283.80 MB**, **42** cutscenes in `assets/video/manifest.js` (`npm run we3d:check` → `RESULT: FITS GITHUB PAGES`).
+  - *A Reasonable Man* (`53bfdd8`): **70 files, 5.59 MB**, all 16 media assets `commercial_ok: true` (`npm run arm:check` → `RESULT: FITS GITHUB PAGES`).
+
+**Touched paths:**
+- `src/data/launch.ts`, `src/layouts/BaseLayout.astro`, `src/styles/global.css`
+- `src/components/PostPlayConversion.astro` (new), `src/components/EarlyAccessForm.astro`
+- `src/pages/index.astro`, `src/pages/play/{wolfepstein-3d,a-reasonable-man}/index.astro`, `src/pages/games/{wolfepstein-3d,a-reasonable-man}/index.astro`, `src/pages/privacy/index.astro`
+- `public/play/wolfepstein-3d/game/**`, `public/play/a-reasonable-man/game/**`, `public/robots.txt`
+- `tools/sync_we3d_build.mjs`, `tools/sync_arm_build.mjs`, `tools/verify_we3d_gate.mjs`, `tools/verify_arm_gate.mjs`
+- `HOW-TO-UPDATE.md`, `OWNERS.md`, `HANDOFF.md`
+
+**Verified (Loops mocked, 0 real sign-ups sent):** `npm run build` (10 pages, 0 errors), `npm run we3d:verify` **67 / 67** (WebGL2 + all 42 `.mp4`s HTTP 200/206), `npm run arm:verify` **44 / 44** (all 3 acts + `drive/dist/index.html` HTTP 200), site-wide Playwright desktop/mobile proof **15 / 15**.
+
+**Do not rebuild / untracked artifacts:**
+- `screenshots/funnel_overhaul_we3d_6e93ca7_proof_2026-12-15.png` (15/15)
+- `screenshots/we3d_play_first_proof_2026-12-15.png` (67/67)
+- `screenshots/arm_play_first_proof_2026-12-15.png` (44/44)
+- `public/lab/` and `screenshots/*.png` left untracked on purpose; `.gitignore` stays root-anchored `/dist/`.
+
+**Open follow-ups for Jamie (non-blocking):**
+- Mirror the tightened `$25` Executive Producer tier copy on Patreon (`patreon.com/Secret3rdThing`).
+- Ensure the Loops welcome/automation email delivers the promised OST samples.
+- Confirm the new Content & Satire Advisory copy (`17+` self-label vs `"Mature"` alone) and whether you ever want to demote *Wolfepstein 3D* out of the home hero into `#mature`.
+
+---
+
 ## 2026-12-13 — Slimmed Wolfepstein 3D (`722f1d3`) + A Reasonable Man Acts 1–3 gated ship
 
 **Status:** live. Both playable web builds are synced into the repo and gated behind the "No Email, No Play" Loops playtester sign-up, and `main` is pushed to GitHub Pages. Total published site footprint is ~267.45 MB (26.7% of GitHub Pages' 1 GB limit).

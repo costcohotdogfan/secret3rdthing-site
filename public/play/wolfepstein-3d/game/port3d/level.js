@@ -19,6 +19,7 @@ window.PortLevel = (function () {
     }
     const evidence = new Map();
     const SUN_DECK_SKIP = new Set(['yacht_hostess_scarf']);   // Playtest 8 (Jamie): remove Hostess Scarf from the Yachtmaster final boss deck
+    const RECORDS_DESKS = new Set(['records_file_lights', 'records_file_depot', 'records_file_gangplank', 'records_file_yachtmaster']);
     for (const a of def.artifacts || []) {
       const group = new THREE.Group(); group.position.set(a.x + .5, .11, a.y + .5); props.add(group);
       const card = new THREE.Mesh(new THREE.BoxGeometry(.42, .025, .30), material(0xe6d3aa));
@@ -253,7 +254,9 @@ window.PortLevel = (function () {
           if (a.id === 'yacht_receipt' && window.Port3D?.galleyChef && !flags.has('galley_chef_down')) continue;
           const obj = evidence.get(a.id), d = Math.hypot(player.x - a.x - .5, player.y - a.y - .5);
           if (obj.visible && (d < .7 || (d < 1.25 && action && !actionHeld))) {
-            obj.visible = false; onFlag('evidence:' + a.id); break;
+            obj.visible = false; onFlag('evidence:' + a.id);
+            if (RECORDS_DESKS.has(a.id) && !flags.has('records_first_desk')) setFlag('records_first_desk');
+            break;
           }
         }
       }

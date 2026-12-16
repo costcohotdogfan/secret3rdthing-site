@@ -101,3 +101,33 @@ input {
     scale: 1;
   }
 }
+
+/* ---- content rating badge (mature titles) ---- */
+
+/* :root outranks the pages' scoped `p` rules */
+:root .rating-badge {
+  display: inline-block;
+  width: fit-content;
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--error);
+  border-radius: var(--radius);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--error);
+}
+
+/* ---- modal dialogs: no scroll chaining to the page behind ---- */
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(5, 7, 11, 0.78);
+}

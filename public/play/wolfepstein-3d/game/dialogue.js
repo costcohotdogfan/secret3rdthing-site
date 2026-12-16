@@ -201,7 +201,7 @@ const Dialogue = {
       ],
     },
     {
-      id: 'moloch_sigil', when: 'trigger', trigger: 't_moloch_sigil', floor: 'floor1_yacht', who: 'jellybeans',
+      id: 'moloch_sigil', when: 'trigger', trigger: 'records_first_desk_done', floor: 'floor1_yacht', who: 'jellybeans',
       lines: [
         ['jellybeans', "What's with the graffiti, Santa?", 'moloch_sigil_01_jellybeans'],
         ['santa', "It's a sigil. Sigil of Moloch.", 'moloch_sigil_02_santa'],
@@ -222,6 +222,7 @@ const Dialogue = {
     },
     {
       id: 'bookcase_open', when: 'flag', flag: 'bookcase_open', floor: 'floor1_yacht', who: 'jellybeans',
+      off: 'covered by Dock Manager Intro A/B video cutscenes',
       lines: [
         ['santa', "Looks like the bookshelves aren't bookshelves. They're a door.", 'bookcase_open_01_santa'],
         ['jellybeans', "I'm looking at the plans, Santa. There's not supposed to be a room.", 'bookcase_open_02_jellybeans'],
@@ -230,6 +231,7 @@ const Dialogue = {
     },
     {
       id: 'moloch_shrine', when: 'trigger', trigger: 't_shrine', floor: 'floor1_yacht', who: 'jellybeans',
+      off: 'covered by Dock Manager Intro A/B video cutscenes',
       lines: [
         ['santa', "It's what I thought. It's a shrine. To Moloch. I hate shrines to Moloch.", 'moloch_shrine_01_santa'],
         ['jellybeans', "Thermal's showing nothing. No heat at all. That's not how candles work.", 'moloch_shrine_02_jellybeans'],
@@ -241,6 +243,7 @@ const Dialogue = {
       // The fight's lead-in: it rings as the shrine is defiled, then the DOCK MANAGER card and first person
       // (levels.js `setpieces`, port3d/doomrooms.js).
       id: 'shrine_defiled', when: 'flag', flag: 'shrine_defiled', floor: 'floor1_yacht', who: 'jellybeans',
+      off: 'covered by Dock Manager Intro A/B video cutscenes',
       lines: [
         ['jellybeans', "Heads up, Santa. You've got company.", 'shrine_defiled_01_jellybeans'],
         ['santa', "He's growing arms where they shouldn't be. And he's talking backwards. I've seen this before.", 'shrine_defiled_02_santa'],

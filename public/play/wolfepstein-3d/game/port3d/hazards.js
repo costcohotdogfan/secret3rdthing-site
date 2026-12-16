@@ -501,7 +501,7 @@ window.PortHazards = (function () {
         const dx = l.b.y - l.a.y, dy = l.a.x - l.b.x, normal = Math.hypot(dx, dy);
         // thrown back the way he came: away from the beams, on the side barrier() has put him
         const side = (dx * (player.x - l.a.x) + dy * (player.y - l.a.y)) >= 0 ? 1 : -1;
-        startShock(DECK2_LASER.damage, DECK2_LASER.stun, DECK2_LASER.knock, side * dx / normal, side * dy / normal);
+        startShock(DECK2_LASER.damage, DECK2_LASER.stun, DECK2_LASER.knock, side * dx / normal, side * dy / normal, 'laser_shock');
         laserGrace = 0.75;
         laserFlash = DECK2_LASER.flash;
         const deployed = deployHunter(route);
@@ -595,8 +595,8 @@ window.PortHazards = (function () {
       }
       return best;
     }
-    function startShock(damage, stun, knock, dx, dy) {
-      if (damage > 0) world.hurtPlayer(damage, 'shock');   // the depot grid only throws him off
+    function startShock(damage, stun, knock, dx, dy, cause = 'shock') {
+      if (damage > 0) world.hurtPlayer(damage, cause);   // the depot grid only throws him off
       Object.assign(shock, {t: stun, x: player.x, y: player.y, dx, dy, v: knock * WIRES.knockDrag});
       sfx.wireShock?.();
     }

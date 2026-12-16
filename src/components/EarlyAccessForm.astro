@@ -63,6 +63,10 @@ const {
       type="email"
       inputmode="email"
       autocomplete="email"
+      autocorrect="off"
+      autocapitalize="none"
+      spellcheck="false"
+      enterkeyhint="done"
       required
       placeholder="you@example.com"
       aria-describedby="ea-note ea-status"
@@ -112,6 +116,11 @@ const {
   }
 
   .ea-row:has(.ea-input[aria-invalid="true"]) {
+    border-color: var(--error);
+  }
+
+  /* separate rule: a browser without :user-invalid drops only this one */
+  .ea-row:has(.ea-input:user-invalid) {
     border-color: var(--error);
   }
 
@@ -190,6 +199,10 @@ const {
     }
 
     .ea-input[aria-invalid="true"] {
+      border-color: var(--error);
+    }
+
+    .ea-input:user-invalid {
       border-color: var(--error);
     }
 
@@ -526,7 +539,21 @@ const {
             submitBtn.removeAttribute('aria-busy');
             submitBtn.textContent = originalLabel;
             if (window.S3T_ATTRIBUTION) {
-              window.S3T_ATTRIBUTION.trackEmailSignupSuccess(window.location.pathname);
+              window.S3T_ATTRIBUTION.trackEmailSignupSuccess(window.location.pathname, { source: attributionSource });
+            }
+            if (userGroup) {
+              var groups = [];
+              try {
+                var existing = JSON.parse(window.localStorage.getItem('s3t_signup_v1') || 'null');
+                if (existing && Array.isArray(existing.groups)) groups = existing.groups.slice();
+              } catch (_) {}
+              if (groups.indexOf(userGroup) === -1) groups.push(userGroup);
+              var signupPayload = JSON.stringify({ v: 1, at: new Date().toISOString(), groups: groups });
+              try {
+                window.localStorage.setItem('s3t_signup_v1', signupPayload);
+              } catch (_) {
+                try { window.sessionStorage.setItem('s3t_signup_v1', signupPayload); } catch (_) {}
+              }
             }
             var bridge = buildSupportBridge(itchUrl, patreonUrl, isLive);
             setStatus(

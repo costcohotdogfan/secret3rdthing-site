@@ -11,23 +11,23 @@ export type SignupProvider = 'loops' | 'web3forms' | 'json' | 'form';
  * Flip to `true` once playable builds are uploaded on itch.io.
  * Controls the itch.io button labels only ("Follow on itch.io" vs "Play Level 1 Free").
  *
- * Stays `false` while the only playable build is the email-gated browser playtest
+ * Stays `false` while the only playable build is the browser playtest on this site
  * (`WE3D_PLAYABLE_LIVE` below): itch.io has no build yet, so its buttons must not say "Play".
  */
 export const GAMES_LIVE = false;
 
 /**
- * WOLFEPSTEIN 3D — EARLY RELEASE PLAYTESTER GATE ("No Email, No Play")
+ * WOLFEPSTEIN 3D — FREE BROWSER PLAYTEST (play first, sign up after)
  *
  * `WE3D_PLAYABLE_LIVE` is the single go-live switch for /play/wolfepstein-3d/.
- *   false → the route is a sealed pre-launch page: emails are still collected
- *           (and the browser is pre-cleared), but no game is ever loaded and
- *           no site CTA points at it.
- *   true  → the email gate unlocks the Level 1 browser build, and the home
- *           page, /play/, and /games/wolfepstein-3d/ CTAs point at the route.
+ *   false → the route is a sealed pre-launch page: build-alert sign-up only, no game is
+ *           ever loaded and no site CTA points at it.
+ *   true  → a one-click content advisory (no email) loads the Level 1 browser build, and the
+ *           home page, /play/, and /games/wolfepstein-3d/ CTAs point at the route.
+ *           Email sign-up is offered after play, never required.
  *
  * Go-live order: 1) `node tools/sync_we3d_build.mjs`  2) flip this to `true`
- * 3) `npm run build`  4) commit + push. See HOW-TO-UPDATE.md §1.
+ * 3) `npm run build`  4) commit + push. See HOW-TO-UPDATE.md §1b.
  *
  * Local preview without editing this file:
  *   PUBLIC_WE3D_PLAYABLE_LIVE=true npm run build
@@ -38,25 +38,35 @@ const we3dLiveOverride: string | undefined = import.meta.env.PUBLIC_WE3D_PLAYABL
 export const WE3D_PLAYABLE_LIVE: boolean =
   we3dLiveOverride === 'true' ? true : we3dLiveOverride === 'false' ? false : WE3D_PLAYABLE_LIVE_SWITCH;
 
+/** Label shown on every surface that sells or loads Wolfepstein 3D. */
+export const WE3D_CONTENT_BADGE = 'MATURE · SHOCK SATIRE';
+
 export const WE3D_PLAY = {
-  /** Gated play route (this site). */
+  /** Play route (this site): the canonical wrapper around the raw build. */
   path: '/play/wolfepstein-3d/',
   /** Game entry inside the synced build (tools/sync_we3d_build.mjs → public/play/wolfepstein-3d/game/). */
   gameSrc: '/play/wolfepstein-3d/game/port3d/index.html',
-  /** localStorage key holding the playtester unlock flag. Bump the suffix to re-gate everyone. */
+  /** Guard flag the raw build checks before running (else it bounces to `path`). Not an email gate. */
   unlockKey: 's3t_we3d_playtester_v1',
-  /** Where playtest notes go once unlocked. */
+  /** Remembers that this browser accepted the content advisory. */
+  advisoryKey: 's3t_we3d_advisory_v1',
+  /** Where playtest notes go. */
   notesEmail: 'hello@secret3rdthing.co',
-  ctaLabel: 'Play Level 1 — Playtester Access',
-  ctaLabelShort: 'Play Level 1',
+  /** Loops userGroup for post-play sign-ups. */
+  userGroup: 'Wolfepstein 3D Early Access',
+  /** Loops `source` tag for sign-ups made on the play page. */
+  postPlaySource: 'we3d-post-play',
+  ctaLabel: 'Play Level 1 Free — Zero Email Required',
+  ctaLabelShort: 'Play Level 1 Free',
 } as const;
 
 /**
- * A REASONABLE MAN — EARLY RELEASE PLAYTESTER GATE ("No Email, No Play")
+ * A REASONABLE MAN — FREE BROWSER PLAYTEST (instant play)
  *
  * `ARM_PLAYABLE_LIVE` is the single go-live switch for /play/a-reasonable-man/.
- *   false → the route is a sealed pre-launch page (emails collected, no game loaded).
- *   true  → the email gate unlocks the Acts 1–3 browser build, and site CTAs point at it.
+ *   false → the route is a sealed pre-launch page (build-alert sign-up only, no game loaded).
+ *   true  → the Acts 1–3 browser build loads as soon as the page opens (no email, no click),
+ *           and site CTAs point at it. Email sign-up is offered after play, never required.
  */
 const ARM_PLAYABLE_LIVE_SWITCH = true; // live since 2026-12-13 — set to `false` to re-seal
 
@@ -65,18 +75,69 @@ export const ARM_PLAYABLE_LIVE: boolean =
   armLiveOverride === 'true' ? true : armLiveOverride === 'false' ? false : ARM_PLAYABLE_LIVE_SWITCH;
 
 export const ARM_PLAY = {
-  /** Gated play route (this site). */
+  /** Play route (this site): the canonical wrapper around the raw build. */
   path: '/play/a-reasonable-man/',
   /** Game entry inside the synced build (tools/sync_arm_build.mjs → public/play/a-reasonable-man/game/). */
   gameSrc: '/play/a-reasonable-man/game/index.html',
-  /** localStorage key holding the playtester unlock flag. Bump the suffix to re-gate everyone. */
+  /** Guard flag the raw build checks before running (else it bounces to `path`). Not an email gate. */
   unlockKey: 's3t_arm_playtester_v1',
-  /** Where playtest notes go once unlocked. */
+  /** Where playtest notes go. */
   notesEmail: 'hello@secret3rdthing.co',
   /** Loops userGroup for A Reasonable Man sign-ups. */
   userGroup: 'A Reasonable Man Updates',
-  ctaLabel: 'Play Acts 1–3 — Playtester Access',
-  ctaLabelShort: 'Play Acts 1–3',
+  /** Loops `source` tag for sign-ups made on the play page. */
+  postPlaySource: 'arm-post-play',
+  ctaLabel: 'Play Acts 1–3 Free — Instant Browser Play',
+  ctaLabelShort: 'Play Acts 1–3 Free',
+} as const;
+
+/** Copy for the post-play sign-up bar and dialog (src/components/PostPlayConversion.astro). */
+export const POST_PLAY_COPY = {
+  'wolfepstein-3d': {
+    collapsedLine: 'Level 1 is free. Level 2 is coming.',
+    collapsedButton: 'Get build alerts',
+    signedUpLine: 'You’re on the build list. Want builds before everyone else?',
+    kicker: 'Free build · Level 1',
+    title: 'Get Level 2 the day it’s playable.',
+    lead: 'One email when a new build drops, plus soundtrack samples from the game. Nothing else.',
+    buttonLabel: 'Send me build alerts',
+    note: 'No spam. One-click unsubscribe. Playing never needs an email.',
+    milestones: {
+      'save:checkpoint': { kicker: 'Progress saved', title: 'Save bag packed. Want Level 2 in your inbox?' },
+      'doom:clear': { kicker: 'Doom Room cleared', title: 'That was one room. Level 2 has a whole guest wing.' },
+      'boss:part1_won': { kicker: 'Boss stage 1 down', title: 'Grenade tennis: won. Want Level 2 when it lands?' },
+      'boss:part2_won': { kicker: 'Chopper down', title: 'The chopper is down. Level 2 is in development.' },
+      'boss:part3_won': { kicker: 'Level 1 cleared', title: 'Level 1 cleared. The list isn’t finished.' },
+    },
+    dialogTitle: 'Get build alerts & OST samples',
+    dialogLead:
+      'Level 1 is free and stays free. Leave an email and we’ll send Level 2 the day it’s playable, plus soundtrack samples from the build.',
+    successTitle: 'You’re on the list.',
+    successBody: 'The next build lands in your inbox.',
+    alreadyBody: 'You were already on the list. Nothing else to do.',
+  },
+  'a-reasonable-man': {
+    collapsedLine: 'Acts 1–3 are free. More acts are pending review.',
+    collapsedButton: 'Get build alerts',
+    signedUpLine: 'You’re on the build list. Want new acts before everyone else?',
+    kicker: 'Free build · Acts 1–3',
+    title: 'Get the next act the day it clears review.',
+    lead: 'One email when a new act or build drops, plus soundtrack samples. Nothing else.',
+    buttonLabel: 'Send me build alerts',
+    note: 'No spam. One-click unsubscribe. Playing never needs an email.',
+    milestones: {
+      'act1:complete': { kicker: 'Act 1 filed', title: 'Permit approved. Pending further review.' },
+      'act2:arrive': { kicker: 'Now entering Bay 2', title: 'You got the stamp. Most people don’t.' },
+      'act2:complete': { kicker: 'Bay 2 signed off', title: 'Garage build complete. Main Street awaits.' },
+      'act3:arrive': { kicker: 'Main Street', title: 'You made it to Act 3. File for build alerts?' },
+    },
+    dialogTitle: 'Get build alerts & OST samples',
+    dialogLead:
+      'Acts 1–3 are free to play. Leave an email and we’ll tell you when the next act is playable, plus soundtrack samples from Alder Bend.',
+    successTitle: 'You’re on the list.',
+    successBody: 'The next act lands in your inbox.',
+    alreadyBody: 'You were already on the list. Nothing else to do.',
+  },
 } as const;
 
 export const STUDIO = {
@@ -163,6 +224,9 @@ export const SIGNUP: {
 
 export interface StudioGame {
   slug: string;
+  /** `showcase` = studio band; `mature` = fenced off under its own label. */
+  zone: 'showcase' | 'mature';
+  rating?: string;
   badge: string;
   title: string;
   pagePath: string;
@@ -177,31 +241,13 @@ export interface StudioGame {
 
 export const STUDIO_SLATE: StudioGame[] = [
   {
-    slug: 'wolfepstein-3d',
-    badge: WE3D_PLAYABLE_LIVE ? 'LEVEL 1 PLAYTEST · PLAYABLE IN BROWSER' : 'LEVEL 1 VERTICAL SLICE',
-    title: 'Wolfepstein 3D',
-    pagePath: '/games/wolfepstein-3d/',
-    playableUrl: WE3D_PLAYABLE_LIVE ? WE3D_PLAY.path : '',
-    playableLabel: `${WE3D_PLAY.ctaLabelShort} — playtester access →`,
-    actionLabel: 'Full game page & screenshots →',
-    imageUrl: '/media/w3d-epk-01-drop.jpg',
-    imageAlt: 'Wolfepstein 3D HALO parachute descent over Little St. Nick island',
-    description:
-      'Retro 3D stealth-action and boomer-shooter satire. HALO-drop onto Little St. Nick, sneak in a gift box with a silenced .22, breach first-person Doom Rooms with a Candy-Cane Shotgun, and face multi-stage yacht bosses.',
-    keywords: [
-      'retro 3D stealth game',
-      'indie boomer shooter',
-      'stealth action browser game',
-      'pay what you can indie game',
-    ],
-  },
-  {
     slug: 'a-reasonable-man',
-    badge: ARM_PLAYABLE_LIVE ? 'EARLY PLAYTEST · ACTS 1–3 IN BROWSER' : 'ACT 1 PROTOTYPE · COMING SOON',
+    zone: 'showcase',
+    badge: ARM_PLAYABLE_LIVE ? 'ACTS 1–3 · FREE IN BROWSER' : 'ACT 1 PROTOTYPE · COMING SOON',
     title: 'A Reasonable Man',
     pagePath: '/games/a-reasonable-man/',
     playableUrl: ARM_PLAYABLE_LIVE ? ARM_PLAY.path : '',
-    playableLabel: ARM_PLAYABLE_LIVE ? `${ARM_PLAY.ctaLabelShort} — playtester access →` : '',
+    playableLabel: ARM_PLAYABLE_LIVE ? `${ARM_PLAY.ctaLabelShort} in browser →` : '',
     actionLabel: ARM_PLAYABLE_LIVE ? 'Full game page & overview →' : 'Preview & drop alerts →',
     imageUrl: '/media/reasonable-man-preview.png',
     imageAlt: 'A Reasonable Man Alder Bend municipal parcel map, Public Records counter, and CalcPro 98 spreadsheet',
@@ -216,6 +262,7 @@ export const STUDIO_SLATE: StudioGame[] = [
   },
   {
     slug: 'smoove-off',
+    zone: 'showcase',
     badge: 'PLAYABLE NOW · FREE IN BROWSER',
     title: 'SMOOVE OFF: Rhythm Sniper',
     pagePath: '/smoove-off/',
@@ -230,6 +277,27 @@ export const STUDIO_SLATE: StudioGame[] = [
       'browser rhythm game',
       'bluegrass arcade game',
       'free browser game',
+    ],
+  },
+  {
+    slug: 'wolfepstein-3d',
+    zone: 'mature',
+    rating: WE3D_CONTENT_BADGE,
+    badge: WE3D_PLAYABLE_LIVE ? 'LEVEL 1 · FREE IN BROWSER' : 'LEVEL 1 VERTICAL SLICE',
+    title: 'Wolfepstein 3D',
+    pagePath: '/games/wolfepstein-3d/',
+    playableUrl: WE3D_PLAYABLE_LIVE ? WE3D_PLAY.path : '',
+    playableLabel: `${WE3D_PLAY.ctaLabelShort} in browser →`,
+    actionLabel: 'Full game page & screenshots →',
+    imageUrl: '/media/w3d-epk-01-drop.jpg',
+    imageAlt: 'Wolfepstein 3D HALO parachute descent over Little St. Nick island',
+    description:
+      'Retro 3D stealth-action and boomer-shooter satire. HALO-drop onto Little St. Nick, sneak in a gift box with a silenced .22, breach first-person Doom Rooms with a Candy-Cane Shotgun, and face multi-stage yacht bosses.',
+    keywords: [
+      'retro 3D stealth game',
+      'indie boomer shooter',
+      'stealth action browser game',
+      'pay what you can indie game',
     ],
   },
 ];
@@ -289,14 +357,14 @@ export const WOLFEPSTEIN_FAQ: GameFaqItem[] = [
   {
     question: 'How much does Wolfepstein 3D cost?',
     answer: WE3D_PLAYABLE_LIVE
-      ? 'Level 1 (The Pier & the Yacht) is free to play right now as an early-release browser playtest at secret3rdthing.co/play/wolfepstein-3d/. The only price is your email: sign up for playtester access and Level 1 unlocks instantly. No email, no play. Ongoing Levels 2–4 work-in-progress builds are shared early through the Secret 3rd Thing Patreon Studio Pass.'
+      ? 'Level 1 (The Pier & the Yacht) is free to play right now in your browser at secret3rdthing.co/play/wolfepstein-3d/. No sign-up, no email. Work-in-progress builds of Levels 2–4 go to Secret 3rd Thing Patreon Studio Pass members first.'
       : 'Level 1 (The Pier & the Yacht) is launching on itch.io, with ongoing Levels 2–4 work-in-progress builds shared early through the Secret 3rd Thing Patreon Studio Pass.',
     ...(WE3D_PLAYABLE_LIVE ? { link: { href: WE3D_PLAY.path, label: `${WE3D_PLAY.ctaLabel} →` } } : {}),
   },
   {
     question: 'Can I play Wolfepstein 3D in a web browser or on PC?',
     answer: WE3D_PLAYABLE_LIVE
-      ? 'Yes. Level 1 is live in your browser now at secret3rdthing.co/play/wolfepstein-3d/, behind the early-release playtester email sign-up. It runs in modern desktop browsers on PC with full Mouse + Keyboard or auto-detected Gamepad support, plus live 3D toon vs. pixel-sprite switches (K / G).'
+      ? 'Yes. Level 1 runs free in your browser at secret3rdthing.co/play/wolfepstein-3d/, with no account or email needed. It is built for modern desktop browsers on PC with Mouse + Keyboard or auto-detected Gamepad support, plus live 3D toon vs. pixel-sprite switches (K / G). It is mature shock satire, so a short content advisory shows before your first run.'
       : 'Yes. Level 1 runs in modern desktop browsers and desktop builds with full Mouse + Keyboard or auto-detected Gamepad support, plus live 3D toon vs. pixel-sprite switches (K / G).',
   },
   {
@@ -310,7 +378,7 @@ export const REASONABLE_MAN_FAQ: GameFaqItem[] = [
   {
     question: 'When can I play A Reasonable Man in my browser?',
     answer: ARM_PLAYABLE_LIVE
-      ? 'Acts 1–3 are live right now as an early-release browser playtest at secret3rdthing.co/play/a-reasonable-man/. Sign up with your email for playtester access and the build unlocks immediately — no email, no play.'
+      ? 'Right now. Acts 1–3 are free to play in your browser at secret3rdthing.co/play/a-reasonable-man/. No sign-up and no email: the build loads the moment you open the page.'
       : 'The Act 1 browser prototype is built and dropping shortly. Join the build alert list on this page or follow us on itch.io to play right when it goes live.',
     ...(ARM_PLAYABLE_LIVE ? { link: { href: ARM_PLAY.path, label: `${ARM_PLAY.ctaLabel} →` } } : {}),
   },
@@ -330,6 +398,10 @@ export const REASONABLE_MAN_FAQ: GameFaqItem[] = [
 export interface PatreonTier {
   name: string;
   price: string;
+  /** Dollar amount, used as the `tier` tag on membership_click. */
+  tierNum: '5' | '10' | '25';
+  /** One-line version for the post-play bar and dialog. */
+  short: string;
   highlight?: boolean;
   perks: string[];
 }
@@ -338,29 +410,36 @@ export const PATREON_TIERS: PatreonTier[] = [
   {
     name: 'Early Access Operative',
     price: '$5 / mo',
+    tierNum: '5',
+    short: 'Work-in-progress builds first + devlogs',
     perks: [
-      'Early access to work-in-progress builds for Wolfepstein 3D (Levels 1–4) & A Reasonable Man',
-      'Direct studio devlogs & balance updates',
+      'Early access to work-in-progress builds across the studio slate (Wolfepstein 3D Levels 2–4, new A Reasonable Man acts)',
+      'Studio devlogs & balance notes from the two people making the games',
       'Supporter polls on upcoming features',
     ],
   },
   {
     name: 'Verified Naughty List',
     price: '$10 / mo',
+    tierNum: '10',
+    short: '+ codename in the credits & supporter pack',
     highlight: true,
     perks: [
       'Everything in Operative, plus:',
-      'Your chosen codename inside Wolfepstein 3D’s Naughty List & Credits',
-      'Digital Supporter Pack (4K art, soundtrack cuts, lore dossier)',
+      'Your codename in Wolfepstein 3D’s Naughty List credits (studio-approved)',
+      'Digital Supporter Pack: 4K art, soundtrack cuts & lore dossiers',
     ],
   },
   {
     name: 'Executive Producer',
     price: '$25 / mo',
+    tierNum: '25',
+    short: '+ EP credit roll, group playtests & Studio Vault',
     perks: [
       'Everything in Naughty List, plus:',
-      'Custom redacted Evidence Locker item or Elfcom callout cameo',
-      'Producer credit across all studio releases',
+      'Executive Producer credit roll across all studio releases',
+      'Scheduled group playtests with the studio',
+      'Studio Vault: behind-the-scenes archive of builds, art & cut material',
     ],
   },
 ];

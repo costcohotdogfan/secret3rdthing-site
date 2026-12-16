@@ -1,6 +1,6 @@
 User-agent: *
 Allow: /
-# Raw playtest builds: reached only through the email gates at /play/wolfepstein-3d/ and /play/a-reasonable-man/
+# Raw playtest builds: played through /play/wolfepstein-3d/ and /play/a-reasonable-man/ (direct links bounce there)
 Disallow: /play/wolfepstein-3d/game/
 Disallow: /play/a-reasonable-man/game/
 

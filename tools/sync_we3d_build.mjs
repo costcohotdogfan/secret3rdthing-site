@@ -9,7 +9,7 @@
  * Options
  *   --src <dir>      Build to ship. Default: $WE3D_DIST, else ../wolf-epstein-3d/dist beside this repo.
  *   --dest <dir>     Where it lands. Default: public/play/wolfepstein-3d/game.
- *   --no-guard       Do not add the playtester-gate guard to the copied HTML entry pages.
+ *   --no-guard       Do not add the canonical play-wrapper guard to the copied HTML entry pages.
  *   --allow-stale    Ship even if the build is older than the game source next to it.
  *   --force          Replace a non-empty --dest that this tool did not create.
  *   --top <n>        How many of the largest files to list (default 12).
@@ -230,7 +230,7 @@ function htmlReferences(htmlRel, html) {
   return refs;
 }
 
-/** unlockKey + gate path, read from src/data/launch.ts so the guard always matches the gate page. */
+/** unlockKey + wrapper path, read from src/data/launch.ts so the guard always matches the play page. */
 function readGateConfig() {
   const fallback = { unlockKey: 's3t_we3d_playtester_v1', gatePath: '/play/wolfepstein-3d/', gameSrc: '', found: false };
   let text;
@@ -250,9 +250,9 @@ function readGateConfig() {
 }
 
 /**
- * Inline guard for the copied HTML entry pages. Someone who opens the raw build URL without
- * the playtester flag is sent to the gate. Storage that cannot be read at all is let through:
- * the gate page itself falls back to an in-memory unlock in that case.
+ * Canonical play-wrapper guard for the copied HTML entry pages. Someone who opens the raw build
+ * URL directly is sent to the play page, which sets the flag (no email needed) and frames the
+ * build. Storage that cannot be read at all is let through.
  */
 function guardSnippet({ unlockKey, gatePath }) {
   const js =
@@ -260,7 +260,7 @@ function guardSnippet({ unlockKey, gatePath }) {
     `["localStorage","sessionStorage"].forEach(function(n){try{var s=window[n],d=JSON.parse(s.getItem(k)||"null");` +
     `readable=true;if(d&&d.v===1)pass=true}catch(e){}});if(pass||!readable)return;` +
     `try{window.stop()}catch(e){}try{window.top.location.replace(g)}catch(e){window.location.replace(g)}})();`;
-  return `<script ${GUARD_ATTR}>/* Secret 3rd Thing playtester gate (tools/sync_we3d_build.mjs) */${js}</script>`;
+  return `<script ${GUARD_ATTR}>/* Secret 3rd Thing canonical play-wrapper guard (tools/sync_we3d_build.mjs) */${js}</script>`;
 }
 
 function injectGuard(html, snippet) {
@@ -534,7 +534,7 @@ function sync(opts, report, gate) {
     throw new Error(`Copy verification failed for ${mismatched.length} file(s), e.g. ${mismatched.slice(0, 5).join(', ')}`);
   }
 
-  /* the gate guard goes into the copies only */
+  /* the canonical play-wrapper guard goes into the copies only */
   const guarded = [];
   if (opts.guard) {
     const snippet = guardSnippet(gate);
@@ -557,7 +557,9 @@ function sync(opts, report, gate) {
     builtAt: report.builtAt,
     sourceCommit: report.source?.commit ?? null,
     sourceUncommittedFiles: report.source?.uncommittedFiles ?? null,
-    gateGuard: opts.guard ? { unlockKey: gate.unlockKey, gatePath: gate.gatePath, pages: guarded } : null,
+    wrapperGuard: opts.guard
+      ? { kind: 'canonical play-wrapper guard', unlockKey: gate.unlockKey, wrapperPath: gate.gatePath, pages: guarded }
+      : null,
   };
   fs.writeFileSync(path.join(incoming, MARKER_FILE), `${JSON.stringify(marker, null, 2)}\n`);
 
@@ -681,7 +683,7 @@ function main() {
     console.log(`\nSynced ${fmtInt(report.fileCount)} files (${fmtMB(report.totalBytes)}) and verified every byte.`);
     console.log(`  -> ${opts.dest}`);
     if (opts.guard) {
-      console.log(`Gate guard added to: ${outcome.guarded.join(', ') || '(already present)'} (key ${gate.unlockKey}, gate ${gate.gatePath})`);
+      console.log(`Canonical play-wrapper guard added to: ${outcome.guarded.join(', ') || '(already present)'} (key ${gate.unlockKey}, wrapper ${gate.gatePath})`);
     }
     if (path.resolve(opts.dest) === path.resolve(DEFAULT_DEST)) {
       const expected = gate.gameSrc ? path.join(REPO_ROOT, 'public', gate.gameSrc) : null;

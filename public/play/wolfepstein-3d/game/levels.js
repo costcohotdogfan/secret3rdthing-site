@@ -407,10 +407,9 @@
         enters: [75, 13], walk: [[73, 13], [71, 12], [71, 9], [71, 7], [72, 6]], mark: [70, 6], test: [71, 6], tray: [67, 6],   // walk: his way in, watched from overhead, right up to the shrine; mark: where Santa stands to watch
         boss: { name: 'THE DOCK MANAGER', hp: 420, look: 'dock_manager', stages: 7 },
       }],
-      // Luke, 2026-11-16: once all five desks in the Records Office are searched (the four clue files taken and
-      // the sigil desk looked at), the flag records_searched is set (port3d/level.js `combos`), and the cutscene
-      // in the slot beat-records_searched plays once (port3d/videos.js), then play carries on.
-      combos: [{ sets: 'records_searched', evidence: ['records_file_lights', 'records_file_depot', 'records_file_gangplank', 'records_file_yachtmaster'], triggers: ['t_moloch_sigil'] }],
+      // Luke, 2026-11-16 (updated 2026-12-14): once all four desks in the Records Office are searched,
+      // the flag records_searched is set (port3d/level.js `combos`), and beat-records_searched plays before records_ambush.
+      combos: [{ sets: 'records_searched', evidence: ['records_file_lights', 'records_file_depot', 'records_file_gangplank', 'records_file_yachtmaster'] }],
       // Finale (GAME_SPEC decision 13): NICE until this trigger, NAUGHTY from the end of its cutscene until the flag.
       finale: { trigger: 't_sun_deck', until: 'boss_down' },
       // The Yachtmaster: asleep until cutscene 02, bottles, then at half health he runs to the

@@ -9,6 +9,7 @@ import {
   REASONABLE_MAN_FAQ,
   SIGNUP,
   STUDIO,
+  WE3D_CONTENT_BADGE,
 } from '../../../data/launch';
 
 const itchUrl = LINKS.itchUrl.trim();
@@ -40,7 +41,7 @@ const gameSchema = {
     priceCurrency: 'USD',
     ...(ARM_PLAYABLE_LIVE
       ? {
-          description: 'Free Acts 1–3 browser playtest with early-release playtester email sign-up',
+          description: 'Free Acts 1–3 browser playtest — no sign-up required',
           url: `${STUDIO.url}${ARM_PLAY.path}`,
         }
       : {
@@ -183,7 +184,7 @@ const breadcrumbSchema = {
           <EarlyAccessForm
             label={SIGNUP.label}
             buttonLabel={SIGNUP.buttonLabel}
-            note="Updates on A Reasonable Man and Wolfepstein 3D browser builds."
+            note="Build drops and new acts for A Reasonable Man. No spam."
             provider={SIGNUP.provider}
             endpoint={SIGNUP.endpoint}
             web3formsKey={SIGNUP.web3formsKey}
@@ -214,14 +215,14 @@ const breadcrumbSchema = {
         </div>
       </section>
 
-      <section class="band crosslink" aria-label="Also from Secret 3rd Thing">
+      <section class="band crosslink crosslink--mature" aria-label="Separate mature title from Secret 3rd Thing">
         <div>
-          <p class="eyebrow">Flagship Release · Secret 3rd Thing</p>
-          <h2>Explore Wolfepstein 3D (Level 1 Vertical Slice)</h2>
-          <p>Our retro 3D stealth-action satire — sneak past guards in a gift box before fighting a superyacht boss in first person.</p>
+          <p class="rating-badge">{WE3D_CONTENT_BADGE}</p>
+          <h2 class="mature-title">Separate label: Wolfepstein 3D</h2>
+          <p>A retro 3D stealth-action shock satire for adults (17+). It is not part of A Reasonable Man.</p>
         </div>
-        <a href="/games/wolfepstein-3d/" class="cta-primary">
-          Check Out Wolfepstein 3D →
+        <a href="/games/wolfepstein-3d/" class="cta-secondary">
+          See Wolfepstein 3D (17+) →
         </a>
       </section>
     </main>
@@ -357,7 +358,8 @@ const breadcrumbSchema = {
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
-    white-space: nowrap;
+    padding-block: 8px;
+    text-align: center;
     box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.28);
   }
 
@@ -508,6 +510,17 @@ const breadcrumbSchema = {
     color: var(--accent);
     font-size: 14px;
     font-weight: 600;
+  }
+
+  .crosslink--mature {
+    margin-top: 12px;
+    padding: 20px;
+    border: 1px solid var(--error);
+    border-radius: var(--radius);
+  }
+
+  .crosslink--mature .mature-title {
+    margin-top: 10px;
   }
 
   .crosslink {

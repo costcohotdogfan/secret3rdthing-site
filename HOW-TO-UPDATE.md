@@ -17,44 +17,52 @@ Right now `LINKS` points to your verified creator hubs (`https://secret3rdthing.
 
 ---
 
-## 1b. Wolfepstein 3D Browser Playtest — Email Gate Go-Live ("No Email, No Play")
+## 1b. Wolfepstein 3D Browser Playtest — Instant Play, Sign-Up After
 
 **Status: LIVE since 2026-12-12** (`WE3D_PLAYABLE_LIVE_SWITCH = true`). To ship a newer build, repeat steps 1, 2, 4 and 5. To re-seal, set the switch back to `false`, commit, push.
 
-`/play/wolfepstein-3d/` is the gated Level 1 playtest. It ships **sealed** until you flip one switch: while sealed, the page still collects playtester emails (and pre-clears that browser), but it never loads a game and no site button points at it.
+**What a player sees** at `/play/wolfepstein-3d/`:
 
-Go live, in this order:
+- First visit: a one-click Content & Satire Advisory (mature shock satire). No email. "Play Level 1 Free" loads the game and saves `s3t_we3d_advisory_v1`.
+- Later visits: the game loads straight away. "Show advisory" in the toolbar brings the card back.
+- Sign-up is offered after play: the bar under the game expands on a save or a milestone, the dialog opens on the Level 1 finale (after 90 s of play, once per session, not for 7 days after it is closed), and the toolbar button opens it any time. Code: `src/components/PostPlayConversion.astro`; copy: `POST_PLAY_COPY` in `src/data/launch.ts`.
+- While sealed (switch `false`) the page only offers build alerts, never loads the game, and no site button points at it.
+
+**Guard flag.** The sync tool adds a canonical play-wrapper guard to the raw build's HTML: opened directly, it sends the visitor to `/play/wolfepstein-3d/`. The play page writes the flag (`s3t_we3d_playtester_v1`) itself before loading the game. It is not an email gate and not copy protection. An existing flag is never overwritten: one with no `via` field marks someone who signed up before instant play, so they are not asked again.
+
+Go live or ship a build, in this order:
 
 1. **Audit the build** (reads `../wolf-epstein-3d/dist`, writes nothing):
    `npm run we3d:check`
    It must end with `RESULT: FITS GITHUB PAGES`. It fails if any file is at or over 100 MB, if the site would pass GitHub Pages' 1 GB, if `port3d/index.html` is missing, or if `dist/` is older than the game source (rebuild with `python tools/build_release.py` in the game repo).
 2. **Sync it in:** `npm run we3d:sync`
-   Copies the build to `public/play/wolfepstein-3d/game/`, verifies every byte, and adds a small guard to the copied `index.html` pages so a direct link to the raw build bounces to the gate. Your game repo is only read.
+   Copies the build to `public/play/wolfepstein-3d/game/`, verifies every byte, and adds the guard to the copied `index.html` pages. Your game repo is only read.
 3. **Flip the switch** in `src/data/launch.ts`: `const WE3D_PLAYABLE_LIVE_SWITCH = true;`
-   This opens the gate and turns on the "Play Level 1" buttons on the home page, `/games/wolfepstein-3d/`, and `/play/`.
-4. **Prove it locally:** `npm run build`, then `npm run preview` in one terminal and `npm run we3d:verify -- --base http://localhost:4321` in another. Loops is mocked in that test, so no test address reaches your list.
+   This turns on the advisory + game and the "Play Level 1" buttons on the home page, `/games/wolfepstein-3d/`, and `/play/`.
+4. **Prove it locally:** `npm run build`, then `npm run preview` in one terminal and `npm run we3d:verify -- --base http://localhost:4321` in another. Loops is mocked in that test, so no test address reaches your list. The verifier expects the 42-cutscene build.
 5. Commit (`public/play/wolfepstein-3d/game/` included) and push `main`.
 
 Notes:
 
 - Preview the live state without editing the file: `PUBLIC_WE3D_PLAYABLE_LIVE=true npm run build`.
-- Sign-ups go to the same Loops form as the build-alert box (`SIGNUP.endpoint`, group `Wolfepstein 3D Early Access`) with `source` = `secret3rdthing.co|we3d-play-gate`.
-- The unlock is a browser flag (`s3t_we3d_playtester_v1` in localStorage), not an account. It is a sign-up gate, not copy protection. Rename the key in `WE3D_PLAY.unlockKey` and re-sync to make everyone sign up again.
+- Sign-ups go to the Loops form in `SIGNUP.endpoint`, group `Wolfepstein 3D Early Access`, with `source` = `secret3rdthing.co|we3d-post-play` (`we3d-prelaunch` while sealed).
 - Every re-sync of changed media adds its full size to the git history for good. The audit prints how much room is left.
 
 ---
 
-## 1c. A Reasonable Man Browser Playtest — Email Gate (`ARM_PLAYABLE_LIVE_SWITCH`)
+## 1c. A Reasonable Man Browser Playtest — Instant Play (`ARM_PLAYABLE_LIVE_SWITCH`)
 
 **Status: LIVE** (`ARM_PLAYABLE_LIVE_SWITCH = true` in `src/data/launch.ts`).
 
-`/play/a-reasonable-man/` is the gated Acts 1–3 playtest (`s3t_arm_playtester_v1`, Loops userGroup `A Reasonable Man Updates`, source `secret3rdthing.co|arm-play-gate`).
+`/play/a-reasonable-man/` loads Acts 1–3 as soon as the page opens: no email, no click. The page writes the guard flag (`s3t_arm_playtester_v1`) before it mounts the game, and the raw build's three entry pages send direct visitors back to the play page.
+
+Sign-up is offered after play: the bar expands when an act is filed, the dialog can open on reaching Act 2 or Act 3 (same 90 s / once-per-session / 7-day rules as above). Loops userGroup `A Reasonable Man Updates`, source `secret3rdthing.co|arm-post-play` (`arm-prelaunch` while sealed).
 
 To ship a newer build:
 
 1. Build in the game repo (`node tools/package_web.mjs`).
 2. `npm run arm:check` → must exit 0 with `RESULT: FITS GITHUB PAGES` and all `assets/` cleared `commercial_ok: true`.
-3. `npm run arm:sync` → mirrors `../a-reasonable-man/dist` into `public/play/a-reasonable-man/game/`, byte-verifies every file, and injects the bounce guard into `index.html`, `act2.html`, and `drive/dist/index.html`.
+3. `npm run arm:sync` → mirrors `../a-reasonable-man/dist` into `public/play/a-reasonable-man/game/`, byte-verifies every file, and injects the guard into `index.html`, `act2.html`, and `drive/dist/index.html`.
 4. `npm run build`, preview locally, and run `npm run arm:verify -- --base http://localhost:4321` (Loops is mocked).
 5. Commit and push `main`.
 

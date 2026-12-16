@@ -119,7 +119,8 @@ window.PortDeath = (function () {
   function create(THREE, scene, opts) {
     const {player, santa, sfx, def, getMode} = opts;
     let stage = null, t = 0, info = null, line = '', bag = null, stand = null, cpBag = null, tempBag = null, bornFrom = null;
-    let unzoom = 0;
+    let unzoom = 0, restartPending = false;
+    const inYachtPos = (x, y) => x >= 121 || (x >= 5 && x <= 46 && y >= 5 && y <= 25);
     let cut = null;   // task 185: the cutscene staging this half (deaths.js), or null
     const direct = (half, detail) => {
       if (cut) { cut.end(); cut = null; }
@@ -147,14 +148,23 @@ window.PortDeath = (function () {
       return l ? l[1] : '';
     }
 
-    // index.html: health just hit zero. cause: 'shot' | 'melee' | 'bite' | 'barrel' | 'hit' | 'finale' | 'wrong_kill' | 'blast'.
+    // index.html: health just hit zero. cause: 'shot' | 'melee' | 'bite' | 'barrel' | 'hit' | 'finale' | 'wrong_kill' | 'blast' | 'shock' | 'laser_shock' | 'boss_harpoon' | 'boss_grenade' | 'boss_chopper'.
     function begin(cause, by, canRebirth) {
       if (stage) return;
       const cp = opts.checkpoint();
+      const P3 = window.Port3D || {};
+      restartPending = false;
       stage = 'dying'; t = 0; line = dyingLine();
       info = {cause, by: by ? by.id : null, guard: by || null, guardType: by ? by.type : null, x: player.x, y: player.y, angle: player.angle,
         floor: def.id, mode: getMode(), phase: Stealth.phase, bagId: cp ? cp.bagId : null, rebirth: !!(cp && canRebirth), line,
         restart: !!(cp && canRebirth && opts.restart && opts.restart()),
+        wasAlert: Stealth.phase === 'alert',
+        dark: !!(opts.dark && opts.dark()),
+        inYacht: inYachtPos(player.x, player.y),
+        doomId: (P3.doom && P3.doom.roomId) || null,
+        galleyFighting: !!(P3.galleyChef && P3.galleyChef.active && P3.galleyChef.state === 'fight'),
+        wavesStage: (P3.waves && !(P3.boss && P3.boss.fighting) && getMode() === 'finale' && !(P3.doom && P3.doom.active)) ? P3.waves.stage : -1,
+        bossFighting: !!(P3.boss && P3.boss.fighting),
         duration: DEATH.end, timeline: {...DEATH}, skip};
       if (direct('death', info)) { info.scene = cut.id; info.duration = cut.duration; info.line = line = cut.line || line; }
       (sfx.santadown || sfx.thunk)();
@@ -162,12 +172,35 @@ window.PortDeath = (function () {
     }
 
     function toRebirth() {
+      const preMeta = {
+        wasAlert: !!(info && info.wasAlert),
+        wasDark: !!(info && info.dark),
+        wasInYacht: !!(info && info.inYacht) || inYachtPos(player.x, player.y),
+        wasBoss: !!(info && (info.bossFighting || info.restart)),
+        wasWavesStage: info && typeof info.wavesStage === 'number' ? info.wavesStage : -1,
+      };
       const cp = info.rebirth ? opts.rebirth() : null;   // sack.restore: the floor, the guards, his kit, health; play.respawn runs inside it
       if (cut) { cut.end(); cut = null; }
       resetPose();
       if (!cp) { stage = null; emit('santa:gameover', {cause: info.cause, by: info.by}); opts.gameOver(); return; }
-      if (info.restart) { stage = null; emit('santa:reborn', {x: player.x, y: player.y, restart: true, grace: opts.grace ? opts.grace() : null}); return; }   // the boss part again, no bag
-      stage = 'rebirth'; t = 0; bornFrom = cp.bagId;
+      const bornMeta = {
+        ...preMeta,
+        wasRespawnDark: !!(opts.dark && opts.dark()),
+      };
+      if (info.restart) {
+        const restartBorn = {
+          bagId: cp.bagId, x: player.x, y: player.y, cause: info.cause, floor: def.id, mode: getMode(),
+          ...bornMeta, restart: true, duration: REBIRTH.end, timeline: {...REBIRTH}, skip,
+        };
+        if (window.PortVideos && PortVideos.willPlayRebirth && PortVideos.willPlayRebirth(restartBorn)) {
+          bag = null; stand = null;
+          stage = 'rebirth'; t = 0; bornFrom = cp.bagId; restartPending = true;
+          emit('santa:rebirth', restartBorn);
+          return;
+        }
+        stage = null; emit('santa:reborn', {x: player.x, y: player.y, restart: true, grace: opts.grace ? opts.grace() : null}); return;
+      }   // the boss part again, no bag
+      stage = 'rebirth'; t = 0; bornFrom = cp.bagId; restartPending = false;
       stand = {x: cp.levelState.x, y: cp.levelState.y};
       const placed = (def.saveBags || []).find(b => b.id === cp.bagId);
       bag = placed ? {x: placed.x + .5, y: placed.y + .5} : {x: stand.x, y: stand.y - REBIRTH.bag};
@@ -179,12 +212,20 @@ window.PortDeath = (function () {
       glow.visible = true; glow.position.set(bag.x, .9, bag.y);
       (sfx.rebirth || sfx.checkpoint)();
       const born = {bagId: cp.bagId, placed: !!placed, bag: {...bag}, x: stand.x, y: stand.y, cause: info.cause, floor: def.id, mode: getMode(),
-        duration: REBIRTH.end, timeline: {...REBIRTH}, skip};
+        ...bornMeta, duration: REBIRTH.end, timeline: {...REBIRTH}, skip};
       if (direct('rebirth', {...born, mesh: cpBag || tempBag, glow})) { born.scene = cut.id; born.duration = cut.duration; }
       emit('santa:rebirth', born);
     }
 
     function finish() {
+      if (restartPending) {
+        restartPending = false;
+        if (cut) { cut.end(); cut = null; }
+        stage = null; resetPose();
+        glow.visible = false; glow.material.opacity = 0;
+        emit('santa:reborn', {x: player.x, y: player.y, restart: true, grace: opts.grace ? opts.grace() : null});
+        return;
+      }
       if (cut) { cut.end(); cut = null; }
       stage = null; resetPose();
       glow.visible = false; glow.material.opacity = 0;
@@ -208,9 +249,9 @@ window.PortDeath = (function () {
     // a player cutting the death short pressed again (or kept mashing through a death video and the CONTINUE? card,
     // where A is Space too) and cut the rebirth off before it had begun. The rebirth now plays REBIRTH_LOCK s, out of
     // the chimney and onto his feet, before a skip counts; the death half skips at once, as before.
-    function skip() {
+    function skip(force) {
       if (!stage) return;
-      if (stage === 'rebirth' && t < Math.min(REBIRTH_LOCK, endOf() - .2)) return;
+      if (!force && stage === 'rebirth' && t < Math.min(REBIRTH_LOCK, endOf() - .2)) return;
       t = endOf();
     }
 
@@ -238,7 +279,7 @@ window.PortDeath = (function () {
         santa.scale.set(1, 1 - .3 * kneel * (1 - fall), 1);
         santa.rotation.x = -Math.PI / 2 * fall;   // onto his back
         santa.position.y = .2 * fall;
-      } else if (stage === 'rebirth') {
+      } else if (stage === 'rebirth' && bag) {
         const k = ease(span(t, REBIRTH.climb[0], REBIRTH.climb[1])), b = span(t, REBIRTH.bulge[0], REBIRTH.bulge[1]);
         santa.visible = santa.visible && t >= REBIRTH.climb[0];
         santa.position.set(bag.x + (stand.x - bag.x) * k, .35 * Math.sin(Math.PI * k), bag.y + (stand.y - bag.y) * k);

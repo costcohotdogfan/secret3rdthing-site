@@ -703,7 +703,7 @@ window.PortBoss = (function () {
       const broke = [];
       if (h < 3.2) {
         if (dist(player.x, player.y, x, y) < blast) {
-          hurtSanta(offBalance ? R.damage * BAT.damage : R.damage);
+          hurtSanta(offBalance ? R.damage * BAT.damage : R.damage, src === 'rocket' ? 'boss_chopper' : 'boss_grenade');
           if (offBalance && !player.dodging) {
             const a = dist(player.x, player.y, x, y) > .05 ? Math.atan2(player.y - y, player.x - x) : player.angle + Math.PI;
             const dx = Math.cos(a) * BAT.knockback / 6, dy = Math.sin(a) * BAT.knockback / 6;
@@ -767,7 +767,7 @@ window.PortBoss = (function () {
         s.x += Math.cos(s.a) * Math.min(step, free); s.y += Math.sin(s.a) * Math.min(step, free);
         s.life -= dt;
         if (free < step || s.life <= 0) s.dead = true;
-        else if (dist(player.x, player.y, s.x, s.y) < HARPOON.radius) { s.dead = true; hurtSanta(s.damage || HARPOON.damage); }
+        else if (dist(player.x, player.y, s.x, s.y) < HARPOON.radius) { s.dead = true; hurtSanta(s.damage || HARPOON.damage, 'boss_harpoon'); }
         s.age += dt;
         const w = s.off ? Math.max(0, 1 - s.age / HANDS.join) : 0, o = s.off || [0, 0, 0];
         s.m.position.set(s.x + o[0] * w, 1.2 + o[1] * w, s.y + o[2] * w); s.m.rotation.y = -s.a;
@@ -1493,7 +1493,7 @@ window.PortBoss = (function () {
         const dx = player.x - l.x, dy = player.y - l.y, pa = dx * c + dy * s, pp = Math.abs(-dx * s + dy * c);
         if (!l.hit && pp <= G.half && Math.abs(pa - along) < 1.3) {
           l.hit = true;
-          if (covered()) { l.safe = true; pop('SAFE!', '#8ef', .8); } else hurtSanta(G.damage);
+          if (covered()) { l.safe = true; pop('SAFE!', '#8ef', .8); } else hurtSanta(G.damage, 'boss_chopper');
         }
         if (l.t >= l.nextSpark) {
           l.nextSpark += .072;

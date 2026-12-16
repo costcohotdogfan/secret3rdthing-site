@@ -1,15 +1,17 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { ARM_PLAY, ARM_PLAYABLE_LIVE, LINKS, SIGNUP, STUDIO } from '../../../data/launch';
+import PostPlayConversion from '../../../components/PostPlayConversion.astro';
+import { ARM_PLAY, ARM_PLAYABLE_LIVE, LINKS, STUDIO } from '../../../data/launch';
 
 const live = ARM_PLAYABLE_LIVE;
 const gameTitle = 'A Reasonable Man';
 const pagePath = ARM_PLAY.path;
 const pageTitle = live
-  ? `Play ${gameTitle} (Acts 1–3) — Early Release Playtester Access | ${STUDIO.name}`
-  : `${gameTitle} Acts 1–3 Playtest — Playtester Access Opening Soon | ${STUDIO.name}`;
-const pageDescription =
-  'Early release playtester access to A Reasonable Man (Acts 1–3) in your browser. No email, no play: sign up and Acts 1–3 unlock instantly, with build updates by email.';
+  ? `Play ${gameTitle} (Acts 1–3) Free in Your Browser | ${STUDIO.name}`
+  : `${gameTitle} Acts 1–3 Browser Playtest — Opening Soon | ${STUDIO.name}`;
+const pageDescription = live
+  ? 'Play A Reasonable Man, Acts 1–3, free in your browser. It loads the moment you open the page. No sign-up, no email.'
+  : 'The free A Reasonable Man browser playtest (Acts 1–3) is opening soon.';
 
 const notesSubject = encodeURIComponent(`${gameTitle} Acts 1–3 playtest notes`);
 const notesBody = encodeURIComponent(
@@ -26,6 +28,7 @@ const patreonUrl = LINKS.patreonUrl.trim();
   ogImage={`${STUDIO.url}/media/reasonable-man-preview.png`}
   ogImageAlt="A Reasonable Man Alder Bend municipal parcel map, Public Records counter, and CalcPro 98 spreadsheet"
   noindex={!live}
+  game="a-reasonable-man"
 >
   <div class="shell">
     <header class="topbar">
@@ -42,12 +45,12 @@ const patreonUrl = LINKS.patreonUrl.trim();
     <main class="main">
       <div class="play-head">
         <div>
-          <p class="eyebrow">Early Release Playtest · Acts 1–3 — Alder Bend &amp; Lot 14B</p>
+          <p class="eyebrow">Free Browser Playtest · Acts 1–3 — Alder Bend &amp; Lot 14B</p>
           <h1 class="title">{gameTitle}</h1>
         </div>
         <p class="clearance" data-arm-clearance data-state="locked">
           <span class="clearance-dot" aria-hidden="true"></span>
-          <span data-arm-clearance-text>{live ? 'Sealed — playtester email required' : 'Sealed — playtest opening soon'}</span>
+          <span data-arm-clearance-text>{live ? 'Loading · free, no email' : 'Sealed — playtest opening soon'}</span>
         </p>
       </div>
 
@@ -55,14 +58,10 @@ const patreonUrl = LINKS.patreonUrl.trim();
         class="stage"
         aria-label={`${gameTitle} Acts 1–3 playtest`}
         data-arm-gate
-        data-state="locked"
+        data-state={live ? 'loading' : 'sealed'}
         data-live={live ? 'true' : 'false'}
         data-game-src={ARM_PLAY.gameSrc}
         data-unlock-key={ARM_PLAY.unlockKey}
-        data-provider={SIGNUP.provider}
-        data-endpoint={SIGNUP.endpoint}
-        data-user-group={ARM_PLAY.userGroup}
-        data-fallback-email={SIGNUP.fallbackEmail}
         data-game-title={gameTitle}
       >
         <div class="stage-frame" data-arm-frame>
@@ -77,122 +76,51 @@ const patreonUrl = LINKS.patreonUrl.trim();
 
           <div class="stage-mount" data-arm-mount></div>
 
-          <div class="gate" data-arm-lock>
-            <article class="dossier" aria-labelledby="gate-heading">
-              <header class="dossier-tab">
-                <span>{STUDIO.name} // Marrow County Permit Desk</span>
-                <span class="dossier-file">File ARM-14B</span>
-              </header>
-
-              <div class="dossier-body">
-                <p class="dossier-kicker">
-                  Early Release Playtester Access{!live && ' — Opening Soon'}
-                </p>
-                <h2 id="gate-heading" class="dossier-title">No Email, No&nbsp;Play.</h2>
-
-                {live ? (
+          {!live && (
+            <div class="gate" data-arm-sealed>
+              <article class="dossier" aria-labelledby="gate-heading">
+                <header class="dossier-tab">
+                  <span>{STUDIO.name} // Marrow County Permit Desk</span>
+                  <span class="dossier-file">File ARM-14B</span>
+                </header>
+                <div class="dossier-body">
+                  <p class="dossier-kicker">Acts 1–3 Browser Playtest</p>
+                  <h2 id="gate-heading" class="dossier-title">Opening Soon</h2>
                   <p class="dossier-lead">
-                    Acts 1–3 are sealed until you are on the playtester list. Sign up and this browser unlocks
-                    <strong>instantly</strong> — you play right here, and every build update lands in your inbox.
+                    The Acts 1–3 browser playtest is in final checks. Want to hear when it opens? Build alerts are just below.
                   </p>
-                ) : (
-                  <p class="dossier-lead">
-                    The Acts 1–3 browser playtest is in final checks. Get on the playtester list now: this browser is
-                    <strong>pre-cleared</strong>, and you get the email the moment the build opens.
-                  </p>
-                )}
-
-                <ul class="dossier-perks">
-                  <li>
-                    <span class="perk-key">Access</span>
-                    <span>Instant browser play — Acts 1–3, Alder Bend &amp; Lot 14B</span>
-                  </li>
-                  <li>
-                    <span class="perk-key">Updates</span>
-                    <span>Build updates and full release alerts by email</span>
-                  </li>
-                  <li>
-                    <span class="perk-key">Channel</span>
-                    <span>A direct line to send playtest notes to the studio</span>
-                  </li>
-                </ul>
-
-                <form class="gate-form" novalidate data-arm-form>
-                  <label for="gate-email" class="gate-label" data-arm-label>Email address</label>
-                  <input
-                    type="text"
-                    name="_gotcha"
-                    class="gate-hp"
-                    tabindex="-1"
-                    autocomplete="off"
-                    aria-hidden="true"
-                  />
-                  <div class="gate-row">
-                    <input
-                      id="gate-email"
-                      name="email"
-                      type="email"
-                      inputmode="email"
-                      autocomplete="email"
-                      required
-                      placeholder="you@example.com"
-                      aria-describedby="gate-note gate-status"
-                      class="gate-input"
-                    />
-                    <button
-                      type="submit"
-                      class="gate-submit"
-                      data-arm-submit
-                      data-label-signup={live ? 'Unlock Acts 1–3' : 'Get playtester access'}
-                      data-label-returning={live ? 'Unlock with my email' : 'Confirm my email'}
-                    >
-                      {live ? 'Unlock Acts 1–3' : 'Get playtester access'}
-                    </button>
-                  </div>
-                  <p id="gate-note" class="gate-note" data-arm-note>
-                    One email, instant access. No spam, unsubscribe anytime —
-                    <a href="/privacy/">privacy</a>.
-                  </p>
-                  <div
-                    id="gate-status"
-                    class="gate-status"
-                    role="status"
-                    aria-live="polite"
-                    data-arm-status
-                  ></div>
-                </form>
-
-                <div class="gate-returning">
-                  <button type="button" class="gate-switch" data-arm-switch aria-pressed="false">
-                    Already signed up? Enter your playtester email to unlock
-                  </button>
                 </div>
-              </div>
-
-              <footer class="dossier-foot" aria-hidden="true">
-                <span>Clearance: Playtester</span>
-                <span class="redact"></span>
-                <span>Lot 14B · Ord. 4-F</span>
-              </footer>
-            </article>
-          </div>
+              </article>
+            </div>
+          )}
         </div>
 
         <div class="stage-bar">
           <span class="stage-label" data-arm-bar-label>
-            {live ? 'Acts 1–3 browser build — sealed' : 'Acts 1–3 browser build — opening soon'}
+            {live ? 'Acts 1–3 browser build — free to play' : 'Acts 1–3 browser build — opening soon'}
           </span>
-          <div class="stage-actions" data-arm-actions hidden>
-            <button type="button" class="stage-btn stage-btn--primary" data-arm-fullscreen>Fullscreen</button>
-            <a class="stage-btn" href={notesHref} data-arm-notes>Send Playtest Notes</a>
-            <button type="button" class="stage-btn stage-btn--quiet" data-arm-relock>Re-lock this browser</button>
-          </div>
+          {live && (
+            <div class="stage-actions" data-arm-actions hidden>
+              <button type="button" class="stage-btn stage-btn--primary" data-arm-fullscreen>Fullscreen</button>
+              <button type="button" class="stage-btn" data-pp-open="toolbar">Get Build Alerts &amp; OST Samples</button>
+              <a class="stage-btn" href={notesHref} data-arm-notes>Send Playtest Notes</a>
+            </div>
+          )}
         </div>
+
+        <PostPlayConversion
+          game="a-reasonable-man"
+          gameTitle={gameTitle}
+          userGroup={ARM_PLAY.userGroup}
+          sourceTag={live ? ARM_PLAY.postPlaySource : 'arm-prelaunch'}
+          live={live}
+          initialState={live ? 'collapsed' : 'expanded'}
+        />
       </section>
 
       <noscript>
         <p class="noscript">
-          The playtester gate and the game both need JavaScript. Enable it and reload, or email
+          The game needs JavaScript. Enable it and reload, or email
           <a href={`mailto:${STUDIO.email}`}>{STUDIO.email}</a>.
         </p>
       </noscript>
@@ -248,342 +176,125 @@ const patreonUrl = LINKS.patreonUrl.trim();
 
 <script is:inline>
   (function () {
-    var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-    var ALREADY_RE = /\balready\b/i;
-    var REQUEST_TIMEOUT_MS = 15000;
-
     var root = document.querySelector('[data-arm-gate]');
-    if (!root) return;
+    /* A sealed build loads no game and writes nothing; the sign-up bar works on its own. */
+    if (!root || root.getAttribute('data-live') !== 'true') return;
 
+    var pp = window.S3T_PP;
     var frame = root.querySelector('[data-arm-frame]');
     var mount = root.querySelector('[data-arm-mount]');
-    var lock = root.querySelector('[data-arm-lock]');
     var backdrop = root.querySelector('[data-arm-backdrop]');
-    var form = root.querySelector('[data-arm-form]');
-    var input = form && form.querySelector('input[name="email"]');
-    var honeypot = form && form.querySelector('input[name="_gotcha"]');
-    var submitBtn = root.querySelector('[data-arm-submit]');
-    var statusEl = root.querySelector('[data-arm-status]');
-    var labelEl = root.querySelector('[data-arm-label]');
-    var noteEl = root.querySelector('[data-arm-note]');
-    var switchBtn = root.querySelector('[data-arm-switch]');
     var actions = root.querySelector('[data-arm-actions]');
     var barLabel = root.querySelector('[data-arm-bar-label]');
     var fullscreenBtn = root.querySelector('[data-arm-fullscreen]');
-    var relockBtn = root.querySelector('[data-arm-relock]');
     var clearance = document.querySelector('[data-arm-clearance]');
     var clearanceText = document.querySelector('[data-arm-clearance-text]');
-    if (!frame || !mount || !lock || !form || !input || !submitBtn || !statusEl) return;
+    if (!pp || !frame || !mount) return;
 
-    var live = root.getAttribute('data-live') === 'true';
-    var gameSrc = root.getAttribute('data-game-src') || '';
-    var unlockKey = root.getAttribute('data-unlock-key') || 's3t_arm_playtester_v1';
-    var endpoint = (root.getAttribute('data-endpoint') || '').trim();
-    var userGroup = (root.getAttribute('data-user-group') || '').trim();
-    var fallbackEmail = (root.getAttribute('data-fallback-email') || 'hello@secret3rdthing.co').trim();
-    var gameTitle = root.getAttribute('data-game-title') || 'A Reasonable Man';
+    var gameSrc = root.getAttribute('data-game-src');
+    var unlockKey = root.getAttribute('data-unlock-key');
+    var gameTitle = root.getAttribute('data-game-title');
 
-    var returningMode = false;
-    var busy = false;
-    var memoryUnlock = null;
-    var signupNoteHtml = noteEl ? noteEl.innerHTML : '';
+    /* ---- storage (no email is ever stored in the browser) ---- */
 
-    /* ---- unlock flag (no email is ever stored in the browser) ---- */
+    function stores() {
+      var out = [];
+      try { out.push(window.localStorage); } catch (_) {}
+      try { out.push(window.sessionStorage); } catch (_) {}
+      return out;
+    }
 
-    function readUnlock() {
-      var stores = [];
-      try { stores.push(window.localStorage); } catch (_) {}
-      try { stores.push(window.sessionStorage); } catch (_) {}
-      for (var i = 0; i < stores.length; i++) {
+    function readRecord(key) {
+      var list = stores();
+      for (var i = 0; i < list.length; i++) {
         try {
-          var parsed = JSON.parse(stores[i].getItem(unlockKey) || 'null');
+          var parsed = JSON.parse(list[i].getItem(key) || 'null');
           if (parsed && parsed.v === 1) return parsed;
         } catch (_) {}
       }
-      return memoryUnlock;
+      return null;
     }
 
-    function writeUnlock() {
-      var record = { v: 1, at: new Date().toISOString() };
+    function writeRecord(key, record) {
       var raw = JSON.stringify(record);
-      memoryUnlock = record;
+      try { window.localStorage.setItem(key, raw); return; } catch (_) {}
+      try { window.sessionStorage.setItem(key, raw); } catch (_) {}
+    }
+
+    /*
+     * The raw build only runs when this flag exists. An existing { v: 1 } record is never
+     * overwritten: one without `via` marks a visitor who signed up before instant play.
+     * Returns false only when storage can be read but not written, where the build would
+     * bounce straight back here in a loop.
+     */
+    function ensureGuardFlag(key, via) {
+      if (!readRecord(key)) writeRecord(key, { v: 1, at: new Date().toISOString(), via: via });
+      if (readRecord(key)) return true;
+      return !stores().some(function (store) {
+        try { store.getItem(key); return true; } catch (_) { return false; }
+      });
+    }
+
+    /* Anything left from an earlier visit (guard flag or game saves) marks a returning player. */
+    function hasAnyArmKey() {
+      if (readRecord(unlockKey)) return true;
       try {
-        window.localStorage.setItem(unlockKey, raw);
-        return;
-      } catch (_) {}
-      try { window.sessionStorage.setItem(unlockKey, raw); } catch (_) {}
-    }
-
-    function clearUnlock() {
-      memoryUnlock = null;
-      try { window.localStorage.removeItem(unlockKey); } catch (_) {}
-      try { window.sessionStorage.removeItem(unlockKey); } catch (_) {}
-    }
-
-    /* ---- status line ---- */
-
-    function clearStatus() {
-      statusEl.removeAttribute('data-state');
-      statusEl.replaceChildren();
-    }
-
-    function setStatus(state, text, extraNodes) {
-      statusEl.setAttribute('data-state', state);
-      statusEl.replaceChildren(document.createTextNode(text));
-      (extraNodes || []).forEach(function (node) { statusEl.appendChild(node); });
-    }
-
-    function mailFallbackLink() {
-      var link = document.createElement('a');
-      link.href =
-        'mailto:' + fallbackEmail + '?subject=' + encodeURIComponent(gameTitle + ' playtester access');
-      link.textContent = fallbackEmail;
-      return link;
-    }
-
-    function failInput(message) {
-      input.setAttribute('aria-invalid', 'true');
-      input.focus();
-      setStatus('error', message);
-    }
-
-    function setBusy(next) {
-      busy = next;
-      submitBtn.disabled = next;
-      if (next) {
-        submitBtn.setAttribute('aria-busy', 'true');
-        submitBtn.textContent = 'Checking…';
-      } else {
-        submitBtn.removeAttribute('aria-busy');
-        submitBtn.textContent = submitBtn.getAttribute(
-          returningMode ? 'data-label-returning' : 'data-label-signup'
-        );
-      }
-    }
-
-    /* ---- "already signed up" helper state ---- */
-
-    function setReturningMode(next) {
-      returningMode = next;
-      root.setAttribute('data-mode', next ? 'returning' : 'signup');
-      if (switchBtn) {
-        switchBtn.setAttribute('aria-pressed', next ? 'true' : 'false');
-        switchBtn.textContent = next
-          ? 'New here? Sign up for playtester access instead'
-          : 'Already signed up? Enter your playtester email to unlock';
-      }
-      if (labelEl) labelEl.textContent = next ? 'Your playtester email' : 'Email address';
-      if (noteEl) {
-        if (next) {
-          noteEl.textContent =
-            'New browser or cleared data? Enter the email you signed up with and we re-check it against the playtester list.';
-        } else {
-          noteEl.innerHTML = signupNoteHtml;
+        for (var i = 0; i < window.localStorage.length; i++) {
+          if (window.localStorage.key(i).indexOf('arm.') === 0) return true;
         }
-      }
-      if (!busy) {
-        submitBtn.textContent = submitBtn.getAttribute(next ? 'data-label-returning' : 'data-label-signup');
-      }
-      input.removeAttribute('aria-invalid');
-      clearStatus();
-      input.focus();
+      } catch (_) {}
+      return false;
+    }
+
+    /* ---- gameplay milestones from the same-origin build ---- */
+
+    function value(raw) {
+      return raw;
+    }
+
+    function wireHooks(iframe) {
+      iframe.addEventListener('load', function () {
+        var path;
+        try {
+          path = iframe.contentWindow.location.pathname;
+        } catch (_) {
+          return;
+        }
+        if (/\/act2\.html$/.test(path)) pp.moment('act2:arrive', 'major');
+        else if (path.indexOf('/drive/dist/') !== -1) pp.moment('act3:arrive', 'major');
+      });
+      pp.watchStorage('arm.act1.handoff', value, function () { pp.moment('act1:complete', 'minor'); });
+      pp.watchStorage('arm.act2.result', value, function () { pp.moment('act2:complete', 'minor'); });
+      pp.watchMessages(iframe);
     }
 
     /* ---- game mount ---- */
 
-    function setClearance(state, text) {
-      if (clearance) clearance.setAttribute('data-state', state);
-      if (clearanceText) clearanceText.textContent = text;
-    }
-
     function mountGame() {
-      if (mount.querySelector('iframe') || !gameSrc) return;
+      if (mount.querySelector('iframe')) return;
       var iframe = document.createElement('iframe');
-      iframe.className = 'stage-game';
+      /* hidden behind the backdrop until it has loaded, so there is no dark flash */
+      iframe.className = 'stage-game stage-game--loading';
       iframe.title = gameTitle + ' — Acts 1–3 playtest build';
       iframe.setAttribute('allow', 'fullscreen; autoplay');
       iframe.setAttribute('allowfullscreen', '');
       iframe.setAttribute('data-arm-game', '');
+      wireHooks(iframe);
       iframe.addEventListener('load', function () {
-        try { iframe.focus(); } catch (_) {}
+        iframe.classList.remove('stage-game--loading');
+        if (backdrop) backdrop.remove();
+        root.setAttribute('data-state', 'playing');
+        if (clearance) clearance.setAttribute('data-state', 'unlocked');
+        if (clearanceText) clearanceText.textContent = 'Playing free · no email needed';
+        if (!document.querySelector('dialog[open]')) {
+          try { iframe.focus(); } catch (_) {}
+        }
       });
       iframe.src = gameSrc;
       mount.appendChild(iframe);
     }
 
-    function showUnlocked(kind) {
-      if (lock.parentNode) lock.parentNode.removeChild(lock);
-
-      if (live) {
-        root.setAttribute('data-state', 'unlocked');
-        if (backdrop && backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
-        setClearance('unlocked', 'Playtester access granted');
-        if (barLabel) {
-          barLabel.textContent =
-            kind === 'returning'
-              ? 'Welcome back, playtester — Acts 1–3 unlocked'
-              : kind === 'restored'
-              ? 'Playtester access active — Acts 1–3 unlocked'
-              : 'You are in — Acts 1–3 unlocked. Build updates are on the way.';
-        }
-        if (actions) actions.hidden = false;
-        mountGame();
-        return;
-      }
-
-      /* Sealed pre-launch build: the browser is pre-cleared, but no game is ever loaded. */
-      root.setAttribute('data-state', 'cleared');
-      setClearance('cleared', 'Pre-cleared — playtest opening soon');
-      if (barLabel) barLabel.textContent = 'This browser is pre-cleared for the Acts 1–3 playtest';
-
-      var panel = document.createElement('div');
-      panel.className = 'cleared';
-      panel.setAttribute('data-arm-cleared', '');
-
-      var kicker = document.createElement('p');
-      kicker.className = 'cleared-kicker';
-      kicker.textContent = 'Playtester access confirmed';
-
-      var heading = document.createElement('h2');
-      heading.className = 'cleared-title';
-      heading.textContent = 'You are on the list.';
-
-      var body = document.createElement('p');
-      body.className = 'cleared-body';
-      body.textContent =
-        'This browser unlocks Acts 1–3 the moment the playtest opens — no second sign-up. We will email you the second it is live.';
-
-      var back = document.createElement('a');
-      back.className = 'cleared-link';
-      back.href = '/games/a-reasonable-man/';
-      back.textContent = 'See the game page and overview →';
-
-      panel.appendChild(kicker);
-      panel.appendChild(heading);
-      panel.appendChild(body);
-      panel.appendChild(back);
-      mount.replaceChildren(panel);
-    }
-
-    function unlock(kind) {
-      writeUnlock();
-      showUnlocked(kind);
-    }
-
-    /* ---- Loops sign-up ---- */
-
-    function submitEmail(email) {
-      var utms = window.S3T_ATTRIBUTION ? window.S3T_ATTRIBUTION.getUtms() : {};
-      var utmTag = utms.utm_content || utms.utm_source || '';
-      var source = 'secret3rdthing.co|arm-play-gate' + (utmTag ? '|' + utmTag : '');
-
-      var params = new URLSearchParams({ email: email, source: source });
-      if (userGroup) params.set('userGroup', userGroup);
-
-      var controller = typeof AbortController === 'function' ? new AbortController() : null;
-      var timer = controller
-        ? window.setTimeout(function () { controller.abort(); }, REQUEST_TIMEOUT_MS)
-        : 0;
-
-      return fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          Accept: 'application/json',
-        },
-        body: params.toString(),
-        signal: controller ? controller.signal : undefined,
-      })
-        .then(function (res) {
-          return res
-            .json()
-            .catch(function () { return null; })
-            .then(function (data) {
-              var message = data && typeof data.message === 'string' ? data.message : '';
-              if (res.ok && data && data.success === true) return { outcome: 'signed-up' };
-              if (message && ALREADY_RE.test(message)) return { outcome: 'already' };
-              if (res.status === 429) return { outcome: 'rate-limited' };
-              return { outcome: 'rejected', message: message };
-            });
-        })
-        .then(
-          function (result) {
-            if (timer) window.clearTimeout(timer);
-            return result;
-          },
-          function () {
-            if (timer) window.clearTimeout(timer);
-            return { outcome: 'network' };
-          }
-        );
-    }
-
-    input.addEventListener('input', function () {
-      if (input.hasAttribute('aria-invalid')) input.removeAttribute('aria-invalid');
-      if (statusEl.getAttribute('data-state') === 'error') clearStatus();
-    });
-
-    if (switchBtn) {
-      switchBtn.addEventListener('click', function () {
-        setReturningMode(!returningMode);
-      });
-    }
-
-    form.addEventListener('submit', function (event) {
-      event.preventDefault();
-      if (busy) return;
-      if (honeypot && honeypot.value.trim() !== '') return;
-
-      var email = input.value.trim();
-      if (!email) {
-        failInput('Enter your email address. No email, no play.');
-        return;
-      }
-      if (!EMAIL_RE.test(email)) {
-        failInput('That does not look like an email address. Check it and try again.');
-        return;
-      }
-      if (!endpoint) {
-        setStatus('error', 'Sign-ups are offline right now. Email us for access: ', [mailFallbackLink()]);
-        return;
-      }
-
-      input.removeAttribute('aria-invalid');
-      clearStatus();
-      setBusy(true);
-
-      submitEmail(email).then(function (result) {
-        setBusy(false);
-
-        if (result.outcome === 'signed-up' || result.outcome === 'already') {
-          if (result.outcome === 'signed-up' && window.S3T_ATTRIBUTION) {
-            window.S3T_ATTRIBUTION.trackEmailSignupSuccess(window.location.pathname);
-          }
-          unlock(result.outcome === 'already' || returningMode ? 'returning' : 'new');
-          return;
-        }
-
-        if (result.outcome === 'rate-limited') {
-          setStatus('error', 'Too many sign-ups from this connection. Wait a minute, then try again.');
-          return;
-        }
-
-        if (result.outcome === 'network') {
-          setStatus(
-            'error',
-            'Could not reach the sign-up service. Check your connection or ad blocker and try again, or email ',
-            [mailFallbackLink()]
-          );
-          return;
-        }
-
-        setStatus('error', 'That sign-up did not go through, so Acts 1–3 stay sealed. Try again, or email ', [
-          mailFallbackLink(),
-        ]);
-      });
-    });
-
-    /* ---- unlocked toolbar ---- */
+    /* ---- toolbar ---- */
 
     function fullscreenElement() {
       return document.fullscreenElement || document.webkitFullscreenElement || null;
@@ -594,6 +305,9 @@ const patreonUrl = LINKS.patreonUrl.trim();
       if (!requestFs) {
         fullscreenBtn.hidden = true;
       } else {
+        var syncFullscreenLabel = function () {
+          fullscreenBtn.textContent = fullscreenElement() ? 'Exit Fullscreen' : 'Fullscreen';
+        };
         fullscreenBtn.addEventListener('click', function () {
           if (fullscreenElement()) {
             var exitFs = document.exitFullscreen || document.webkitExitFullscreen;
@@ -610,25 +324,22 @@ const patreonUrl = LINKS.patreonUrl.trim();
             try { game.focus(); } catch (_) {}
           }
         });
-
-        var syncFullscreenLabel = function () {
-          fullscreenBtn.textContent = fullscreenElement() ? 'Exit Fullscreen' : 'Fullscreen';
-        };
         document.addEventListener('fullscreenchange', syncFullscreenLabel);
         document.addEventListener('webkitfullscreenchange', syncFullscreenLabel);
       }
     }
 
-    if (relockBtn) {
-      relockBtn.addEventListener('click', function () {
-        clearUnlock();
-        window.location.reload();
-      });
+    /* ---- instant play ---- */
+
+    var mode = hasAnyArmKey() ? 'returning' : 'instant';
+    if (!ensureGuardFlag(unlockKey, 'instant')) {
+      if (barLabel) barLabel.textContent = 'This browser is blocking storage, so the game cannot start.';
+      return;
     }
-
-    /* ---- returning visitor: restore without a network round-trip ---- */
-
-    if (readUnlock()) showUnlocked('restored');
+    if (actions) actions.hidden = false;
+    if (barLabel) barLabel.textContent = 'Acts 1–3 — playing free';
+    pp.playStart(mode);
+    mountGame();
   })();
 </script>
 
@@ -751,13 +462,11 @@ const patreonUrl = LINKS.patreonUrl.trim();
     background: var(--error);
   }
 
-  .clearance[data-state='unlocked'],
-  .clearance[data-state='cleared'] {
+  .clearance[data-state='unlocked'] {
     color: var(--ink);
   }
 
-  .clearance[data-state='unlocked'] .clearance-dot,
-  .clearance[data-state='cleared'] .clearance-dot {
+  .clearance[data-state='unlocked'] .clearance-dot {
     background: var(--success);
   }
 
@@ -784,7 +493,8 @@ const patreonUrl = LINKS.patreonUrl.trim();
     min-width: 0;
   }
 
-  .stage[data-state='unlocked'] .stage-frame {
+  .stage[data-state='loading'] .stage-frame,
+  .stage[data-state='playing'] .stage-frame {
     aspect-ratio: 16 / 10;
     min-height: 0;
   }
@@ -859,8 +569,7 @@ const patreonUrl = LINKS.patreonUrl.trim();
     box-shadow: 0 18px 60px rgba(0, 0, 0, 0.6);
   }
 
-  .dossier-tab,
-  .dossier-foot {
+  .dossier-tab {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -881,18 +590,6 @@ const patreonUrl = LINKS.patreonUrl.trim();
     color: var(--accent);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
-  }
-
-  .dossier-foot {
-    border-top: 1px solid var(--border);
-  }
-
-  .redact {
-    flex: 1;
-    height: 10px;
-    max-width: 150px;
-    background: var(--ink);
-    opacity: 0.82;
   }
 
   .dossier-body {
@@ -962,219 +659,8 @@ const patreonUrl = LINKS.patreonUrl.trim();
     padding-top: 2px;
   }
 
-  .gate-form {
-    container-type: inline-size;
-    position: relative;
-    margin-top: 16px;
-  }
-
-  .gate-label {
-    display: block;
-    margin: 0 0 6px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--ink);
-  }
-
-  .gate-hp {
-    position: absolute;
-    left: -9999px;
-    width: 1px;
-    height: 1px;
+  .stage-mount :global(.stage-game--loading) {
     opacity: 0;
-    pointer-events: none;
-  }
-
-  .gate-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
-    background: var(--surface);
-    transition: border-color 0.14s var(--ease-out);
-  }
-
-  .gate-row:has(.gate-input[aria-invalid='true']) {
-    border-color: var(--error);
-  }
-
-  .gate-input {
-    width: 100%;
-    height: 52px;
-    padding: 0 14px;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: var(--ink);
-    caret-color: var(--focus);
-    font-size: 16px;
-  }
-
-  .gate-input::placeholder {
-    color: var(--ink-muted);
-  }
-
-  .gate-input:focus:not(:focus-visible) {
-    outline: none;
-  }
-
-  .gate-input:focus-visible,
-  .gate-submit:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 3px;
-    position: relative;
-    z-index: 2;
-  }
-
-  .gate-submit {
-    min-width: 168px;
-    height: 52px;
-    padding: 0 16px;
-    border: 0;
-    border-left: 1px solid var(--border-strong);
-    border-radius: 0 1px 1px 0;
-    background: var(--accent);
-    color: var(--bg);
-    font-size: 14px;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.28);
-  }
-
-  .gate-submit:hover:not(:disabled) {
-    background: var(--accent-hover);
-  }
-
-  .gate-submit:disabled {
-    opacity: 0.65;
-    cursor: progress;
-  }
-
-  @container (max-width: 419px) {
-    .gate-row {
-      grid-template-columns: 1fr;
-      gap: 8px;
-      border: 0;
-      background: transparent;
-    }
-
-    .gate-input {
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      background: var(--surface);
-    }
-
-    .gate-input[aria-invalid='true'] {
-      border-color: var(--error);
-    }
-
-    .gate-submit {
-      width: 100%;
-      border: 0;
-      border-radius: var(--radius);
-    }
-  }
-
-  .gate-note {
-    margin: 8px 0 0;
-    font-size: 13px;
-    line-height: 1.4;
-    color: var(--ink-muted);
-  }
-
-  .gate-status {
-    margin-top: 8px;
-    min-height: 21px;
-    font-size: 14px;
-    line-height: 1.4;
-    color: var(--ink-muted);
-  }
-
-  .gate-status[data-state='error'] {
-    color: var(--error);
-  }
-
-  .gate-status :global(a) {
-    color: var(--ink);
-    font-weight: 600;
-  }
-
-  .gate-returning {
-    margin-top: 6px;
-    padding-top: 12px;
-    border-top: 1px dashed var(--border-strong);
-  }
-
-  .gate-switch {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--accent);
-    font-size: 14px;
-    font-weight: 600;
-    text-align: left;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    text-decoration-thickness: 1px;
-    cursor: pointer;
-  }
-
-  .gate-switch:hover {
-    text-decoration-thickness: 2px;
-  }
-
-  .stage[data-mode='returning'] .dossier-perks {
-    display: none;
-  }
-
-  /* ---- sealed pre-launch: cleared panel ---- */
-
-  .stage-mount :global(.cleared) {
-    align-self: center;
-    justify-self: center;
-    width: min(520px, calc(100% - 28px));
-    margin-block: 28px;
-    padding: clamp(18px, 3vw, 28px);
-    border: 1px solid var(--border-strong);
-    border-top: 3px solid var(--success);
-    border-radius: var(--radius);
-    background: rgba(18, 18, 17, 0.96);
-    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.6);
-  }
-
-  .stage-mount :global(.cleared-kicker) {
-    margin: 0 0 8px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--success);
-  }
-
-  .stage-mount :global(.cleared-title) {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(1.6rem, 4vw, 2.25rem);
-    font-weight: 400;
-    line-height: 1;
-    text-transform: uppercase;
-    color: var(--ink);
-  }
-
-  .stage-mount :global(.cleared-body) {
-    margin: 12px 0 0;
-    font-size: 15px;
-    line-height: 1.5;
-    color: var(--ink-muted);
-  }
-
-  .stage-mount :global(.cleared-link) {
-    display: inline-block;
-    margin-top: 14px;
-    color: var(--accent);
-    font-size: 14px;
-    font-weight: 600;
   }
 
   /* ---- bar ---- */

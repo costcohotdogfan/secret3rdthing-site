@@ -1,14 +1,15 @@
 {
   "tool": "tools/sync_arm_build.mjs",
-  "syncedAt": "2026-12-14T00:52:43.998Z",
+  "syncedAt": "2026-12-16T03:31:59.581Z",
   "files": 70,
   "bytes": 5586613,
   "builtAt": "2026-12-14T00:51:33.561Z",
   "sourceCommit": "53bfdd8",
   "sourceUncommittedFiles": 0,
-  "gateGuard": {
+  "wrapperGuard": {
+    "kind": "canonical play-wrapper guard",
     "unlockKey": "s3t_arm_playtester_v1",
-    "gatePath": "/play/a-reasonable-man/",
+    "wrapperPath": "/play/a-reasonable-man/",
     "pages": [
       "act2.html",
       "drive/dist/index.html",

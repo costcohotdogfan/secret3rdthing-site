@@ -22,9 +22,31 @@ import { STUDIO } from '../../data/launch';
       <p class="lead">Plain-English summary for visitors signing up for game release updates at {STUDIO.url}.</p>
 
       <section>
+        <h2>Playing never needs an email</h2>
+        <p>Our browser playtests are free to play without an account, a sign-up, or an email address.</p>
+      </section>
+
+      <section>
         <h2>What we collect</h2>
-        <p>When you submit a build-alert form or one of our early-release playtester sign-ups on {STUDIO.url}, we collect the email address you enter (plus basic referral source tags such as the page or campaign link you arrived from) and store it via Loops (<code>loops.so</code>).</p>
-        <p>After a playtester sign-up, your browser keeps a small unlock marker (in its local storage) so the playtest stays open on your next visit. The marker holds a date and no email address, and it never leaves your browser. Clearing your browser data, or the “Re-lock this browser” button on the playtest page, removes it.</p>
+        <p>Only if you choose to submit a build-alert form on {STUDIO.url} (on a page, or offered beside or after a playtest), we collect the email address you enter, plus basic referral source tags such as the page or campaign link you arrived from, and store it via Loops (<code>loops.so</code>).</p>
+      </section>
+
+      <section>
+        <h2>What stays in your browser</h2>
+        <p>The play pages keep a few small markers in your browser’s own storage. None of them holds an email address:</p>
+        <ul>
+          <li><strong>Content advisory:</strong> that you accepted the Wolfepstein 3D advisory, so you are not asked again.</li>
+          <li><strong>Play-page guard:</strong> a flag that lets a game build run when it is opened through its play page.</li>
+          <li><strong>Sign-up:</strong> which build-alert lists this browser has joined, so we stop asking.</li>
+          <li><strong>Campaign tag:</strong> the link tag you arrived with, kept until you close the tab and sent only if you sign up.</li>
+          <li><strong>Prompt memory:</strong> that you closed the sign-up prompt (for seven days), or were already shown it this visit.</li>
+        </ul>
+        <p>The games also save your progress the same way. Clearing your browser data removes all of it.</p>
+      </section>
+
+      <section>
+        <h2>Anonymous step tally</h2>
+        <p>Our pages keep a short, anonymous tally of steps such as visit, play start, game milestones, sign-up, and Studio Pass click. It holds no email address or other personal details, lives in the page’s memory, and is gone when you close the page. It is not sent anywhere unless optional site measurement is switched on.</p>
       </section>
 
       <section>
@@ -126,8 +148,18 @@ import { STUDIO } from '../../data/launch';
     color: var(--ink-muted);
   }
 
-  code {
+  code,
+  strong {
     color: var(--ink);
+  }
+
+  ul {
+    margin: 8px 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 6px;
+    line-height: 1.5;
+    color: var(--ink-muted);
   }
 
   .foot {

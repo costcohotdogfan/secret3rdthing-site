@@ -1,0 +1,959 @@
+---
+/**
+ * Post-play sign-up: a bar docked under the game, plus a modal dialog for big milestones and
+ * the toolbar button. Playing never requires it.
+ *
+ * The inline script exposes `window.S3T_PP` for the play page:
+ *   playStart(mode)              funnel `play_start`, and the clock for MIN_MAJOR_MS
+ *   moment(id, 'minor'|'major')  funnel `meaningful_moment`; minor expands the bar, major may open the dialog
+ *   watchStorage(key, read, fn)  calls fn when the same-origin game writes a new value
+ *   watchMessages(iframe)        accepts `s3t:milestone` postMessages from the game iframe
+ *   lightDismiss(dialog)         click-outside-to-close for browsers without `closedby`
+ */
+import { ARM_PLAY, LINKS, PATREON_TIERS, POST_PLAY_COPY, SIGNUP, WE3D_PLAY } from '../data/launch';
+
+interface Props {
+  game: 'wolfepstein-3d' | 'a-reasonable-man';
+  gameTitle: string;
+  userGroup: string;
+  sourceTag: string;
+  live: boolean;
+  initialState?: 'collapsed' | 'expanded';
+}
+
+const { game, gameTitle, userGroup, sourceTag, live, initialState = 'collapsed' } = Astro.props;
+
+const unlockKey = game === 'wolfepstein-3d' ? WE3D_PLAY.unlockKey : ARM_PLAY.unlockKey;
+
+const base = POST_PLAY_COPY[game];
+/* A sealed build has nothing to play yet, so it must not say the game is free to play now. */
+const copy = live
+  ? base
+  : {
+      ...base,
+      collapsedLine: 'The browser build is opening soon.',
+      kicker: 'Playtest opening soon',
+      title: 'Get the build the day it opens.',
+      lead: 'One email when the browser build is playable, plus soundtrack samples. Nothing else.',
+    };
+
+const patreonUrl = LINKS.patreonUrl.trim();
+const collapsed = initialState === 'collapsed';
+---
+
+<div
+  class="pp"
+  data-pp
+  data-state={initialState}
+  data-signed="false"
+  data-game={game}
+  data-game-title={gameTitle}
+  data-live={live ? 'true' : 'false'}
+  data-endpoint={SIGNUP.endpoint}
+  data-user-group={userGroup}
+  data-source={sourceTag}
+  data-unlock-key={unlockKey}
+  data-fallback-email={SIGNUP.fallbackEmail}
+  data-copy={JSON.stringify(copy)}
+>
+  <div class="pp-row">
+    <p class="pp-line" data-pp-line>{copy.collapsedLine}</p>
+    <button
+      type="button"
+      class="pp-toggle"
+      data-pp-toggle
+      aria-expanded={collapsed ? 'false' : 'true'}
+      aria-controls="pp-panel"
+    >
+      {collapsed ? copy.collapsedButton : 'Hide'}
+    </button>
+  </div>
+
+  <div class="pp-panel" id="pp-panel" data-pp-panel inert={collapsed}>
+    <div class="pp-panel-clip">
+      <div class="pp-panel-body">
+        <div class="pp-capture">
+          <div data-pp-offer>
+            <p class="pp-kicker" data-pp-kicker>{copy.kicker}</p>
+            <h2 class="pp-title" data-pp-title>{copy.title}</h2>
+            <p class="pp-lead">{copy.lead}</p>
+
+            <form class="pp-form" data-pp-form="post_play_bar" novalidate>
+              <input type="text" name="_gotcha" class="pp-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+              <label class="pp-label" for="pp-email-bar">Email address</label>
+              <div class="pp-field">
+                <input
+                  id="pp-email-bar"
+                  class="pp-input"
+                  name="email"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  inputmode="email"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="done"
+                  placeholder="you@example.com"
+                  aria-describedby="pp-note-bar pp-status-bar"
+                />
+                <button type="submit" class="pp-submit">{copy.buttonLabel}</button>
+              </div>
+              <p class="pp-note" id="pp-note-bar">{copy.note} <a href="/privacy/">Privacy</a></p>
+              <p class="pp-status" id="pp-status-bar" role="status" aria-live="polite" data-pp-status></p>
+            </form>
+          </div>
+
+          <div class="pp-success" data-pp-success hidden>
+            <h2 class="pp-title" tabindex="-1" data-pp-success-title>{copy.successTitle}</h2>
+            <p class="pp-lead" data-pp-success-body>{copy.alreadyBody}</p>
+          </div>
+        </div>
+
+        {patreonUrl && (
+          <aside class="pp-pass" aria-label="Studio Pass">
+            <p class="pp-pass-title">Studio Pass · builds before everyone else</p>
+            <ul class="pp-tiers">
+              {PATREON_TIERS.map((tier) => (
+                <li>
+                  <a href={patreonUrl} target="_blank" rel="noopener noreferrer" data-pp-tier={tier.tierNum}>
+                    <span class="pp-tier-price">{tier.price}</span>
+                    <span>{tier.short}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )}
+      </div>
+    </div>
+  </div>
+
+  <p class="pp-sr sr-only" role="status" aria-live="polite" data-pp-live></p>
+
+  <dialog class="pp-dialog" {...{ closedby: 'any' }} aria-labelledby="pp-dialog-title">
+    <form method="dialog" class="pp-dialog-head">
+      <span class="pp-kicker">{gameTitle}</span>
+      <button type="submit" class="pp-x" value="close">Close</button>
+    </form>
+
+    <div class="pp-dialog-body">
+      <h2 class="pp-title" id="pp-dialog-title" tabindex="-1" autofocus>{copy.dialogTitle}</h2>
+
+      <div data-pp-offer>
+        <p class="pp-lead">{copy.dialogLead}</p>
+        <form class="pp-form" data-pp-form="post_play_dialog" novalidate>
+          <input type="text" name="_gotcha" class="pp-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <label class="pp-label" for="pp-email-dialog">Email address</label>
+          <div class="pp-field">
+            <input
+              id="pp-email-dialog"
+              class="pp-input"
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              inputmode="email"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="done"
+              placeholder="you@example.com"
+              aria-describedby="pp-note-dialog pp-status-dialog"
+            />
+            <button type="submit" class="pp-submit">{copy.buttonLabel}</button>
+          </div>
+          <p class="pp-note" id="pp-note-dialog">{copy.note} <a href="/privacy/">Privacy</a></p>
+          <p class="pp-status" id="pp-status-dialog" role="status" aria-live="polite" data-pp-status></p>
+        </form>
+      </div>
+
+      <div class="pp-success" data-pp-success hidden>
+        <p class="pp-success-title" tabindex="-1" data-pp-success-title>{copy.successTitle}</p>
+        <p class="pp-lead" data-pp-success-body>{copy.alreadyBody}</p>
+      </div>
+
+      {patreonUrl && (
+        <div class="pp-pass">
+          <p class="pp-pass-title">Studio Pass · builds before everyone else</p>
+          <ul class="pp-tiers">
+            {PATREON_TIERS.map((tier) => (
+              <li>
+                <a href={patreonUrl} target="_blank" rel="noopener noreferrer" data-pp-tier={tier.tierNum}>
+                  <span class="pp-tier-price">{tier.price}</span>
+                  <span>{tier.short}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  </dialog>
+</div>
+
+<script is:inline>
+  (function () {
+    var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    var ALREADY_RE = /\balready\b/i;
+    var MILESTONE_RE = /^[a-z0-9:_-]{1,64}$/;
+    var MAJOR = ['level1:complete', 'boss:part3_won', 'act2:arrive', 'act3:arrive', 'act3:complete'];
+    var REQUEST_TIMEOUT_MS = 15000;
+    var DEFAULT_MIN_MAJOR_MS = 90000;
+    var DISMISS_MS = 7 * 24 * 60 * 60 * 1000;
+    var SIGNUP_KEY = 's3t_signup_v1';
+    var DISMISS_KEY = 's3t_pp_dismissed_v1';
+
+    var root = document.querySelector('[data-pp]');
+    if (!root) return;
+
+    var game = root.getAttribute('data-game');
+    var gameTitle = root.getAttribute('data-game-title') || '';
+    var live = root.getAttribute('data-live') === 'true';
+    var endpoint = (root.getAttribute('data-endpoint') || '').trim();
+    var userGroup = (root.getAttribute('data-user-group') || '').trim();
+    var sourceTag = root.getAttribute('data-source') || '';
+    var unlockKey = root.getAttribute('data-unlock-key') || '';
+    var fallbackEmail = root.getAttribute('data-fallback-email') || 'hello@secret3rdthing.co';
+    var copy = JSON.parse(root.getAttribute('data-copy') || '{}');
+    var offeredKey = 's3t_pp_offered_' + game;
+
+    var line = root.querySelector('[data-pp-line]');
+    var toggle = root.querySelector('[data-pp-toggle]');
+    var panel = root.querySelector('[data-pp-panel]');
+    var kicker = root.querySelector('[data-pp-kicker]');
+    var title = root.querySelector('[data-pp-title]');
+    var liveRegion = root.querySelector('[data-pp-live]');
+    var dialog = root.querySelector('dialog');
+    var forms = Array.prototype.slice.call(root.querySelectorAll('[data-pp-form]'));
+
+    var startedAt = null;
+    var busy = false;
+    var offerTimer = 0;
+    var offeredNow = false;
+    var currentMoment = '';
+    var closedFor = {};
+    var successBody = copy.alreadyBody;
+
+    /* ---- storage (never holds an email address) ---- */
+
+    function stores() {
+      var out = [];
+      try { out.push(window.localStorage); } catch (_) {}
+      try { out.push(window.sessionStorage); } catch (_) {}
+      return out;
+    }
+
+    function readRecord(key) {
+      var list = stores();
+      for (var i = 0; i < list.length; i++) {
+        try {
+          var parsed = JSON.parse(list[i].getItem(key) || 'null');
+          if (parsed && parsed.v === 1) return parsed;
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    function writeRecord(key, record) {
+      var raw = JSON.stringify(record);
+      try { window.localStorage.setItem(key, raw); return; } catch (_) {}
+      try { window.sessionStorage.setItem(key, raw); } catch (_) {}
+    }
+
+    /* Signed up: recorded here, or a pre-instant-play unlock record (those have no `via`). */
+    function readSigned() {
+      var signup = readRecord(SIGNUP_KEY);
+      if (signup && Array.isArray(signup.groups) && signup.groups.indexOf(userGroup) !== -1) return true;
+      var unlock = readRecord(unlockKey);
+      return Boolean(unlock && !unlock.via);
+    }
+
+    function storeSignup() {
+      var existing = readRecord(SIGNUP_KEY);
+      var groups = existing && Array.isArray(existing.groups) ? existing.groups.slice() : [];
+      if (groups.indexOf(userGroup) === -1) groups.push(userGroup);
+      writeRecord(SIGNUP_KEY, { v: 1, at: new Date().toISOString(), groups: groups });
+    }
+
+    function dismissedRecently() {
+      var record = readRecord(DISMISS_KEY);
+      var at = record ? Date.parse(record.at) : NaN;
+      return !isNaN(at) && Date.now() - at < DISMISS_MS;
+    }
+
+    function offeredThisSession() {
+      if (offeredNow) return true;
+      try { return window.sessionStorage.getItem(offeredKey) !== null; } catch (_) { return false; }
+    }
+
+    function markOffered() {
+      offeredNow = true;
+      try { window.sessionStorage.setItem(offeredKey, '1'); } catch (_) {}
+    }
+
+    var signed = readSigned();
+
+    /* ---- rendering ---- */
+
+    function isExpanded() {
+      return root.getAttribute('data-state') !== 'collapsed';
+    }
+
+    function setExpanded(open) {
+      root.setAttribute('data-state', open ? (signed ? 'done' : 'expanded') : 'collapsed');
+      if (open) panel.removeAttribute('inert');
+      else panel.setAttribute('inert', '');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.textContent = open ? 'Hide' : signed ? 'Studio Pass' : copy.collapsedButton;
+    }
+
+    function render() {
+      root.setAttribute('data-signed', signed ? 'true' : 'false');
+      line.textContent = signed ? copy.signedUpLine : copy.collapsedLine;
+      root.querySelectorAll('[data-pp-offer]').forEach(function (el) { el.hidden = signed; });
+      root.querySelectorAll('[data-pp-success]').forEach(function (el) { el.hidden = !signed; });
+      root.querySelectorAll('[data-pp-success-body]').forEach(function (el) { el.textContent = successBody; });
+      setExpanded(isExpanded());
+    }
+
+    function announce(text) {
+      if (liveRegion) liveRegion.textContent = text;
+    }
+
+    function gameFrame() {
+      var stage = root.closest('.stage');
+      return stage ? stage.querySelector('iframe') : null;
+    }
+
+    function focusGame() {
+      var frame = gameFrame();
+      if (!frame) return;
+      try {
+        frame.focus({ preventScroll: true });
+        frame.contentWindow.focus();
+      } catch (_) {}
+    }
+
+    /* ---- dialog ---- */
+
+    function lightDismiss(target) {
+      if (!target || 'closedBy' in HTMLDialogElement.prototype) return;
+      var downOutside = false;
+      function outside(event) {
+        var box = target.getBoundingClientRect();
+        return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+      }
+      target.addEventListener('pointerdown', function (event) { downOutside = outside(event); });
+      target.addEventListener('pointerup', function (event) {
+        /* both ends outside: a padding click or a text-selection drag never closes */
+        if (downOutside && outside(event)) target.close('dismiss');
+        downOutside = false;
+      });
+    }
+
+    function open(placement) {
+      if (!dialog || dialog.open) return;
+      if (typeof dialog.showModal !== 'function') {
+        setExpanded(true);
+        return;
+      }
+      var manual = placement !== 'auto';
+      if (manual && window.S3T_ATTRIBUTION) {
+        window.S3T_ATTRIBUTION.track('cta_click', { game: game, placement: placement, dest: 'build_alerts' });
+      }
+      dialog.showModal();
+      /* An unprompted offer focuses the heading, so a key still held for the game cannot press anything. */
+      var target = manual && !signed ? dialog.querySelector('input[name="email"]') : dialog.querySelector('#pp-dialog-title');
+      if (target) target.focus();
+    }
+
+    if (dialog) {
+      lightDismiss(dialog);
+      dialog.addEventListener('close', function () {
+        var value = dialog.returnValue;
+        dialog.returnValue = '';
+        if (live && !signed && value !== 'done') {
+          writeRecord(DISMISS_KEY, { v: 1, at: new Date().toISOString() });
+        }
+        setExpanded(true);
+        focusGame();
+      });
+    }
+
+    /* ---- funnel moments ---- */
+
+    function canOffer() {
+      return (
+        live &&
+        !signed &&
+        !offeredThisSession() &&
+        !dismissedRecently() &&
+        !document.fullscreenElement &&
+        !document.webkitFullscreenElement &&
+        document.visibilityState === 'visible' &&
+        !document.querySelector('dialog[open]')
+      );
+    }
+
+    function playStart(mode) {
+      startedAt = Date.now();
+      if (window.S3T_ATTRIBUTION) window.S3T_ATTRIBUTION.track('play_start', { game: game, mode: mode });
+    }
+
+    function moment(id, weight) {
+      var played = startedAt === null ? 0 : Date.now() - startedAt;
+      var minMajor =
+        typeof window.__S3T_PP_MIN_MAJOR_MS === 'number' ? window.__S3T_PP_MIN_MAJOR_MS : DEFAULT_MIN_MAJOR_MS;
+      if (weight === 'major' && played < minMajor) weight = 'minor';
+
+      if (window.S3T_ATTRIBUTION) {
+        window.S3T_ATTRIBUTION.track('meaningful_moment', {
+          game: game,
+          milestone: id,
+          weight: weight,
+          played_s: Math.round(played / 1000),
+        });
+      }
+      if (signed) return;
+
+      var text = (copy.milestones && copy.milestones[id]) || { kicker: copy.kicker, title: copy.title };
+      currentMoment = id;
+      kicker.textContent = text.kicker;
+      title.textContent = text.title;
+
+      /* A minor moment never re-opens a bar the player already closed for that same moment. */
+      if (weight !== 'major' && closedFor[id]) return;
+      var wasOpen = isExpanded();
+      setExpanded(true);
+      if (!wasOpen) announce(text.kicker + ': ' + text.title);
+
+      if (weight !== 'major' || offerTimer || !canOffer()) return;
+      offerTimer = window.setTimeout(function () {
+        offerTimer = 0;
+        if (!canOffer()) return;
+        markOffered();
+        open('auto');
+      }, id === 'boss:part3_won' ? 5000 : 800);
+    }
+
+    /* ---- hooks into the same-origin game ---- */
+
+    function watchStorage(key, read, onChange) {
+      function current() {
+        try { return read(window.localStorage.getItem(key)); } catch (_) { return null; }
+      }
+      var last = current();
+      var timer = 0;
+      function check() {
+        var next = current();
+        if (next === last) return;
+        last = next;
+        if (next !== null) onChange(next);
+      }
+      function start() {
+        if (!timer) timer = window.setInterval(check, 2000);
+      }
+      function stop() {
+        window.clearInterval(timer);
+        timer = 0;
+      }
+      window.addEventListener('storage', function (event) {
+        if (event.key === key || event.key === null) check();
+      });
+      window.addEventListener('pagehide', stop);
+      window.addEventListener('beforeunload', stop);
+      /* a mailto: link can fire beforeunload without leaving the page, so start again on return */
+      window.addEventListener('pageshow', start);
+      window.addEventListener('focus', start);
+      document.addEventListener('visibilitychange', start);
+      start();
+    }
+
+    function watchMessages(iframe) {
+      window.addEventListener('message', function (event) {
+        var data = event.data;
+        if (event.origin !== window.location.origin || event.source !== iframe.contentWindow) return;
+        if (!data || data.type !== 's3t:milestone' || data.game !== game) return;
+        if (typeof data.milestone !== 'string' || !MILESTONE_RE.test(data.milestone)) return;
+        moment(data.milestone, MAJOR.indexOf(data.milestone) !== -1 ? 'major' : 'minor');
+      });
+    }
+
+    /* ---- Loops sign-up ---- */
+
+    function submitEmail(email, source) {
+      var params = new URLSearchParams({ email: email, source: source });
+      if (userGroup) params.set('userGroup', userGroup);
+
+      var controller = typeof AbortController === 'function' ? new AbortController() : null;
+      var timer = controller ? window.setTimeout(function () { controller.abort(); }, REQUEST_TIMEOUT_MS) : 0;
+
+      return fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+        body: params.toString(),
+        signal: controller ? controller.signal : undefined,
+      })
+        .then(function (res) {
+          return res
+            .json()
+            .catch(function () { return null; })
+            .then(function (data) {
+              var message = data && typeof data.message === 'string' ? data.message : '';
+              /* Loops confirms a new contact with HTTP 200 + { success: true }. */
+              if (res.ok && data && data.success === true) return 'signed-up';
+              if (message && ALREADY_RE.test(message)) return 'already';
+              if (res.status === 429) return 'rate-limited';
+              return 'rejected';
+            });
+        })
+        .catch(function () { return 'network'; })
+        .then(function (outcome) {
+          if (timer) window.clearTimeout(timer);
+          return outcome;
+        });
+    }
+
+    function setStatus(form, state, text, withMail) {
+      var status = form.querySelector('[data-pp-status]');
+      if (!state) status.removeAttribute('data-state');
+      else status.setAttribute('data-state', state);
+      status.replaceChildren(document.createTextNode(text));
+      if (withMail) {
+        var link = document.createElement('a');
+        link.href = 'mailto:' + fallbackEmail + '?subject=' + encodeURIComponent(gameTitle + ' build alerts');
+        link.textContent = fallbackEmail;
+        status.appendChild(link);
+      }
+    }
+
+    function setBusy(next) {
+      busy = next;
+      forms.forEach(function (form) {
+        var button = form.querySelector('.pp-submit');
+        button.disabled = next;
+        if (next) button.setAttribute('aria-busy', 'true');
+        else button.removeAttribute('aria-busy');
+        button.textContent = next ? 'Sending…' : copy.buttonLabel;
+      });
+    }
+
+    function onSubmit(form) {
+      if (busy) return;
+      var input = form.querySelector('input[name="email"]');
+      var honeypot = form.querySelector('input[name="_gotcha"]');
+      if (honeypot && honeypot.value.trim() !== '') return;
+
+      var email = input.value.trim();
+      if (!email || !EMAIL_RE.test(email)) {
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+        setStatus(
+          form,
+          'error',
+          email ? 'That does not look like an email address. Check it and try again.' : 'Enter your email address.'
+        );
+        return;
+      }
+      input.removeAttribute('aria-invalid');
+      if (!endpoint) {
+        setStatus(form, 'error', 'Sign-ups are offline right now. Email us: ', true);
+        return;
+      }
+
+      var utms = window.S3T_ATTRIBUTION ? window.S3T_ATTRIBUTION.getUtms() : {};
+      var utmTag = utms.utm_content || utms.utm_source || '';
+      var source = 'secret3rdthing.co|' + sourceTag + (utmTag ? '|' + utmTag : '');
+      var placement = form.getAttribute('data-pp-form');
+
+      setStatus(form, '', '');
+      setBusy(true);
+      submitEmail(email, source).then(function (outcome) {
+        setBusy(false);
+
+        if (outcome === 'signed-up' || outcome === 'already') {
+          if (outcome === 'signed-up' && window.S3T_ATTRIBUTION) {
+            window.S3T_ATTRIBUTION.trackEmailSignupSuccess(window.location.pathname, {
+              game: game,
+              placement: placement,
+              source: source,
+            });
+          }
+          storeSignup();
+          signed = true;
+          successBody = outcome === 'already' ? copy.alreadyBody : copy.successBody;
+          window.clearTimeout(offerTimer);
+          offerTimer = 0;
+          forms.forEach(function (f) { f.reset(); });
+          setExpanded(true);
+          render();
+          announce(copy.successTitle + ' ' + successBody);
+          var scope = form.closest('dialog') || panel;
+          var heading = scope.querySelector('[data-pp-success-title]');
+          if (heading) heading.focus();
+          return;
+        }
+
+        if (outcome === 'rate-limited') {
+          setStatus(form, 'error', 'Too many sign-ups from this connection. Wait a minute, then try again.');
+        } else if (outcome === 'network') {
+          setStatus(form, 'error', 'Could not reach the sign-up service. Check your connection or ad blocker, or email ', true);
+        } else {
+          setStatus(form, 'error', 'That sign-up did not go through. Try again, or email ', true);
+        }
+      });
+    }
+
+    forms.forEach(function (form) {
+      var input = form.querySelector('input[name="email"]');
+      input.addEventListener('input', function () {
+        input.removeAttribute('aria-invalid');
+        setStatus(form, '', '');
+      });
+      input.addEventListener('blur', function () {
+        if (input.value.trim() && !EMAIL_RE.test(input.value.trim())) input.setAttribute('aria-invalid', 'true');
+      });
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        onSubmit(form);
+      });
+    });
+
+    /* ---- clicks ---- */
+
+    toggle.addEventListener('click', function () {
+      var opening = !isExpanded();
+      if (!opening && currentMoment) closedFor[currentMoment] = true;
+      setExpanded(opening);
+      if (opening && window.S3T_ATTRIBUTION) {
+        window.S3T_ATTRIBUTION.track('cta_click', { game: game, placement: 'post_play_bar', dest: 'build_alerts' });
+      }
+    });
+
+    root.addEventListener('click', function (event) {
+      var tier = event.target.closest ? event.target.closest('[data-pp-tier]') : null;
+      if (!tier || !window.S3T_ATTRIBUTION) return;
+      window.S3T_ATTRIBUTION.trackPatreonClick(tier.closest('dialog') ? 'post_play_dialog' : 'post_play_bar', {
+        game: game,
+        tier: tier.getAttribute('data-pp-tier'),
+      });
+    });
+
+    document.addEventListener('click', function (event) {
+      var opener = event.target.closest ? event.target.closest('[data-pp-open]') : null;
+      if (opener) open(opener.getAttribute('data-pp-open') || 'toolbar');
+    });
+
+    render();
+
+    window.S3T_PP = {
+      playStart: playStart,
+      moment: moment,
+      open: open,
+      watchStorage: watchStorage,
+      watchMessages: watchMessages,
+      lightDismiss: lightDismiss,
+    };
+  })();
+</script>
+
+<style>
+  .pp {
+    border-top: 1px solid var(--frame-border);
+  }
+
+  .pp [hidden] {
+    display: none !important;
+  }
+
+  .pp-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding: 10px 12px;
+  }
+
+  .pp-line {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  .pp-toggle,
+  .pp-x {
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .pp-toggle:hover,
+  .pp-x:hover {
+    border-color: var(--ink);
+  }
+
+  .pp-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows 0.26s var(--ease-out), visibility 0s linear 0.26s;
+  }
+
+  .pp[data-state='expanded'] .pp-panel,
+  .pp[data-state='done'] .pp-panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition: grid-template-rows 0.26s var(--ease-out), visibility 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pp-panel,
+    .pp[data-state] .pp-panel {
+      transition: none;
+    }
+  }
+
+  .pp-panel-clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .pp-panel-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding: 14px 12px 16px;
+    border-top: 1px solid var(--frame-border);
+  }
+
+  @media (min-width: 760px) {
+    .pp-panel-body {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  .pp-kicker {
+    margin: 0 0 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .pp-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 400;
+    line-height: 1.2;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+
+  .pp-lead,
+  .pp-success-title {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+
+  .pp-success-title {
+    font-weight: 600;
+    color: var(--success);
+  }
+
+  .pp-form {
+    position: relative;
+    margin-top: 12px;
+    container-type: inline-size;
+  }
+
+  .pp-hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .pp-label {
+    display: block;
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .pp-field {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pp-input {
+    flex: 1 1 200px;
+    min-width: 0;
+    height: 46px;
+    padding: 0 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--ink);
+    caret-color: var(--focus);
+    font-size: 16px;
+  }
+
+  .pp-input:user-invalid {
+    border-color: var(--error);
+  }
+
+  .pp-input[aria-invalid='true'] {
+    border-color: var(--error);
+  }
+
+  .pp-submit {
+    flex: 0 0 auto;
+    min-height: 46px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  @container (max-width: 379px) {
+    .pp-submit {
+      flex-basis: 100%;
+    }
+  }
+
+  .pp-submit:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+
+  .pp-submit:disabled {
+    opacity: 0.65;
+    cursor: progress;
+  }
+
+  .pp-note,
+  .pp-status {
+    margin: 8px 0 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+
+  .pp-status:empty {
+    margin: 0;
+  }
+
+  .pp-status[data-state='error'] {
+    font-size: 13px;
+    color: var(--error);
+  }
+
+  .pp-status :global(a) {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .pp-pass-title {
+    margin: 0 0 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .pp-tiers {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 6px;
+  }
+
+  .pp-tiers a {
+    display: grid;
+    grid-template-columns: 70px minmax(0, 1fr);
+    gap: 10px;
+    align-items: baseline;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  .pp-tiers a:hover {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  .pp-tier-price {
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pp-dialog {
+    width: min(520px, calc(100% - 24px));
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.6);
+  }
+
+  .pp-dialog[open] {
+    display: grid;
+    align-content: start;
+  }
+
+  .pp-dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pp-dialog-head .pp-kicker {
+    margin: 0;
+  }
+
+  .pp-dialog-body {
+    padding: 16px;
+  }
+
+  .pp-dialog-body .pp-pass {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+</style>

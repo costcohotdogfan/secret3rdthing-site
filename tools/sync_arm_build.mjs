@@ -9,7 +9,7 @@
  * Options
  *   --src <dir>      Build to ship. Default: $ARM_DIST, else ../a-reasonable-man/dist beside this repo.
  *   --dest <dir>     Where it lands. Default: public/play/a-reasonable-man/game.
- *   --no-guard       Do not add the playtester-gate guard to the copied HTML entry pages.
+ *   --no-guard       Do not add the canonical play-wrapper guard to the copied HTML entry pages.
  *   --allow-stale    Ship even if the build is older than the game source next to it.
  *   --force          Replace a non-empty --dest that this tool did not create.
  *   --top <n>        How many of the largest files to list (default 12).
@@ -224,13 +224,14 @@ function readGateConfig() {
   return { unlockKey, gatePath, gameSrc: gameSrc ?? '', found: true };
 }
 
+/** Canonical play-wrapper guard: a direct visit to a raw build page goes to the play page (no email needed). */
 function guardSnippet({ unlockKey, gatePath }) {
   const js =
     `(function(){var k=${JSON.stringify(unlockKey)},g=${JSON.stringify(gatePath)},readable=false,pass=false;` +
     `["localStorage","sessionStorage"].forEach(function(n){try{var s=window[n],d=JSON.parse(s.getItem(k)||"null");` +
     `readable=true;if(d&&d.v===1)pass=true}catch(e){}});if(pass||!readable)return;` +
     `try{window.stop()}catch(e){}try{window.top.location.replace(g)}catch(e){window.location.replace(g)}})();`;
-  return `<script ${GUARD_ATTR}>/* Secret 3rd Thing playtester gate (tools/sync_arm_build.mjs) */${js}</script>`;
+  return `<script ${GUARD_ATTR}>/* Secret 3rd Thing canonical play-wrapper guard (tools/sync_arm_build.mjs) */${js}</script>`;
 }
 
 function injectGuard(html, snippet) {
@@ -482,7 +483,9 @@ function sync(opts, report, gate) {
     builtAt: report.builtAt,
     sourceCommit: report.source?.commit ?? null,
     sourceUncommittedFiles: report.source?.uncommittedFiles ?? null,
-    gateGuard: opts.guard ? { unlockKey: gate.unlockKey, gatePath: gate.gatePath, pages: guarded } : null,
+    wrapperGuard: opts.guard
+      ? { kind: 'canonical play-wrapper guard', unlockKey: gate.unlockKey, wrapperPath: gate.gatePath, pages: guarded }
+      : null,
   };
   fs.writeFileSync(path.join(incoming, MARKER_FILE), `${JSON.stringify(marker, null, 2)}\n`);
 
@@ -572,7 +575,7 @@ function main() {
   if (!opts.json) {
     console.log(`\nSynced ${fmtInt(report.fileCount)} files (${fmtMB(report.totalBytes)}) and verified every byte.`);
     console.log(`  -> ${opts.dest}`);
-    if (opts.guard) console.log(`Gate guard added to: ${outcome.guarded.join(', ') || '(already present)'} (key ${gate.unlockKey}, gate ${gate.gatePath})`);
+    if (opts.guard) console.log(`Canonical play-wrapper guard added to: ${outcome.guarded.join(', ') || '(already present)'} (key ${gate.unlockKey}, wrapper ${gate.gatePath})`);
   }
   return 0;
 }

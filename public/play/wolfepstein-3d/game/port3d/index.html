@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script data-s3t-gate-guard>/* Secret 3rd Thing playtester gate (tools/sync_we3d_build.mjs) */(function(){var k="s3t_we3d_playtester_v1",g="/play/wolfepstein-3d/",readable=false,pass=false;["localStorage","sessionStorage"].forEach(function(n){try{var s=window[n],d=JSON.parse(s.getItem(k)||"null");readable=true;if(d&&d.v===1)pass=true}catch(e){}});if(pass||!readable)return;try{window.stop()}catch(e){}try{window.top.location.replace(g)}catch(e){window.location.replace(g)}})();</script>
+  <script data-s3t-gate-guard>/* Secret 3rd Thing canonical play-wrapper guard (tools/sync_we3d_build.mjs) */(function(){var k="s3t_we3d_playtester_v1",g="/play/wolfepstein-3d/",readable=false,pass=false;["localStorage","sessionStorage"].forEach(function(n){try{var s=window[n],d=JSON.parse(s.getItem(k)||"null");readable=true;if(d&&d.v===1)pass=true}catch(e){}});if(pass||!readable)return;try{window.stop()}catch(e){}try{window.top.location.replace(g)}catch(e){window.location.replace(g)}})();</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wolfepstein 3D</title>
@@ -324,7 +324,7 @@
     // (a laser's shock, his own barrel) still land; so does a scripted death (deaths.js / minimap.js send 1e5 and more).
     let dodges = 0;
     function dodged(damage, cause) {
-      if (!player.dodging || !(damage > 0) || damage >= 1e5 || cause === 'shock' || cause === 'barrel') return false;
+      if (!player.dodging || !(damage > 0) || damage >= 1e5 || cause === 'shock' || cause === 'laser_shock' || cause === 'barrel') return false;
       dodges++; flash('DODGED!', .7); WE.sfx.swing();
       return true;
     }
@@ -391,7 +391,7 @@
     const moves = PortMoves.create(Levels.LEVELS, floorIndex, allMoves);
     let blackout = null;   // task 175 (blackout.js), made once the Drop's nose exists
     const levelController = PortLevel.create(THREE, scene, def, level, world, player, flags, triggered,
-      name => { Elfcom.event('flag', name); play.onFlag(name); levelCheckpoint(name); yacht.onFlag(name); if (blackout) blackout.onFlag(name); });   // play: Evidence cards; yacht: the gangplank runs out
+      name => { Elfcom.event('flag', name); play.onFlag(name); levelCheckpoint(name); yacht.onFlag(name); if (blackout) blackout.onFlag(name); window.PortVideos?.onBeat?.(name); });   // play: Evidence cards; yacht: the gangplank runs out
     visuals.addOccluders(levelController.props);
     const keypad = PortKeypad.create(def, world, document.querySelector('#keypad'),
       code => { if (code.hintEvent) Elfcom.event('trigger', code.hintEvent); });
@@ -1242,8 +1242,20 @@
             WE.sfx.checkpoint();
           }
           levelController.checkpointWhen(trigger.id); levelCheckpoint(trigger.id);
-          Elfcom.event('trigger', trigger.id);
-          if (trigger.id === def.finale?.trigger) pendingFinale = true;
+          if (trigger.id === def.finale?.trigger && window.PortVideos && PortVideos.has('beat-t_sun_deck')) {
+            PortVideos.markFired?.('beat:' + trigger.id);
+            PortVideos.play('beat-t_sun_deck', {front: true}).then(() => {
+              Elfcom.event('trigger', trigger.id);
+              pendingFinale = true;
+            }, () => {
+              Elfcom.event('trigger', trigger.id);
+              pendingFinale = true;
+            });
+          } else {
+            Elfcom.event('trigger', trigger.id);
+            if (trigger.id === def.finale?.trigger) pendingFinale = true;
+            window.PortVideos?.onBeat?.(trigger.id);
+          }
         }
         if (mode === 'finale' && flags.has(def.finale?.until) && !ending.enabled) {   // task 173: floor 1 stays first person to the end
           mode = 'sneak'; controller.setMode(mode);

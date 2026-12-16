@@ -3,18 +3,83 @@
 window.WE_VIDEOS = {
  "generated_by": "tools/pack_videos.py",
  "base": "assets/video/",
- "total_bytes": 74240543,
+ "total_bytes": 137833046,
  "slots": {
+  "beat-bookcase_open": [
+   {
+    "file": "beat-bookcase_open__dock_manager_intro_a.mp4",
+    "variant": "dock_manager_intro_a",
+    "duration": 32.71,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 6007698,
+    "faststart": true
+   }
+  ],
+  "beat-galley_chef_down": [
+   {
+    "file": "beat-galley_chef_down__chef_santa_wins.mp4",
+    "variant": "chef_santa_wins",
+    "duration": 11.08,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 2585393,
+    "faststart": true
+   }
+  ],
+  "beat-records_first_desk": [
+   {
+    "file": "beat-records_first_desk__i_hate_moloch.mp4",
+    "variant": "i_hate_moloch",
+    "duration": 23.25,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 4352739,
+    "faststart": true
+   }
+  ],
   "beat-records_searched": [
    {
-    "file": "beat-records_searched__desks.mp4",
-    "variant": "desks",
-    "duration": 87.67,
+    "file": "beat-records_searched__ambush_doom_room_1.mp4",
+    "variant": "ambush_doom_room_1",
+    "duration": 14.0,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 3152685,
+    "faststart": true
+   }
+  ],
+  "beat-shrine_defiled": [
+   {
+    "file": "beat-shrine_defiled__dock_manager_intro_b.mp4",
+    "variant": "dock_manager_intro_b",
+    "duration": 43.89,
     "width": 854,
     "height": 480,
     "vcodec": "h264",
     "acodec": "aac",
-    "bytes": 10241152,
+    "bytes": 4184337,
+    "faststart": true
+   }
+  ],
+  "beat-t_sun_deck": [
+   {
+    "file": "beat-t_sun_deck__ambush_top_deck.mp4",
+    "variant": "ambush_top_deck",
+    "duration": 16.62,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 4041847,
     "faststart": true
    }
   ],
@@ -33,14 +98,27 @@ window.WE_VIDEOS = {
   ],
   "boss-part1-won": [
    {
-    "file": "boss-part1-won__yacht_fight_b.mp4",
-    "variant": "yacht_fight_b",
-    "duration": 50.54,
+    "file": "boss-part1-won__mid_fight_shift.mp4",
+    "variant": "mid_fight_shift",
+    "duration": 42.83,
     "width": 854,
     "height": 480,
     "vcodec": "h264",
     "acodec": "aac",
-    "bytes": 8772553,
+    "bytes": 4938848,
+    "faststart": true
+   }
+  ],
+  "boss-part2-won": [
+   {
+    "file": "boss-part2-won__finale_part_a.mp4",
+    "variant": "finale_part_a",
+    "duration": 20.83,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 3713007,
     "faststart": true
    }
   ],
@@ -57,9 +135,98 @@ window.WE_VIDEOS = {
     "faststart": true
    }
   ],
-  "death-bite": [
+  "death-boss-chopper": [
    {
-    "file": "death-bite__dog.mp4",
+    "file": "death-boss-chopper__missile.mp4",
+    "variant": "missile",
+    "duration": 11.21,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 2613219,
+    "faststart": true
+   }
+  ],
+  "death-boss-grenade": [
+   {
+    "file": "death-boss-grenade__yachtmaster.mp4",
+    "variant": "yachtmaster",
+    "duration": 9.33,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 2390349,
+    "faststart": true
+   }
+  ],
+  "death-boss-harpoon": [
+   {
+    "file": "death-boss-harpoon__yachtmaster.mp4",
+    "variant": "yachtmaster",
+    "duration": 8.62,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 2187827,
+    "faststart": true
+   }
+  ],
+  "death-chef": [
+   {
+    "file": "death-chef__santa_dies.mp4",
+    "variant": "santa_dies",
+    "duration": 11.83,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 2446227,
+    "faststart": true
+   }
+  ],
+  "death-dock-manager": [
+   {
+    "file": "death-dock-manager__a.mp4",
+    "variant": "a",
+    "duration": 10.58,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 1824858,
+    "faststart": true
+   },
+   {
+    "file": "death-dock-manager__b.mp4",
+    "variant": "b",
+    "duration": 7.96,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 1542740,
+    "faststart": true
+   }
+  ],
+  "death-doom-room": [
+   {
+    "file": "death-doom-room__ambush.mp4",
+    "variant": "ambush",
+    "duration": 8.12,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 1919887,
+    "faststart": true
+   }
+  ],
+  "death-lit-pier-bite": [
+   {
+    "file": "death-lit-pier-bite__dog.mp4",
     "variant": "dog",
     "duration": 11.38,
     "width": 854,
@@ -70,9 +237,9 @@ window.WE_VIDEOS = {
     "faststart": true
    }
   ],
-  "death-melee": [
+  "death-lit-pier-melee": [
    {
-    "file": "death-melee__dockworkers.mp4",
+    "file": "death-lit-pier-melee__dockworkers.mp4",
     "variant": "dockworkers",
     "duration": 12.45,
     "width": 854,
@@ -83,9 +250,22 @@ window.WE_VIDEOS = {
     "faststart": true
    }
   ],
-  "death-shot": [
+  "death-lit-pier-shock": [
    {
-    "file": "death-shot__mercs.mp4",
+    "file": "death-lit-pier-shock__wire.mp4",
+    "variant": "wire",
+    "duration": 8.17,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 1655513,
+    "faststart": true
+   }
+  ],
+  "death-lit-pier-shot": [
+   {
+    "file": "death-lit-pier-shot__mercs.mp4",
     "variant": "mercs",
     "duration": 11.4,
     "width": 854,
@@ -96,29 +276,276 @@ window.WE_VIDEOS = {
     "faststart": true
    }
   ],
+  "death-rudolf-bite": [
+   {
+    "file": "death-rudolf-bite__dog.mp4",
+    "variant": "dog",
+    "duration": 5.21,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 1022621,
+    "faststart": true
+   }
+  ],
+  "death-rudolf-blast": [
+   {
+    "file": "death-rudolf-blast__barrels.mp4",
+    "variant": "barrels",
+    "duration": 7.62,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 1688304,
+    "faststart": true
+   }
+  ],
+  "death-rudolf-melee": [
+   {
+    "file": "death-rudolf-melee__dockworkers.mp4",
+    "variant": "dockworkers",
+    "duration": 10.58,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 1530908,
+    "faststart": true
+   }
+  ],
+  "death-rudolf-shock": [
+   {
+    "file": "death-rudolf-shock__wire.mp4",
+    "variant": "wire",
+    "duration": 7.25,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 1613385,
+    "faststart": true
+   }
+  ],
+  "death-rudolf-shot": [
+   {
+    "file": "death-rudolf-shot__guns.mp4",
+    "variant": "guns",
+    "duration": 10.58,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 1597602,
+    "faststart": true
+   }
+  ],
+  "death-top-deck-swarm": [
+   {
+    "file": "death-top-deck-swarm__mercs_demons.mp4",
+    "variant": "mercs_demons",
+    "duration": 8.92,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 2137044,
+    "faststart": true
+   }
+  ],
+  "death-yacht-alarm-melee": [
+   {
+    "file": "death-yacht-alarm-melee__alarms.mp4",
+    "variant": "alarms",
+    "duration": 10.42,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 2470509,
+    "faststart": true
+   }
+  ],
+  "death-yacht-alarm-shot": [
+   {
+    "file": "death-yacht-alarm-shot__alarms.mp4",
+    "variant": "alarms",
+    "duration": 9.54,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 1966474,
+    "faststart": true
+   }
+  ],
+  "death-yacht-melee": [
+   {
+    "file": "death-yacht-melee__interior_a.mp4",
+    "variant": "interior_a",
+    "duration": 10.88,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 2283689,
+    "faststart": true
+   }
+  ],
+  "death-yacht-shot": [
+   {
+    "file": "death-yacht-shot__interior.mp4",
+    "variant": "interior",
+    "duration": 7.83,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 1554612,
+    "faststart": true
+   }
+  ],
   "ending": [
    {
-    "file": "ending__yacht_finale.mp4",
-    "variant": "yacht_finale",
-    "duration": 64.96,
+    "file": "ending__finale_part_b.mp4",
+    "variant": "finale_part_b",
+    "duration": 46.92,
     "width": 854,
     "height": 480,
     "vcodec": "h264",
     "acodec": "aac",
-    "bytes": 9893309,
+    "bytes": 4998991,
+    "faststart": true
+   }
+  ],
+  "galley-intro": [
+   {
+    "file": "galley-intro__chef_intro.mp4",
+    "variant": "chef_intro",
+    "duration": 16.79,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 3322176,
     "faststart": true
    }
   ],
   "intro": [
    {
-    "file": "intro__level1_open.mp4",
-    "variant": "level1_open",
-    "duration": 92.0,
+    "file": "intro__level1_open_part_a.mp4",
+    "variant": "level1_open_part_a",
+    "duration": 65.83,
     "width": 854,
     "height": 480,
     "vcodec": "h264",
     "acodec": "aac",
-    "bytes": 18415787,
+    "bytes": 9373534,
+    "faststart": true
+   }
+  ],
+  "intro-part-b": [
+   {
+    "file": "intro-part-b__level1_open_part_b.mp4",
+    "variant": "level1_open_part_b",
+    "duration": 24.42,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 5945677,
+    "faststart": true
+   }
+  ],
+  "rebirth-boss": [
+   {
+    "file": "rebirth-boss__yachtmaster.mp4",
+    "variant": "yachtmaster",
+    "duration": 13.04,
+    "width": 854,
+    "height": 480,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 1918052,
+    "faststart": true
+   }
+  ],
+  "rebirth-first": [
+   {
+    "file": "rebirth-first__evergreen.mp4",
+    "variant": "evergreen",
+    "duration": 72.29,
+    "width": 854,
+    "height": 480,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 9450557,
+    "faststart": true
+   }
+  ],
+  "rebirth-lit-pier": [
+   {
+    "file": "rebirth-lit-pier__pier_a.mp4",
+    "variant": "pier_a",
+    "duration": 10.08,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 1761878,
+    "faststart": true
+   }
+  ],
+  "rebirth-rudolf": [
+   {
+    "file": "rebirth-rudolf__pier_blackout.mp4",
+    "variant": "pier_blackout",
+    "duration": 6.08,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 1634850,
+    "faststart": true
+   }
+  ],
+  "rebirth-top-deck-demons": [
+   {
+    "file": "rebirth-top-deck-demons__mercs_demons.mp4",
+    "variant": "mercs_demons",
+    "duration": 4.08,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 1147848,
+    "faststart": true
+   }
+  ],
+  "rebirth-yacht-alarm": [
+   {
+    "file": "rebirth-yacht-alarm__red_alert.mp4",
+    "variant": "red_alert",
+    "duration": 5.06,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 2264393,
+    "faststart": true
+   }
+  ],
+  "rebirth-yacht-interior": [
+   {
+    "file": "rebirth-yacht-interior__cabin.mp4",
+    "variant": "cabin",
+    "duration": 5.06,
+    "width": 1280,
+    "height": 720,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "bytes": 1675026,
     "faststart": true
    }
   ]

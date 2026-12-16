@@ -1,19 +1,19 @@
 #!/usr/bin/env node
 /**
- * tools/verify_we3d_gate.mjs — headless-browser proof that the Wolfepstein 3D playtester gate holds.
+ * tools/verify_we3d_gate.mjs — headless-browser proof of the Wolfepstein 3D play-first flow:
+ * content advisory (no email), game mount, post-play sign-up, and the canonical play-wrapper guard.
  *
  *   npm run build && npm run preview            (in another terminal)
  *   node tools/verify_we3d_gate.mjs --base http://localhost:4321
  *
  * Loops is ALWAYS mocked here: no request ever leaves for app.loops.so, so no test address
- * lands on the real list. The page under test decides the mode: a build with
- * WE3D_PLAYABLE_LIVE = true runs the full "no email, no play" suite, a sealed build runs the
- * pre-launch suite.
+ * lands on the real list. Patreon is stubbed too. The page under test decides the mode: a build
+ * with WE3D_PLAYABLE_LIVE = true runs the live suite, a sealed build runs the pre-launch suite.
  *
  * Options
  *   --base <url>       Preview server to test. Default http://localhost:4321
  *   --stub-game        Answer the game URL with a stub page (use when the build is not synced).
- *   --proof <file>     Write a labeled proof sheet (PNG) of the key states.
+ *   --proof <file>     Write a labeled proof sheet (PNG) of the key desktop and mobile states.
  *   --browser <name>   firefox (default) or chromium.
  *
  * Playwright is not a dependency of this site. It is loaded from this repo if present,
@@ -26,10 +26,16 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const GATE_PATH = '/play/wolfepstein-3d/';
+const WRAPPER_PATH = '/play/wolfepstein-3d/';
 const GAME_PREFIX = '/play/wolfepstein-3d/game/';
+const GAME_SLUG = 'wolfepstein-3d';
 const LOOPS_GLOB = '**://app.loops.so/**';
 const TEST_EMAIL = 'playtester@example.com';
+const EXPECTED_VIDEOS = 42;
+const ADVISORY_KEY = 's3t_we3d_advisory_v1';
+const UNLOCK_KEY = 's3t_we3d_playtester_v1';
+const SAVE_KEY = 'wolfepstein.save.3d';
+const MOBILE = { width: 390, height: 844 };
 
 /* ------------------------------------------------------------------ args */
 
@@ -73,43 +79,41 @@ function check(group, name, ok, detail = '') {
 
 const SEL = {
   gate: '[data-we3d-gate]',
-  lock: '[data-we3d-lock]',
-  email: '#gate-email',
-  submit: '[data-we3d-submit]',
-  status: '[data-we3d-status]',
-  switch: '[data-we3d-switch]',
-  label: '[data-we3d-label]',
+  advisory: '[data-we3d-advisory]',
+  accept: '[data-we3d-accept]',
+  sealed: '[data-we3d-sealed]',
+  game: 'iframe[data-we3d-game]',
   actions: '[data-we3d-actions]',
   fullscreen: '[data-we3d-fullscreen]',
   notes: '[data-we3d-notes]',
-  relock: '[data-we3d-relock]',
-  game: 'iframe[data-we3d-game]',
-  cleared: '[data-we3d-cleared]',
-  barLabel: '[data-we3d-bar-label]',
+  showAdvisory: '[data-we3d-show-advisory]',
+  advisoryDialog: '[data-we3d-advisory-dialog]',
+  pp: '[data-pp]',
+  ppToggle: '[data-pp-toggle]',
+  ppPanel: '[data-pp-panel]',
+  ppDialog: '.pp-dialog',
+  toolbarAlerts: '[data-pp-open="toolbar"]',
 };
 
 const STUB_GAME = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>WE3D stub build</title>
 <style>html,body{margin:0;height:100%;background:#0b1420;color:#e6cc91;font:600 22px monospace;display:grid;place-items:center}</style>
-</head><body><div id="game">STUB GAME BUILD — iframe mounted after unlock</div></body></html>`;
+</head><body><div id="game">STUB GAME BUILD</div></body></html>`;
 
 /**
  * A fresh browser context (= fresh storage) with Loops mocked.
- * `session.loops` is swapped per step: a function(request) -> { status, json } | 'abort'.
+ * `session.loops` is swapped per step: a function(request) -> { status, json }.
  */
-async function openSession(browser, { viewport = { width: 1280, height: 900 } } = {}) {
+async function openSession(browser, { viewport = { width: 1280, height: 900 }, minMajorZero = true } = {}) {
   const context = await browser.newContext({ viewport });
+  const origin = new URL(args.base).origin;
   const session = {
     context,
     loops: () => ({ status: 500, json: { success: false, message: 'unexpected call' } }),
     loopsCalls: [],
     gameRequests: [],
-    gateErrors: [],
+    wrapperErrors: [],
     gameErrors: [],
     badResponses: [],
-    /* While a Loops outage is being simulated, the browser itself logs the failed request.
-       Those lines are collected here, apart from real page errors. */
-    simulatingOutage: false,
-    outageNoise: [],
   };
 
   await context.route(LOOPS_GLOB, async (route) => {
@@ -121,19 +125,26 @@ async function openSession(browser, { viewport = { width: 1280, height: 900 } } 
       body: request.postData() || '',
     });
     const reply = session.loops(request);
-    if (reply === 'abort') return route.abort('failed');
     return route.fulfill({
       status: reply.status,
       contentType: 'application/json',
       headers: { 'access-control-allow-origin': '*' },
-      body: reply.raw ?? JSON.stringify(reply.json),
+      body: JSON.stringify(reply.json),
     });
   });
-
+  await context.route(
+    (url) => url.hostname.endsWith('patreon.com'),
+    (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Patreon stub</title>' })
+  );
   if (args.stubGame) {
     await context.route(`**${GAME_PREFIX}**`, (route) =>
       route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: STUB_GAME })
     );
+  }
+  if (minMajorZero) {
+    await context.addInitScript(() => {
+      window.__S3T_PP_MIN_MAJOR_MS = 0;
+    });
   }
 
   const page = await context.newPage();
@@ -144,239 +155,350 @@ async function openSession(browser, { viewport = { width: 1280, height: 900 } } 
   });
   page.on('response', (response) => {
     const url = new URL(response.url());
-    if (response.status() >= 400 && url.origin === new URL(args.base).origin && !url.pathname.startsWith(GAME_PREFIX)) {
+    if (response.status() >= 400 && url.origin === origin) {
       session.badResponses.push(`${response.status()} ${url.pathname}`);
     }
   });
   page.on('console', (message) => {
     if (message.type() !== 'error') return;
     const where = message.location()?.url || '';
-    if (session.simulatingOutage && message.text().includes('app.loops.so')) {
-      session.outageNoise.push(message.text());
-      return;
-    }
-    (where.includes(GAME_PREFIX) ? session.gameErrors : session.gateErrors).push(message.text());
+    (where.includes(GAME_PREFIX) ? session.gameErrors : session.wrapperErrors).push(message.text());
   });
   page.on('pageerror', (error) => {
     const inGame = String(error.stack || '').includes(GAME_PREFIX);
-    (inGame ? session.gameErrors : session.gateErrors).push(`pageerror: ${error.message}`);
+    (inGame ? session.gameErrors : session.wrapperErrors).push(`pageerror: ${error.message}`);
   });
 
   return session;
 }
 
 const iframeCount = (page) => page.evaluate(() => document.querySelectorAll('iframe').length);
-const storedFlag = (page, key) => page.evaluate((k) => window.localStorage.getItem(k), key);
-const statusText = (page) => page.locator(SEL.status).innerText();
-
-async function submitEmail(page, value) {
-  await page.locator(SEL.email).fill(value);
-  await page.locator(SEL.submit).click();
-}
-
-/** Submit and wait until the form is idle again or the gate is gone. */
-async function submitAndSettle(page, value) {
-  await submitEmail(page, value);
-  await page.waitForFunction(
-    ([lockSel, submitSel]) => {
-      const button = document.querySelector(submitSel);
-      return !document.querySelector(lockSel) || (button && !button.disabled);
-    },
-    [SEL.lock, SEL.submit],
-    { timeout: 20000 }
+const stored = (page, key) => page.evaluate((k) => window.localStorage.getItem(k), key);
+const storedRecord = async (page, key) => JSON.parse((await stored(page, key)) || 'null');
+const funnel = (page) => page.evaluate(() => window.S3T_ATTRIBUTION.events.slice());
+const ppState = (page) => page.locator(SEL.pp).getAttribute('data-state');
+const dialogOpen = (page) => page.evaluate((sel) => document.querySelector(sel)?.open === true, SEL.ppDialog);
+const overflowPx = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+const s3tKeys = (page) =>
+  page.evaluate(() =>
+    [...Object.keys(window.localStorage), ...Object.keys(window.sessionStorage)].filter((k) => k.startsWith('s3t_'))
   );
+
+async function until(page, fn, arg, timeout = 8000) {
+  return page.waitForFunction(fn, arg, { timeout }).then(() => true, () => false);
 }
+const waitState = (page, state, timeout) =>
+  until(page, (s) => document.querySelector('[data-pp]').dataset.state === s, state, timeout);
+const waitDialog = (page, open, timeout) =>
+  until(page, ([sel, o]) => document.querySelector(sel).open === o, [SEL.ppDialog, open], timeout);
 
 async function waitForGame(page) {
   const frame = page.locator(SEL.game);
   await frame.waitFor({ state: 'attached', timeout: 10000 });
   const handle = await frame.elementHandle();
   const content = await handle.contentFrame();
-  await content.waitForLoadState('load', { timeout: 60000 });
+  await content.waitForURL(`**${GAME_PREFIX}**`, { timeout: 60000 });
+  await content.waitForLoadState('load', { timeout: 90000 });
   if (!args.stubGame) {
     /* the real build: give the title screen a moment to draw */
     await content.locator('#game').waitFor({ state: 'attached', timeout: 30000 }).catch(() => {});
-    await page.waitForTimeout(6000);
+    await page.waitForTimeout(5000);
   }
   return content;
 }
+
+const emit = (frame, name) =>
+  frame.evaluate((n) => window.dispatchEvent(new CustomEvent(n, { detail: { id: 'verify' } })), name);
+
+const moments = (events, milestone) => events.filter((e) => e.event === 'meaningful_moment' && e.milestone === milestone);
 
 /* ------------------------------------------------------------ live suite */
 
 async function liveSuite(browser, config, shots) {
   const G = 'live';
   const s = await openSession(browser);
-  const { page } = s;
-  const gateUrl = `${args.base}${GATE_PATH}`;
+  const { page, context } = s;
+  const wrapperUrl = `${args.base}${WRAPPER_PATH}`;
+  const dialog = page.locator(SEL.ppDialog);
 
-  /* (a) locked gate blocks the game */
-  await page.goto(gateUrl, { waitUntil: 'load' });
-  await page.waitForTimeout(1500);
-  check(G, 'locked: gate card is visible', await page.locator(SEL.lock).isVisible());
-  const cardText = await page.locator(SEL.lock).innerText();
-  check(G, 'locked: card reads "Early Release Playtester Access" + "No Email, No Play"',
-    /early release playtester access/i.test(cardText) && /no email,\s*no\s*play/i.test(cardText));
-  check(G, 'locked: zero <iframe> elements in the page', (await iframeCount(page)) === 0, `iframes=${await iframeCount(page)}`);
-  check(G, 'locked: page has a single frame (nothing embedded)', page.frames().length === 1, `frames=${page.frames().length}`);
-  check(G, 'locked: no request for any game file', s.gameRequests.length === 0, `game requests=${s.gameRequests.length}`);
-  check(G, 'locked: no unlock flag in localStorage', (await storedFlag(page, config.unlockKey)) === null);
-  check(G, 'locked: Fullscreen / Send Playtest Notes toolbar is hidden', await page.locator(SEL.actions).isHidden());
-  check(G, 'locked: helper "Already signed up? Enter your playtester email to unlock" is offered',
-    /already signed up\? enter your playtester email to unlock/i.test(await page.locator(SEL.switch).innerText()));
-  shots.push({ label: '1 · LOCKED — gate covers the game viewport, 0 iframes, 0 game requests', png: await page.screenshot() });
+  /* 1 · fresh visit: advisory only */
+  await page.goto(wrapperUrl, { waitUntil: 'load' });
+  await page.waitForTimeout(1200);
+  check(G, 'fresh: Content & Satire Advisory is shown', await page.locator(SEL.advisory).isVisible());
+  const cardText = await page.locator(SEL.advisory).innerText();
+  check(G, 'fresh: card carries the MATURE · SHOCK SATIRE badge', /mature · shock satire/i.test(cardText));
+  check(G, 'fresh: no email input anywhere in the game frame',
+    (await page.locator('.stage-frame input[type="email"], .stage-frame input[name="email"]').count()) === 0);
+  check(G, 'fresh: zero iframes and zero game requests', (await iframeCount(page)) === 0 && s.gameRequests.length === 0,
+    `iframes=${await iframeCount(page)} requests=${s.gameRequests.length}`);
+  check(G, 'fresh: no advisory or guard flag yet',
+    (await stored(page, ADVISORY_KEY)) === null && (await stored(page, UNLOCK_KEY)) === null);
+  shots.push({ label: '1 · DESKTOP · first visit: content advisory, no email, 0 iframes', png: await page.screenshot() });
 
-  /* (b) invalid and empty emails are rejected, and nothing is sent */
-  await page.locator(SEL.submit).click();
-  check(G, 'empty email: rejected with a clear message', /enter your email/i.test(await statusText(page)), await statusText(page));
-  check(G, 'empty email: field is marked invalid', (await page.locator(SEL.email).getAttribute('aria-invalid')) === 'true');
+  /* 2 · one click plays */
+  const acceptText = (await page.locator(SEL.accept).innerText()).trim();
+  check(G, 'play button reads "Play Level 1 Free — Zero Email Required"', acceptText === 'Play Level 1 Free — Zero Email Required', acceptText);
+  await page.locator(SEL.accept).click();
+  const game = await waitForGame(page);
+  check(G, 'play: exactly one game iframe, pointing at the configured build',
+    (await iframeCount(page)) === 1 && (await page.locator(SEL.game).getAttribute('src')) === config.gameSrc);
+  check(G, 'play: advisory card is gone', (await page.locator(SEL.advisory).count()) === 0);
+  const advisory = await storedRecord(page, ADVISORY_KEY);
+  const flag = await storedRecord(page, UNLOCK_KEY);
+  check(G, `play: ${ADVISORY_KEY} saved`, advisory?.v === 1);
+  check(G, `play: guard flag ${UNLOCK_KEY} saved with via "advisory"`, flag?.v === 1 && flag.via === 'advisory', JSON.stringify(flag));
+  let events = await funnel(page);
+  check(G, 'funnel: visit and play_start (advisory_accept) recorded',
+    events.some((e) => e.event === 'visit' && e.game === GAME_SLUG) &&
+      events.some((e) => e.event === 'play_start' && e.mode === 'advisory_accept'));
+  check(G, 'play: zero Loops requests', s.loopsCalls.length === 0, `calls=${s.loopsCalls.length}`);
+  check(G, 'play: toolbar offers Fullscreen, Build Alerts, Notes and Show advisory',
+    (await page.locator(SEL.fullscreen).isVisible()) && (await page.locator(SEL.toolbarAlerts).isVisible()) &&
+      (await page.locator(SEL.notes).isVisible()) && (await page.locator(SEL.showAdvisory).isVisible()));
 
-  const invalid = ['not-an-email', 'a@b', 'two words@example.com', '@example.com', 'name@domain.'];
-  let invalidRejected = 0;
-  for (const value of invalid) {
-    await submitEmail(page, value);
-    if (/does not look like an email/i.test(await statusText(page))) invalidRejected += 1;
-  }
-  check(G, `invalid emails: all ${invalid.length} rejected with a clear message`, invalidRejected === invalid.length, `${invalidRejected}/${invalid.length}`);
-  check(G, 'invalid emails: no request sent to Loops', s.loopsCalls.length === 0, `loops calls=${s.loopsCalls.length}`);
-  check(G, 'invalid emails: still locked, zero iframes, no flag',
-    (await iframeCount(page)) === 0 && (await storedFlag(page, config.unlockKey)) === null && (await page.locator(SEL.lock).isVisible()));
-  shots.push({ label: '2 · INVALID EMAIL — rejected in the form, nothing sent to Loops, still sealed', png: await page.screenshot() });
-
-  /* Loops says no -> stays sealed */
-  const refusals = [
-    ['HTTP 500', () => ({ status: 500, json: { success: false, message: 'Internal error' } }), /did not go through/i],
-    ['HTTP 200 without success:true', () => ({ status: 200, json: { success: false } }), /did not go through/i],
-    ['HTTP 200 with a non-JSON body', () => ({ status: 200, raw: '<html>ok</html>' }), /did not go through/i],
-    ['HTTP 429 rate limit', () => ({ status: 429, json: { success: false, message: 'Too many requests' } }), /too many sign-ups/i],
-    ['network failure', () => 'abort', /could not reach the sign-up service/i],
-  ];
-  s.simulatingOutage = true;
-  for (const [name, handler, expected] of refusals) {
-    s.loops = handler;
-    await submitAndSettle(page, TEST_EMAIL);
-    const text = await statusText(page);
-    const sealed = (await iframeCount(page)) === 0 && (await storedFlag(page, config.unlockKey)) === null && (await page.locator(SEL.lock).isVisible());
-    check(G, `Loops ${name}: stays sealed with a clear message`, sealed && expected.test(text), text);
-  }
-  await page.waitForTimeout(300);
-  s.simulatingOutage = false;
-  check(G, 'refused sign-ups: no request for any game file', s.gameRequests.length === 0,
-    `game requests=${s.gameRequests.length}; browser network lines from the simulated outages=${s.outageNoise.length}`);
-
-  /* (c) mocked Loops 200 unlocks, mounts the iframe, persists */
-  const callsBefore = s.loopsCalls.length;
-  s.loops = () => ({ status: 200, json: { success: true } });
-  await submitAndSettle(page, TEST_EMAIL);
-  const call = s.loopsCalls[callsBefore];
-  const body = new URLSearchParams(call?.body || '');
-  check(G, 'unlock: posts to the configured Loops endpoint', call && call.method === 'POST' && call.url === config.endpoint, call?.url);
-  check(G, 'unlock: form-encoded body carries email + userGroup "Wolfepstein 3D Early Access"',
-    call && call.contentType.includes('application/x-www-form-urlencoded') && body.get('email') === TEST_EMAIL && body.get('userGroup') === config.userGroup,
-    `userGroup=${body.get('userGroup')}`);
-  check(G, 'unlock: source tags the sign-up as coming from the play gate', (body.get('source') || '').startsWith('secret3rdthing.co|we3d-play-gate'), body.get('source') || '');
-
-  const gameFrame = await waitForGame(page);
-  check(G, 'unlock: gate card is removed from the page', (await page.locator(SEL.lock).count()) === 0);
-  check(G, 'unlock: exactly one game iframe is mounted', (await iframeCount(page)) === 1 && (await page.locator(SEL.game).count()) === 1);
-  const src = await page.locator(SEL.game).getAttribute('src');
-  check(G, 'unlock: iframe points at the configured game build', src === config.gameSrc, src || '');
-  const gameTitle = await gameFrame.title().catch(() => '');
-  check(G, 'unlock: game document loaded inside the iframe', gameTitle.length > 0 && new URL(gameFrame.url()).pathname === config.gameSrc, `title="${gameTitle}"`);
   if (!args.stubGame) {
-    const webgl = await gameFrame.evaluate(() => Boolean(document.querySelector('#game')?.getContext('webgl2'))).catch(() => false);
-    check(G, 'unlock: real build is running (WebGL2 canvas alive)', webgl);
+    const webgl = await game.evaluate(() => Boolean(document.querySelector('#game')?.getContext('webgl2'))).catch(() => false);
+    check(G, 'real build: WebGL2 canvas alive', webgl);
+    await game.waitForFunction(() => window.WE_VIDEOS && window.WE_VIDEOS.slots, null, { timeout: 30000 }).catch(() => {});
+    const videos = await game.evaluate(() => {
+      const manifest = window.WE_VIDEOS || { slots: {} };
+      const base = (window.WE_ASSET_BASE || '') + (manifest.base || 'assets/video/');
+      return Object.values(manifest.slots).flat().map((e) => new URL(e.url || base + e.file, window.location.href).href);
+    });
+    check(G, `real build: WE_VIDEOS lists ${EXPECTED_VIDEOS} videos`, videos.length === EXPECTED_VIDEOS, `found=${videos.length}`);
+    const broken = [];
+    for (const url of videos) {
+      const res = await context.request.get(url, { headers: { Range: 'bytes=0-63' } });
+      if (res.status() !== 200 && res.status() !== 206) broken.push(`${res.status()} ${new URL(url).pathname}`);
+    }
+    check(G, 'real build: every listed .mp4 answers 200 or 206', videos.length > 0 && broken.length === 0,
+      broken.length ? broken.slice(0, 4).join(', ') : `${videos.length}/${videos.length}`);
+    check(G, 'real build: zero console errors and zero page errors', s.wrapperErrors.length === 0 && s.gameErrors.length === 0,
+      [...s.wrapperErrors, ...s.gameErrors].slice(0, 3).join(' | '));
+    check(G, 'real build: zero failed responses (0 404s)', s.badResponses.length === 0, s.badResponses.slice(0, 5).join(', '));
   }
-  const rawFlag = await storedFlag(page, config.unlockKey);
-  let flag = null;
-  try { flag = JSON.parse(rawFlag); } catch { /* reported below */ }
-  check(G, `unlock: localStorage flag ${config.unlockKey} is set`, flag && flag.v === 1, rawFlag || 'null');
-  check(G, 'unlock: the flag stores no email address', rawFlag !== null && !rawFlag.includes('@') && !rawFlag.includes('playtester'));
-  check(G, 'unlock: Fullscreen button is shown', await page.locator(SEL.fullscreen).isVisible());
-  const notesHref = (await page.locator(SEL.notes).getAttribute('href')) || '';
-  check(G, 'unlock: "Send Playtest Notes" mails hello@secret3rdthing.co',
-    (await page.locator(SEL.notes).isVisible()) && notesHref.startsWith('mailto:hello@secret3rdthing.co?'), notesHref.slice(0, 48));
-  shots.push({ label: '3 · UNLOCKED — mocked Loops 200 { success: true } → gate removed, game iframe mounted', png: await page.screenshot() });
+  shots.push({ label: '2 · DESKTOP · playing after one click, sign-up bar docked and collapsed', png: await page.screenshot() });
 
-  /* fullscreen */
   await page.locator(SEL.fullscreen).click();
-  const wentFullscreen = await page
-    .waitForFunction(() => document.fullscreenElement?.matches('[data-we3d-frame]') === true, null, { timeout: 5000 })
-    .then(() => true, () => false);
+  const wentFullscreen = await until(page, () => document.fullscreenElement?.matches('[data-we3d-frame]') === true, null, 5000);
   check(G, 'fullscreen: button puts the game frame in fullscreen', wentFullscreen);
   if (wentFullscreen) {
-    check(G, 'fullscreen: button label flips to "Exit Fullscreen"', /exit fullscreen/i.test(await page.locator(SEL.fullscreen).innerText()));
     await page.evaluate(() => document.exitFullscreen());
-    await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 }).catch(() => {});
+    await until(page, () => !document.fullscreenElement, null, 5000);
   }
 
-  /* persists across reload, with no second sign-up */
-  const callsBeforeReload = s.loopsCalls.length;
+  /* 3 · returning visitor boots straight in */
   await page.reload({ waitUntil: 'load' });
-  await waitForGame(page);
-  check(G, 'reload: still unlocked (no gate card)', (await page.locator(SEL.lock).count()) === 0);
-  check(G, 'reload: game iframe mounts again from the localStorage flag', (await page.locator(SEL.game).count()) === 1);
-  check(G, 'reload: no new Loops request', s.loopsCalls.length === callsBeforeReload, `loops calls=${s.loopsCalls.length - callsBeforeReload}`);
-  shots.push({ label: '4 · AFTER RELOAD — unlock persists via localStorage, no second sign-up', png: await page.screenshot() });
+  let frame = await waitForGame(page);
+  events = await funnel(page);
+  check(G, 'reload: game mounts with no advisory', (await page.locator(SEL.advisory).count()) === 0 && (await iframeCount(page)) === 1);
+  check(G, 'reload: play_start mode is "returning"', events.some((e) => e.event === 'play_start' && e.mode === 'returning'));
+  check(G, 'reload: still zero Loops requests', s.loopsCalls.length === 0);
 
-  check(G, 'gate page: zero console errors and zero page errors', s.gateErrors.length === 0,
-    s.gateErrors.length ? s.gateErrors.slice(0, 3).join(' | ') : `errors=0; excluded: ${s.outageNoise.length} browser network line(s) logged while Loops outages were simulated`);
-  check(G, 'gate page: no failed same-origin responses', s.badResponses.length === 0, s.badResponses.slice(0, 5).join(', '));
-  if (!args.stubGame) {
-    check(G, 'game iframe: zero console errors and zero page errors', s.gameErrors.length === 0, s.gameErrors.slice(0, 3).join(' | '));
-  }
+  await page.locator(SEL.showAdvisory).click();
+  const advisoryShown = await page.locator(SEL.advisoryDialog).isVisible();
+  await page.locator(`${SEL.advisoryDialog} button[value="back"]`).click();
+  check(G, '"Show advisory" opens a dialog and "Back to the game" closes it',
+    advisoryShown && !(await page.locator(SEL.advisoryDialog).isVisible()) && (await stored(page, ADVISORY_KEY)) !== null);
 
-  /* re-lock */
-  await Promise.all([page.waitForEvent('load'), page.locator(SEL.relock).click()]);
-  await page.waitForTimeout(500);
-  check(G, 're-lock: flag cleared, gate back, zero iframes',
-    (await storedFlag(page, config.unlockKey)) === null && (await page.locator(SEL.lock).isVisible()) && (await iframeCount(page)) === 0);
-  await s.context.close();
+  /* 4 · milestones: minor moments dock the bar, the finale opens the dialog */
+  check(G, 'bar starts collapsed', (await ppState(page)) === 'collapsed');
+  await frame.evaluate((key) => window.localStorage.setItem(key, JSON.stringify({ savedAt: Date.now() })), SAVE_KEY);
+  check(G, 'save: pressing Save expands the docked bar', await waitState(page, 'expanded', 6000));
+  check(G, 'save: no dialog opens', !(await dialogOpen(page)));
+  events = await funnel(page);
+  check(G, 'save: meaningful_moment save:checkpoint is minor', moments(events, 'save:checkpoint')[0]?.weight === 'minor');
+  const frameBox = await page.locator('.stage-frame').boundingBox();
+  const panelBox = await page.locator(SEL.ppPanel).boundingBox();
+  check(G, 'save: the bar sits below the canvas and does not cover it', panelBox.y >= frameBox.y + frameBox.height - 1);
 
-  /* returning-playtester helper + Loops "already on list" */
-  const r = await openSession(browser);
-  await r.page.goto(gateUrl, { waitUntil: 'load' });
-  await r.page.locator(SEL.switch).click();
-  check(G, 'helper state: label switches to "Your playtester email" and button to "Unlock with my email"',
-    /your playtester email/i.test(await r.page.locator(SEL.label).innerText()) && /unlock with my email/i.test(await r.page.locator(SEL.submit).innerText()));
-  shots.push({ label: '5 · RETURNING PLAYTESTER — "Already signed up?" helper state', png: await r.page.screenshot() });
-  await r.page.locator(SEL.submit).click();
-  check(G, 'helper state: an empty email is still rejected', /enter your email/i.test(await statusText(r.page)) && (await iframeCount(r.page)) === 0);
-  r.loops = () => ({ status: 409, json: { success: false, message: 'Email already on list' } });
-  await submitAndSettle(r.page, TEST_EMAIL);
-  await waitForGame(r.page);
-  check(G, 'helper state: Loops "already on list" unlocks and mounts the game',
-    (await r.page.locator(SEL.lock).count()) === 0 && (await r.page.locator(SEL.game).count()) === 1 && (await storedFlag(r.page, config.unlockKey)) !== null);
-  check(G, 'helper state: bar greets a returning playtester', /welcome back/i.test(await r.page.locator(SEL.barLabel).innerText()));
-  await r.context.close();
+  await page.locator(SEL.ppToggle).click();
+  await waitState(page, 'collapsed', 3000);
+  await emit(frame, 'doom:clear');
+  check(G, 'doom:clear: expands the bar, no dialog', (await waitState(page, 'expanded', 3000)) && !(await dialogOpen(page)));
+  await page.waitForTimeout(400);
+  shots.push({ label: '3 · DESKTOP · Doom Room cleared: docked bar expands under the canvas', png: await page.screenshot({ fullPage: true }) });
 
-  /* phone-width layout */
-  const m = await openSession(browser, { viewport: { width: 390, height: 844 } });
-  await m.page.goto(gateUrl, { waitUntil: 'load' });
-  const overflow = await m.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  check(G, '390 px wide: gate fits with no sideways scroll', overflow <= 0 && (await m.page.locator(SEL.submit).isVisible()), `overflow=${overflow}px`);
-  await m.context.close();
+  await page.locator(SEL.ppToggle).click();
+  await waitState(page, 'collapsed', 3000);
+  await frame.evaluate((slug) => window.parent.postMessage({ type: 's3t:milestone', game: slug, milestone: 'boss:part1_won' }, window.location.origin), GAME_SLUG);
+  check(G, 'postMessage milestone from the game iframe is accepted', await waitState(page, 'expanded', 3000));
+  await page.evaluate((slug) => window.postMessage({ type: 's3t:milestone', game: slug, milestone: 'verify:spoof' }, window.location.origin), GAME_SLUG);
+  await page.waitForTimeout(300);
+  check(G, 'postMessage from anywhere but the game iframe is ignored', moments(await funnel(page), 'verify:spoof').length === 0);
 
-  /* site wiring */
-  const w = await openSession(browser);
-  await w.page.goto(`${args.base}/`, { waitUntil: 'load' });
-  const homeLinks = await w.page.locator(`a[href="${GATE_PATH}"]`).count();
-  check(G, 'wiring: home page links to the gated route', homeLinks >= 2, `links=${homeLinks}`);
-  await w.page.goto(`${args.base}/games/wolfepstein-3d/`, { waitUntil: 'load' });
-  check(G, 'wiring: game page links to the gated route', (await w.page.locator(`a[href="${GATE_PATH}"]`).count()) >= 1);
-  await w.page.goto(`${args.base}/play/`, { waitUntil: 'load' });
-  await w.page.waitForURL(`**${GATE_PATH}`, { timeout: 10000 }).catch(() => {});
-  check(G, 'wiring: /play/ forwards to the gated route', new URL(w.page.url()).pathname === GATE_PATH, w.page.url());
-  check(G, 'wiring: none of those pages loaded a game file', w.gameRequests.length === 0, `game requests=${w.gameRequests.length}`);
-  await w.context.close();
+  const t0 = Date.now();
+  await emit(frame, 'boss:part3_won');
+  await page.waitForTimeout(2500);
+  check(G, 'finale: the dialog waits before opening', !(await dialogOpen(page)));
+  const opened = await waitDialog(page, true, 9000);
+  const waited = Date.now() - t0;
+  check(G, 'finale: boss:part3_won opens the dialog after ~5 s', opened && waited >= 4500 && waited < 9500, `${waited} ms`);
+  check(G, 'finale: moment recorded as major', moments(await funnel(page), 'boss:part3_won')[0]?.weight === 'major');
+  shots.push({ label: '4 · DESKTOP · Level 1 finale: sign-up dialog (once per session)', png: await page.screenshot() });
 
-  /* the raw build URL bounces a visitor who has not signed up (guard added by the sync tool) */
+  await page.keyboard.press('Escape');
+  check(G, 'Esc closes the dialog', await waitDialog(page, false, 3000));
+  await page.waitForTimeout(200);
+  check(G, 'close: s3t_pp_dismissed_v1 set for the 7-day cooldown', (await stored(page, 's3t_pp_dismissed_v1')) !== null);
+  check(G, 'close: focus returns to the game and the bar stays expanded',
+    (await page.evaluate(() => document.activeElement?.matches('iframe[data-we3d-game]'))) && (await ppState(page)) === 'expanded');
+
+  /* 5 · toolbar dialog, sign-up, Studio Pass */
+  await page.locator(SEL.toolbarAlerts).click();
+  check(G, 'toolbar: "Get Build Alerts & OST Samples" opens the dialog', await waitDialog(page, true, 3000));
+  const email = dialog.locator('input[type="email"]');
+  const send = dialog.locator('.pp-submit');
+  const status = dialog.locator('[data-pp-status]');
+  await send.click();
+  check(G, 'dialog: empty email rejected', /enter your email/i.test(await status.innerText()));
+  await email.fill('not-an-email');
+  await send.click();
+  check(G, 'dialog: invalid email rejected and marked, nothing sent to Loops',
+    /does not look like an email/i.test(await status.innerText()) && (await email.getAttribute('aria-invalid')) === 'true' &&
+      s.loopsCalls.length === 0);
+
+  s.loops = () => ({ status: 200, json: { success: true } });
+  await email.fill(TEST_EMAIL);
+  await send.click();
+  check(G, 'sign-up: bar moves to data-state="done"', await waitState(page, 'done', 8000));
+  const call = s.loopsCalls[0];
+  const body = new URLSearchParams(call?.body || '');
+  check(G, 'sign-up: one POST to the configured Loops endpoint (mocked)',
+    s.loopsCalls.length === 1 && call?.method === 'POST' && call.url === config.endpoint);
+  check(G, 'sign-up: email + userGroup "Wolfepstein 3D Early Access"',
+    body.get('email') === TEST_EMAIL && body.get('userGroup') === 'Wolfepstein 3D Early Access', `userGroup=${body.get('userGroup')}`);
+  check(G, 'sign-up: source is secret3rdthing.co|we3d-post-play', body.get('source') === 'secret3rdthing.co|we3d-post-play', body.get('source') || '');
+  events = await funnel(page);
+  check(G, 'sign-up: email_signup recorded', events.some((e) => e.event === 'email_signup'));
+  check(G, 'sign-up: no "@" anywhere in the funnel events', !JSON.stringify(events).includes('@'));
+  const signup = await stored(page, 's3t_signup_v1');
+  check(G, 'sign-up: s3t_signup_v1 holds the group and no email', Boolean(signup) && signup.includes('Early Access') && !signup.includes('@'), signup || 'null');
+  shots.push({ label: '5 · DESKTOP · signed up (mocked Loops) with Studio Pass tiers', png: await page.screenshot() });
+
+  const [popup] = await Promise.all([context.waitForEvent('page'), dialog.locator('[data-pp-tier="10"]').click()]);
+  await popup.close();
+  events = await funnel(page);
+  const member = events.find((e) => e.event === 'membership_click');
+  check(G, 'Studio Pass: membership_click recorded with its tier', member?.tier === '10' && member.game === GAME_SLUG, JSON.stringify(member));
+  await dialog.locator('.pp-x').click();
+  await waitDialog(page, false, 3000);
+
+  /* 6 · ring buffer */
+  const size = await page.evaluate(() => {
+    for (let i = 0; i < 150; i++) window.S3T_ATTRIBUTION.track('cta_click', { placement: `verify-${i}`, email: 'a@b.co' });
+    return { length: window.S3T_ATTRIBUTION.events.length, text: JSON.stringify(window.S3T_ATTRIBUTION.events) };
+  });
+  check(G, 'funnel: ring buffer holds at most 100 events', size.length <= 100, `length=${size.length}`);
+  check(G, 'funnel: an "email" prop is never kept', !size.text.includes('@') && !size.text.includes('"email"'));
+
+  /* signed-up visitors are not nagged */
+  await page.reload({ waitUntil: 'load' });
+  frame = await waitForGame(page);
+  await emit(frame, 'doom:clear');
+  await page.waitForTimeout(600);
+  check(G, 'signed up: bar stays collapsed on later milestones',
+    (await ppState(page)) === 'collapsed' && /on the build list/i.test(await page.locator('[data-pp-line]').innerText()));
+  await context.close();
+
+  /* visitors from the email-gate days: not nagged, record not overwritten */
+  const l = await openSession(browser);
+  const legacy = JSON.stringify({ v: 1, at: '2026-12-13T00:00:00.000Z' });
+  await l.page.goto(wrapperUrl, { waitUntil: 'load' });
+  await l.page.evaluate(([k, v]) => window.localStorage.setItem(k, v), [UNLOCK_KEY, legacy]);
+  await l.page.reload({ waitUntil: 'load' });
+  await l.page.locator(SEL.accept).click();
+  await waitForGame(l.page);
+  check(G, 'earlier sign-up: guard record left exactly as it was', (await stored(l.page, UNLOCK_KEY)) === legacy);
+  check(G, 'earlier sign-up: treated as already signed up',
+    (await l.page.locator(SEL.pp).getAttribute('data-signed')) === 'true' && l.loopsCalls.length === 0);
+  await l.context.close();
+
+  /* a finale inside the first 90 s never opens the dialog */
+  const q = await openSession(browser, { minMajorZero: false });
+  await q.page.goto(wrapperUrl, { waitUntil: 'load' });
+  await q.page.locator(SEL.accept).click();
+  const quick = await waitForGame(q.page);
+  await emit(quick, 'boss:part3_won');
+  await q.page.waitForTimeout(6500);
+  check(G, 'under 90 s of play: a major moment is downgraded (bar only, no dialog)',
+    !(await dialogOpen(q.page)) && (await ppState(q.page)) === 'expanded' &&
+      moments(await funnel(q.page), 'boss:part3_won')[0]?.weight === 'minor');
+  await q.context.close();
+
+  /* 7 · direct link to the raw build */
   if (!args.stubGame) {
     const d = await openSession(browser);
     await d.page.goto(`${args.base}${config.gameSrc}`, { waitUntil: 'commit' }).catch(() => {});
-    const bounced = await d.page.waitForURL(`**${GATE_PATH}`, { timeout: 15000 }).then(() => true, () => false);
-    check(G, 'direct link to the raw build: bounced to the gate', bounced && (await d.page.locator(SEL.lock).isVisible()), d.page.url());
+    const bounced = await d.page.waitForURL(`**${WRAPPER_PATH}`, { timeout: 15000 }).then(() => true, () => false);
+    await d.page.waitForLoadState('load');
+    check(G, 'direct link to the raw build: bounced to the play page with the advisory',
+      bounced && (await d.page.locator(SEL.advisory).isVisible()), d.page.url());
     await d.context.close();
   }
+
+  /* 8 · site wiring */
+  const w = await openSession(browser);
+  await w.page.goto(`${args.base}/`, { waitUntil: 'load' });
+  const homeLinks = await w.page.locator(`a[href="${WRAPPER_PATH}"]`).count();
+  check(G, 'wiring: home page links to the play page', homeLinks >= 2, `links=${homeLinks}`);
+  await w.page.goto(`${args.base}/games/wolfepstein-3d/`, { waitUntil: 'load' });
+  check(G, 'wiring: game page links to the play page', (await w.page.locator(`a[href="${WRAPPER_PATH}"]`).count()) >= 1);
+  await w.page.goto(`${args.base}/play/`, { waitUntil: 'load' });
+  await w.page.waitForURL(`**${WRAPPER_PATH}`, { timeout: 10000 }).catch(() => {});
+  check(G, 'wiring: /play/ forwards to the play page', new URL(w.page.url()).pathname === WRAPPER_PATH, w.page.url());
+  check(G, 'wiring: none of those pages loaded a game file', w.gameRequests.length === 0, `game requests=${w.gameRequests.length}`);
+  await w.context.close();
+  scanDist(G);
+
+  /* 9 · phone width */
+  const m = await openSession(browser, { viewport: MOBILE });
+  await m.page.goto(wrapperUrl, { waitUntil: 'load' });
+  await m.page.waitForTimeout(800);
+  check(G, '390×844: advisory fits with no sideways scroll',
+    (await overflowPx(m.page)) <= 0 && (await m.page.locator(SEL.accept).isVisible()), `overflow=${await overflowPx(m.page)}px`);
+  shots.push({ label: '6 · MOBILE 390 · content advisory', png: await m.page.screenshot(), mobile: true });
+  await m.page.locator(SEL.accept).click();
+  await waitForGame(m.page);
+  await m.page.locator(SEL.ppToggle).click();
+  await m.page.waitForTimeout(500);
+  check(G, '390×844: playing with the bar open has no sideways scroll', (await overflowPx(m.page)) <= 0, `overflow=${await overflowPx(m.page)}px`);
+  shots.push({ label: '7 · MOBILE 390 · playing, bar expanded', png: await m.page.screenshot({ fullPage: true }), mobile: true });
+  await m.page.locator(SEL.toolbarAlerts).click();
+  await waitDialog(m.page, true, 3000);
+  check(G, '390×844: dialog fits the screen', await m.page.evaluate((sel) => {
+    const box = document.querySelector(sel).getBoundingClientRect();
+    return box.left >= 0 && box.right <= window.innerWidth && box.height <= window.innerHeight;
+  }, SEL.ppDialog));
+  shots.push({ label: '8 · MOBILE 390 · build-alert dialog', png: await m.page.screenshot(), mobile: true });
+  for (const route of ['/', '/games/wolfepstein-3d/', '/games/a-reasonable-man/', '/privacy/']) {
+    await m.page.goto(`${args.base}${route}`, { waitUntil: 'load' });
+    check(G, `390×844: ${route} has no sideways scroll`, (await overflowPx(m.page)) <= 0, `overflow=${await overflowPx(m.page)}px`);
+  }
+  await m.context.close();
+}
+
+/* The old email wall must not survive anywhere in the built site. */
+function scanDist(group) {
+  const dist = path.join(REPO_ROOT, 'dist');
+  if (!fs.existsSync(dist)) {
+    console.log(`SKIP  [${group}] no dist/ on disk to scan`);
+    return;
+  }
+  const wall = /no email,(?:\s|&nbsp;| )*no(?:\s|&nbsp;| )+play/i;
+  const hits = [];
+  const stack = [dist];
+  while (stack.length) {
+    const dir = stack.pop();
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) stack.push(file);
+      else if (/\.(html|js|mjs|json|css|txt|xml)$/i.test(entry.name) && wall.test(fs.readFileSync(file, 'utf8'))) {
+        hits.push(path.relative(dist, file));
+      }
+    }
+  }
+  check(group, 'dist/ contains no "No Email, No Play" text', hits.length === 0, hits.slice(0, 5).join(', '));
 }
 
 /* ---------------------------------------------------------- sealed suite */
@@ -385,42 +507,41 @@ async function sealedSuite(browser, config, shots) {
   const G = 'sealed';
   const s = await openSession(browser);
   const { page } = s;
-  const gateUrl = `${args.base}${GATE_PATH}`;
+  const wrapperUrl = `${args.base}${WRAPPER_PATH}`;
 
-  await page.goto(gateUrl, { waitUntil: 'load' });
-  await page.waitForTimeout(1000);
-  const cardText = await page.locator(SEL.lock).innerText();
-  check(G, 'pre-launch: card reads "Opening Soon" + "No Email, No Play"', /opening soon/i.test(cardText) && /no email,\s*no\s*play/i.test(cardText));
+  await page.goto(wrapperUrl, { waitUntil: 'load' });
+  await page.waitForTimeout(2000);
+  check(G, 'pre-launch: "Opening Soon" card', /opening soon/i.test(await page.locator(SEL.sealed).innerText()));
   check(G, 'pre-launch: page is noindex', (await page.locator('meta[name="robots"][content*="noindex"]').count()) === 1);
   check(G, 'pre-launch: zero iframes, no game request', (await iframeCount(page)) === 0 && s.gameRequests.length === 0);
-  shots.push({ label: 'S1 · SEALED PRE-LAUNCH BUILD (WE3D_PLAYABLE_LIVE = false) — what ships until the flag is flipped', png: await page.screenshot() });
+  check(G, 'pre-launch: no s3t_* storage writes', (await s3tKeys(page)).length === 0, (await s3tKeys(page)).join(','));
+  check(G, 'pre-launch: build-alert bar is expanded and no dialog opens', (await ppState(page)) === 'expanded' && !(await dialogOpen(page)));
+  shots.push({ label: 'S1 · SEALED PRE-LAUNCH BUILD — build alerts only, no game loaded', png: await page.screenshot({ fullPage: true }) });
 
-  await submitEmail(page, 'not-an-email');
-  check(G, 'pre-launch: invalid email rejected, nothing sent', /does not look like an email/i.test(await statusText(page)) && s.loopsCalls.length === 0);
+  const form = page.locator(`${SEL.pp} [data-pp-form="post_play_bar"]`);
+  await form.locator('input[type="email"]').fill('not-an-email');
+  await form.locator('.pp-submit').click();
+  check(G, 'pre-launch: invalid email rejected, nothing sent',
+    /does not look like an email/i.test(await form.locator('[data-pp-status]').innerText()) && s.loopsCalls.length === 0);
 
   s.loops = () => ({ status: 200, json: { success: true } });
-  await submitAndSettle(page, TEST_EMAIL);
-  await page.locator(SEL.cleared).waitFor({ state: 'visible', timeout: 10000 });
+  await form.locator('input[type="email"]').fill(TEST_EMAIL);
+  await form.locator('.pp-submit').click();
+  await waitState(page, 'done', 8000);
   const body = new URLSearchParams(s.loopsCalls[0]?.body || '');
-  check(G, 'pre-launch: sign-up still reaches Loops with the Early Access group', body.get('email') === TEST_EMAIL && body.get('userGroup') === config.userGroup);
-  check(G, 'pre-launch: visitor sees "You are on the list" and is pre-cleared',
-    /you are on the list/i.test(await page.locator(SEL.cleared).innerText()) && (await storedFlag(page, config.unlockKey)) !== null);
+  check(G, 'pre-launch: sign-up reaches (mocked) Loops as we3d-prelaunch',
+    body.get('userGroup') === config.userGroup && body.get('source') === 'secret3rdthing.co|we3d-prelaunch', body.get('source') || '');
   check(G, 'pre-launch: signing up never mounts a game iframe', (await iframeCount(page)) === 0 && s.gameRequests.length === 0);
-  shots.push({ label: 'S2 · SEALED BUILD AFTER SIGN-UP — browser pre-cleared, still no game loaded', png: await page.screenshot() });
-
-  await page.reload({ waitUntil: 'load' });
-  check(G, 'pre-launch: pre-cleared state survives a reload, still no iframe',
-    (await page.locator(SEL.cleared).isVisible()) && (await iframeCount(page)) === 0 && s.gameRequests.length === 0);
-  check(G, 'pre-launch: zero console errors and zero page errors', s.gateErrors.length === 0, s.gateErrors.slice(0, 3).join(' | '));
+  check(G, 'pre-launch: zero console errors and zero page errors', s.wrapperErrors.length === 0, s.wrapperErrors.slice(0, 3).join(' | '));
   check(G, 'pre-launch: no failed same-origin responses', s.badResponses.length === 0, s.badResponses.slice(0, 5).join(', '));
   await s.context.close();
 
   const w = await openSession(browser);
   await w.page.goto(`${args.base}/`, { waitUntil: 'load' });
-  const homeLinks = await w.page.locator(`a[href="${GATE_PATH}"]`).count();
+  const homeLinks = await w.page.locator(`a[href="${WRAPPER_PATH}"]`).count();
   await w.page.goto(`${args.base}/games/wolfepstein-3d/`, { waitUntil: 'load' });
-  const gameLinks = await w.page.locator(`a[href="${GATE_PATH}"]`).count();
-  check(G, 'pre-launch: no site CTA points at the play route yet', homeLinks === 0 && gameLinks === 0, `home=${homeLinks} game=${gameLinks}`);
+  const gameLinks = await w.page.locator(`a[href="${WRAPPER_PATH}"]`).count();
+  check(G, 'pre-launch: no site CTA points at the play page yet', homeLinks === 0 && gameLinks === 0, `home=${homeLinks} game=${gameLinks}`);
   await w.page.goto(`${args.base}/play/`, { waitUntil: 'load' });
   await w.page.waitForURL('**/games/wolfepstein-3d/', { timeout: 10000 }).catch(() => {});
   check(G, 'pre-launch: /play/ still forwards to the game page', new URL(w.page.url()).pathname === '/games/wolfepstein-3d/', w.page.url());
@@ -434,7 +555,7 @@ async function writeProofSheet(browser, shots, meta) {
   const failed = results.length - passed;
   const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const panels = shots
-    .map((shot) => `<figure><img src="data:image/png;base64,${shot.png.toString('base64')}"><figcaption>${esc(shot.label)}</figcaption></figure>`)
+    .map((shot) => `<figure class="${shot.mobile ? 'mobile' : ''}"><img src="data:image/png;base64,${shot.png.toString('base64')}"><figcaption>${esc(shot.label)}</figcaption></figure>`)
     .join('');
   const rows = results
     .map((r) => `<li class="${r.ok ? 'ok' : 'bad'}"><b>${r.ok ? 'PASS' : 'FAIL'}</b> <i>${esc(r.group)}</i> ${esc(r.name)}</li>`)
@@ -444,9 +565,10 @@ async function writeProofSheet(browser, shots, meta) {
     h1{margin:0 0 4px;font-size:26px;letter-spacing:-.01em}
     .meta{color:#9E9B90;margin:0 0 18px;font-size:13px}
     .verdict{display:inline-block;padding:4px 10px;margin-left:10px;border-radius:2px;font-size:13px;font-weight:700;color:#0D0D0D;background:${failed ? '#E56B5B' : '#A6D49F'}}
-    .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
     figure{margin:0;border:1px solid #4A4842;background:#161615}
     img{display:block;width:100%}
+    figure.mobile img{width:auto;max-width:100%;max-height:900px;margin:0 auto}
     figcaption{padding:9px 12px;border-top:1px solid #4A4842;font-weight:700;font-size:13px;color:#F4D31A}
     ul{margin:18px 0 0;padding:0;list-style:none;columns:2;column-gap:28px;font-size:12px}
     li{break-inside:avoid;padding:2px 0;color:#9E9B90}
@@ -454,7 +576,7 @@ async function writeProofSheet(browser, shots, meta) {
     li i{color:#6f6c63;font-style:normal;margin-right:4px}
     li.ok b{color:#A6D49F} li.bad{color:#F2F0E8} li.bad b{color:#E56B5B}
   </style></head><body>
-    <h1>Wolfepstein 3D — playtester email gate proof<span class="verdict">${passed} / ${results.length} checks passed</span></h1>
+    <h1>Wolfepstein 3D — play first, sign up after<span class="verdict">${passed} / ${results.length} checks passed</span></h1>
     <p class="meta">${esc(meta)}</p>
     <div class="grid">${panels}</div>
     <ul>${rows}</ul>
@@ -482,35 +604,35 @@ const shots = [];
 let mode = 'unknown';
 let gameNote = '';
 try {
-  /* read the gate's own config off the page under test */
+  /* read the page's own config off the page under test */
   const probe = await openSession(browser);
-  await probe.page.goto(`${args.base}${GATE_PATH}`, { waitUntil: 'load' });
-  const config = await probe.page.locator(SEL.gate).evaluate((el) => ({
-    live: el.dataset.live === 'true',
-    gameSrc: el.dataset.gameSrc,
-    unlockKey: el.dataset.unlockKey,
-    endpoint: el.dataset.endpoint,
-    userGroup: el.dataset.userGroup,
-  }));
+  await probe.page.goto(`${args.base}${WRAPPER_PATH}`, { waitUntil: 'load' });
+  const config = await probe.page.evaluate(([gateSel, ppSel]) => {
+    const gate = document.querySelector(gateSel).dataset;
+    const pp = document.querySelector(ppSel).dataset;
+    return { live: gate.live === 'true', gameSrc: gate.gameSrc, endpoint: pp.endpoint, userGroup: pp.userGroup };
+  }, [SEL.gate, SEL.pp]);
   await probe.context.close();
   mode = config.live ? 'live' : 'sealed';
   gameNote = !config.live ? 'never loaded (sealed build)' : args.stubGame ? 'stubbed' : 'real synced build';
-  console.log(`Testing ${args.base}${GATE_PATH} — ${mode} build, ${args.browser} ${browser.version()}, game ${gameNote}, Loops mocked\n`);
+  console.log(`Testing ${args.base}${WRAPPER_PATH} — ${mode} build, ${args.browser} ${browser.version()}, game ${gameNote}, Loops mocked\n`);
 
   if (config.live) await liveSuite(browser, config, shots);
   else await sealedSuite(browser, config, shots);
+} catch (error) {
+  check(mode, 'suite ran to the end', false, error.message.split('\n')[0]);
+}
 
-  if (args.proof) {
+try {
+  if (args.proof && shots.length) {
     const stamp = new Date().toISOString().replace('T', ' ').slice(0, 16);
     await writeProofSheet(
       browser,
       shots,
-      `${stamp} UTC · ${args.base}${GATE_PATH} · ${mode} build · headless ${args.browser} ${browser.version()} · game ${gameNote} · Loops mocked (no real sign-ups sent)`
+      `${stamp} UTC · ${args.base}${WRAPPER_PATH} · ${mode} build · headless ${args.browser} ${browser.version()} · game ${gameNote} · Loops mocked (no real sign-ups sent)`
     );
     console.log(`\nProof sheet: ${args.proof}`);
   }
-} catch (error) {
-  check(mode, 'suite ran to the end', false, error.message.split('\n')[0]);
 } finally {
   await browser.close();
 }

@@ -39,7 +39,7 @@
 window.PortVideos = (function () {
   'use strict';
   const SETTINGS = {
-    deaths: 'every',     // 'every' | 'first' | 'off'
+    deaths: 'first',     // 'every' | 'first' | 'off' — first-time-only per death clip by default (2026-12-14)
     guard: .4,           // s before a skip counts
     stall: 3,            // s without progress (or without starting) before the game carries on
     deathLead: .9,       // s of the in-engine death (the slow-mo hit, on death.js's clock) before the cut to the video
@@ -262,9 +262,9 @@ window.PortVideos = (function () {
     return enqueue({slots: [slot], lead: opts.lead || 0, busy: opts.wait || null, ready: opts.ready || null, valid: opts.valid || null, after: opts.after || null}, !!opts.front);
   }
 
-  // ---- deaths
+  // ---- deaths & area-strict first-time routing
   const mode = () => (['every', 'first', 'off'].includes(SETTINGS.deaths) ? SETTINGS.deaths : 'every');
-  function deathSlots(d) {   // deaths.js's sceneFor, as slots
+  function legacyDeathSlots(d) {   // selftest / legacy fallback slots
     const P = P3() || {}, g = d.guard, c = d.cause;
     if (c === 'wrong_kill') return ['death-wrong-kill'];
     if ((g && g.boss) || c === 'finale' || (P.boss && P.boss.fighting)) return ['death-boss', 'death-any'];
@@ -274,9 +274,80 @@ window.PortVideos = (function () {
     if (c === 'barrel' || c === 'blast' || c === 'grenade') return ['death-blast', 'death-any'];
     return ['death-shot', 'death-any'];
   }
+  function areaDeathSlots(d) {   // area-strict routing: deaths only play the clip for the exact area/cause
+    const P = P3() || {}, g = d.guard, c = d.cause || 'shot';
+    if (c === 'wrong_kill') return [];
+    const inBoss = !!(d.bossFighting || (g && g.boss) || (P.boss && P.boss.fighting));
+    if (inBoss) {
+      if (c === 'boss_harpoon') return ['death-boss-harpoon'];
+      if (c === 'boss_grenade') return ['death-boss-grenade'];
+      if (c === 'boss_chopper') return ['death-boss-chopper'];
+      return [];
+    }
+    const inGalley = !!(d.galleyFighting || (P.galleyChef && P.galleyChef.active && P.galleyChef.state === 'fight'));
+    if (inGalley) return ['death-chef'];
+    const doomId = d.doomId ?? (P.doom && P.doom.roomId) ?? null;
+    if (doomId === 'dock_manager') return ['death-dock-manager'];
+    if (doomId === 'records_ambush' || doomId === 'depot_office' || doomId === 'yacht_salon') return ['death-doom-room'];
+    const wStage = typeof d.wavesStage === 'number' ? d.wavesStage : ((d.mode === 'finale' && P.waves && !(P.boss && P.boss.fighting)) ? P.waves.stage : -1);
+    if (wStage >= 1) return ['death-top-deck-swarm'];
+    if (wStage === 0) return [];
+    const inYacht = d.inYacht !== undefined ? !!d.inYacht : !!(P.player && (P.player.x >= 121 || (P.player.x >= 5 && P.player.x <= 46 && P.player.y >= 5 && P.player.y <= 25)));
+    if (inYacht) {
+      if (c === 'laser_shock') return [];
+      const alert = d.wasAlert !== undefined ? !!d.wasAlert : (d.phase === 'alert' || (window.Stealth && Stealth.phase === 'alert'));
+      if (c === 'melee') return [alert ? 'death-yacht-alarm-melee' : 'death-yacht-melee'];
+      if (c === 'shot' || c === 'hit' || c === 'finale') return [alert ? 'death-yacht-alarm-shot' : 'death-yacht-shot'];
+      return [];
+    }
+    const dark = d.dark !== undefined ? !!d.dark : !!(P.blackout && P.blackout.engaged && P.player && P.blackout.inZone && P.blackout.inZone(P.player.x, P.player.y));
+    const isDog = c === 'bite' || (c === 'melee' && g && g.type === 'dog');
+    if (dark) {
+      if (isDog) return ['death-rudolf-bite'];
+      if (c === 'melee') return ['death-rudolf-melee'];
+      if (c === 'shock') return ['death-rudolf-shock'];
+      if (c === 'barrel' || c === 'blast' || c === 'grenade') return ['death-rudolf-blast'];
+      if (c === 'shot' || c === 'hit') return ['death-rudolf-shot'];
+      return [];
+    }
+    if (isDog) return ['death-lit-pier-bite'];
+    if (c === 'melee') return ['death-lit-pier-melee'];
+    if (c === 'shock') return ['death-lit-pier-shock'];
+    if (c === 'shot' || c === 'hit') return ['death-lit-pier-shot'];
+    return [];
+  }
+  function deathSlots(d = {}) {
+    const out = areaDeathSlots(d);
+    if (Object.keys(injected).length) {
+      const extra = legacyDeathSlots(d).filter(s => injected[s] && injected[s].length);
+      if (extra.length) return [...new Set([...extra, ...out])];
+    }
+    return out;
+  }
+  function areaRebirthSlot(born = {}) {
+    if (born.wasBoss || born.restart) return 'rebirth-boss';
+    if (typeof born.wasWavesStage === 'number' && born.wasWavesStage >= 1) return 'rebirth-top-deck-demons';
+    if (born.wasWavesStage === 0) return null;
+    if (born.bagId === 'cp_deck_1' || born.bagId === 'cp_deck_2') return 'rebirth-top-deck-demons';
+    const inYacht = born.wasInYacht || ['bag_yacht_entry', 'bag_stairs', 'bag_deck2', 'cp_deck2_entry'].includes(born.bagId);
+    if (inYacht) return born.wasAlert ? 'rebirth-yacht-alarm' : 'rebirth-yacht-interior';
+    const dark = !!(born.wasRespawnDark || born.wasDark || born.bagId === 'cp_rudolph_on');
+    if (dark) return 'rebirth-rudolf';
+    return 'rebirth-lit-pier';
+  }
+  function rebirthSlots(born = {}) {
+    const area = areaRebirthSlot(born);
+    const out = area ? ['rebirth-first', area] : ['rebirth-first'];
+    if (injected['rebirth'] && injected['rebirth'].length) out.unshift('rebirth');
+    return out;
+  }
+  function willPlayRebirth(born) {
+    if (off || mode() === 'off') return false;
+    return rebirthSlots(born).some(s => anyLeft(s, !(injected[s] && injected[s].length)));
+  }
   function lifeBeat(slots, lead, stage, d) {
     if (off || mode() === 'off') return;
-    const unseenOnly = mode() === 'first';
+    const unseenOnly = stage === 'rebirth' ? !slots.some(s => injected[s] && injected[s].length) : (mode() === 'first');
     if (!slots.some(s => anyLeft(s, unseenOnly))) return;   // no video: the in-engine staging, untouched
     const live = () => { const D = P3() && P3().death; return !stage || !!(D && D.stage === stage); };
     // the lead is on death.js's own clock, not the wall's: a slow frame can't eat the hit
@@ -284,7 +355,7 @@ window.PortVideos = (function () {
     enqueue({slots, lead: 0, due, unseenOnly, busy: screenBusy, valid: live,
       // death.js's documented way out of the staging. A video that didn't play (missing, stalled) leaves the staging to run on.
       after: r => {
-        const go = () => { if (stage && live() && d && typeof d.skip === 'function') d.skip(); };
+        const go = () => { if (stage && live() && d && typeof d.skip === 'function') d.skip(stage === 'rebirth'); };
         if (!r.played) return;
         // Luke, 2026-11-16: after a death's video, CONTINUE? (continue.js). Y: the rebirth, as before; N: out to the title.
         if (stage === 'dying' && window.PortContinue) PortContinue.ask().then(yes => {
@@ -302,7 +373,7 @@ window.PortVideos = (function () {
       }}, true);
   }
   window.addEventListener('santa:death', e => lifeBeat(deathSlots(e.detail || {}), SETTINGS.deathLead, 'dying', e.detail));
-  window.addEventListener('santa:rebirth', e => lifeBeat(['rebirth'], 0, 'rebirth', e.detail));
+  window.addEventListener('santa:rebirth', e => lifeBeat(rebirthSlots(e.detail || {}), 0, 'rebirth', e.detail));
   window.addEventListener('santa:gameover', () => lifeBeat(['gameover'], 0, null, null));
 
   // ---- boss beats and level beats: once each per page load
@@ -312,12 +383,39 @@ window.PortVideos = (function () {
     fired.add(key);
     enqueue({slots, lead, busy: () => screenBusy() || dying(), ready});
   }
-  const BOSS = {part1_start: 0, gun_shot_away: 0, tennis_hit: 1, part1_won: 0, part2_start: 0, rocket_cancel: 0, chopper_hit: 1, part2_won: 0};   // 1: a scored hit (slow-mo first)
+  // part2_won is driven by part3.js right when the chopper falls and before SET THE CHARGES begins
+  const BOSS = {part1_start: 0, gun_shot_away: 0, tennis_hit: 1, part1_won: 0, part2_start: 0, rocket_cancel: 0, chopper_hit: 1};   // 1: a scored hit (slow-mo first)
   for (const name of Object.keys(BOSS)) window.addEventListener('boss:' + name, e => {
     const n = e.detail && e.detail.n, slot = 'boss-' + name.replace(/_/g, '-');
     beat('boss:' + name + (n != null ? ':' + n : ''), n != null ? [slot + '-' + n, slot] : [slot], BOSS[name] ? SETTINGS.hitLead : 0, bossQuiet);
   });
   let known = null, knownAt = 0;
+  function ensureKnown() {
+    if (known) return;
+    known = new Set(); knownAt = now();
+    const P = P3();
+    if (P) { for (const set of [P.flags, P.triggered]) if (set) for (const n of set) known.add(n); }
+  }
+  function markFired(key) { fired.add(key); }
+  function onBeat(name) {
+    if (!name) return;
+    ensureKnown();
+    known.add(name);
+    if (name === 'records_first_desk') {
+      const fireSigilCall = () => { if (typeof Elfcom !== 'undefined' && Elfcom.event) Elfcom.event('trigger', 'records_first_desk_done'); };
+      const key = 'beat:records_first_desk';
+      if (off || fired.has(key) || !entries('beat-records_first_desk').length) {
+        fired.add(key);
+        fireSigilCall();
+        return;
+      }
+      fired.add(key);
+      enqueue({slots: ['beat-records_first_desk'], lead: 0, busy: () => screenBusy() || dying(), ready: null, after: () => fireSigilCall()});
+      return;
+    }
+    if (off || dying()) return;
+    beat('beat:' + name, [name === 'floor_clear' ? 'ending' : 'beat-' + name], name === 'galley_chef_down' ? .8 : 0, null);
+  }
   function pollBeats(t) {
     const P = P3(); if (!P || !P.flags || !P.triggered) return;
     if (!known) { known = new Set(); knownAt = t; }
@@ -325,7 +423,7 @@ window.PortVideos = (function () {
     for (const set of [P.flags, P.triggered]) for (const n of set) if (!known.has(n)) { known.add(n); fresh.push(n); }
     // what was already set as the floor loaded (a test link), or came back in a lump (a loaded save, a restore), is not a beat
     if (off || !fresh.length || t - knownAt < 1000 || fresh.length >= 3 || dying()) return;
-    for (const n of fresh) beat('beat:' + n, [n === 'floor_clear' ? 'ending' : 'beat-' + n], 0, null);
+    for (const n of fresh) beat('beat:' + n, [n === 'floor_clear' ? 'ending' : 'beat-' + n], n === 'galley_chef_down' ? .8 : 0, null);
   }
 
   return {play, has, hold, skip, pick, entries, SETTINGS, problems, log,
@@ -335,5 +433,5 @@ window.PortVideos = (function () {
     // the self-test's levers: entries over the manifest's, the bags as a reload would find them, a busy boss fight
     inject(slot, list) { if (list) injected[slot] = list; else delete injected[slot]; },
     reloadBags: loadStore, resetBags() { store = {bags: {}, last: {}, seen: {}}; saveStore(); fired.clear(); },
-    set busyBoss(fn) { testBusy = fn; }, bossQuiet, deathSlots};
+    set busyBoss(fn) { testBusy = fn; }, bossQuiet, deathSlots, rebirthSlots, willPlayRebirth, onBeat, markFired};
 }());

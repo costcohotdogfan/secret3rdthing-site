@@ -2067,6 +2067,7 @@ window.PortGalleyChef = (function () {
     let x = GALLEY.spawn.x, y = GALLEY.spawn.y, angle = -Math.PI / 2;
     let hp = MAX_HP;
     let introT = 0, introBarK = 0, defeatT = 0;
+    let introVideoDone = false, introVideoPending = false;
     let aiState = 'stalk'; // stalk | windup | dash | recover | fanWindup | staggered
     let aiT = 0;
     let dashDirX = 0, dashDirY = 0, dashHitPlayer = false, flurryLeft = 0;
@@ -3528,7 +3529,19 @@ window.PortGalleyChef = (function () {
 
       if (state === 'idle' && !flags.has('galley_chef_down') && inGalley(player.x, player.y, -0.15)) {
         doorBeacon.visible = false;
-        beginEncounter();
+        if (!introVideoDone && !introVideoPending && window.PortVideos && PortVideos.has('galley-intro')) {
+          introVideoDone = true;
+          introVideoPending = true;
+          PortVideos.play('galley-intro', {front: true}).then(() => {
+            introVideoPending = false;
+            if (state === 'idle' && !flags.has('galley_chef_down')) beginEncounter();
+          }, () => {
+            introVideoPending = false;
+            if (state === 'idle' && !flags.has('galley_chef_down')) beginEncounter();
+          });
+          return;
+        }
+        if (!introVideoPending) beginEncounter();
         return;
       }
 
@@ -4106,6 +4119,7 @@ window.PortGalleyChef = (function () {
       activatePickups(false);
       heldWeapon = null; hideAim(); aimHot = 0; stoveFlare = 0;
       introT = 0; introBarK = 0; defeatT = 0;
+      introVideoPending = false;
       wasSwingDown = false; swingHitCd = 0; throwGraceT = 0; lastPlayerRoll = false; skipPadA = false; intro2Said = false;
       knock = null; stuckT = 0;
       chefBurnT = 0; playerBurnT = 0;

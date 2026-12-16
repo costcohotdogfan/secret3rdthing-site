@@ -1,14 +1,15 @@
 {
   "tool": "tools/sync_we3d_build.mjs",
-  "syncedAt": "2026-12-14T00:39:23.627Z",
-  "files": 918,
-  "bytes": 220186553,
-  "builtAt": "2026-12-13T23:16:20.905Z",
-  "sourceCommit": "722f1d3",
-  "sourceUncommittedFiles": 1,
-  "gateGuard": {
+  "syncedAt": "2026-12-16T03:31:58.867Z",
+  "files": 951,
+  "bytes": 283803661,
+  "builtAt": "2026-12-16T02:52:19.652Z",
+  "sourceCommit": "6e93ca7",
+  "sourceUncommittedFiles": 2,
+  "wrapperGuard": {
+    "kind": "canonical play-wrapper guard",
     "unlockKey": "s3t_we3d_playtester_v1",
-    "gatePath": "/play/wolfepstein-3d/",
+    "wrapperPath": "/play/wolfepstein-3d/",
     "pages": [
       "index.html",
       "port3d/index.html"

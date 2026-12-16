@@ -143,6 +143,15 @@ window.PortDrop = (function () {
     // title card ('title') and the briefing call ('call'); the storm keeps going.
     let hold = null, holdT = 0;
     let chute = null, spotted = false, spottedFlash = 0, ringsHit = 0, banner = null, line = null;
+    let partBTriggered = false;
+    function triggerPartB() {
+      if (partBTriggered || !window.PortVideos || !PortVideos.has('intro-part-b')) return false;
+      partBTriggered = true;
+      windOff();
+      PortVideos.play('intro-part-b', {front: true, wait: () => !!(typeof Elfcom !== 'undefined' && Elfcom.active)})
+        .then(() => { if (active) finish(); }, () => { if (active) finish(); });
+      return true;
+    }
     let fadeOut = 0, fadeIn = 0, nose = 0, outcome = null, savedFog = null;
     let hudBox = null;   // task 238 (review): the WREATHS count and its wreaths, top left, as last drawn (canvas px), for the Elfcom's live panel
     const shards = [];
@@ -703,9 +712,15 @@ window.PortDrop = (function () {
       chute = alt > S.green[1] ? 'early' : alt >= S.green[0] ? 'perfect' : 'late-ish';
       phase = 'chute'; canopy.visible = true; sfx.poof();
       say(chute === 'perfect' ? 'PERFECT PULL!' : chute === 'early' ? 'A BIT EARLY...' : 'CUTTING IT FINE!', chute === 'perfect' ? '#8f8' : '#fd3', 1.6);
+      if (chute === 'perfect' && !spotted && window.PortVideos && PortVideos.has('intro-part-b')) {
+        combat.ammo.cookie = (combat.ammo.cookie || 0) + 1;
+        say('PERFECT DROP · 1UP COOKIE', '#8f8', 2.6);
+      }
+      triggerPartB();
     }
 
     function land() {
+      if (partBTriggered) { phase = 'landed'; t = 0; canopy.visible = false; windOff(); return; }
       phase = 'landed'; t = 0; canopy.visible = false;
       windOff();   // playtest 7: the wind dies as he comes through the glass
       outcome = !chute ? 'late' : chute === 'perfect' && !spotted ? 'perfect' : chute === 'early' ? 'early' : 'ok';
@@ -717,6 +732,7 @@ window.PortDrop = (function () {
         say('PERFECT DROP · 1UP COOKIE', '#8f8', 2.6);
       } else if (outcome !== 'late') say(spotted ? 'THROUGH THE SKYLIGHT (THEY SAW A BLUR)' : 'THROUGH THE SKYLIGHT', '#8ef', 2.2);
       nose = 1.6;
+      triggerPartB();
     }
 
     function finish() {
@@ -809,7 +825,7 @@ window.PortDrop = (function () {
         if (phase === 'landed') rush(dt, 0, 0); else rush(dt, phase === 'fall' ? S.rain.fall : S.rain.chute, phase === 'fall' ? .32 : .2);
       } else if (phase === 'landed') {
         stormCalm(dt); rush(dt, 0, 0);
-        if (t > S.landHold && !fadeOut) fadeOut = S.fadeTime;
+        if (t > S.landHold && !fadeOut && !partBTriggered) fadeOut = S.fadeTime;
       }
       if (fadeOut > 0 && (fadeOut -= dt) <= 0) { fadeOut = 0; finish(); return; }
       tickWreaths(dt);

@@ -852,7 +852,10 @@ window.PortDoomRooms = (function () {
     function ready(r, real) {
       if (!r.on) return true;
       if (!flags.has(r.on)) { settled.delete(r); return false; }
-      if (!r.settle) return true;
+      if (!r.settle) {
+        const V = window.PortVideos;
+        return !(V && (V.active || V.queued > 0 || (V.state && V.state !== 'idle')));
+      }
       const t = screenBusy() ? 0 : (settled.get(r) || 0) + Math.min(real, .05);   // (a frame after a video is a long one: it counts as one frame)
       settled.set(r, t);
       return t >= SETTINGS.settle;
@@ -1448,10 +1451,27 @@ window.PortDoomRooms = (function () {
       for (const g of fight.crew) { hide(g, true); g.name = g.name || 'MERCENARY'; }
       sfx.locked && sfx.locked();
       armTray(r);
-      if (r.boss) {   // a boss: the scene first, from overhead (introTick); first person when it ends
+      if (r.boss) {   // a boss: the scene first, from overhead (introTick), or straight to stage 4 FP fight when Intro B video is active
         const g = fight.crew[0], mark = r.id === 'dock_manager' ? BOSS.mark : r.mark;
-        setStage(g, 1);
+        const skipIntro = r.id === 'dock_manager' && window.PortVideos && PortVideos.has('beat-shrine_defiled');
+        setStage(g, skipIntro ? BOSS.intro : 1);
         g.offstage = false;
+        if (skipIntro) {
+          const endTile = (r.walk && r.walk.length ? r.walk[r.walk.length - 1] : r.enters) || r.enters;
+          g.x = endTile[0] + .5; g.y = endTile[1] + .5; g.gaitHold = false;
+          g.dormant = false;
+          player.x = (mark ? mark[0] : 69) + .5; player.y = (mark ? mark[1] : 7) + .5; player.inBox = false;
+          lights(true);
+          fight.intro = null; fight.state = 'fight';
+          fight.whip = {state: 'ready', t: 0, cd: BOSS.whip.first};
+          Stealth.engage(g, player);
+          player.angle = Math.atan2(g.y - player.y, g.x - player.x); player.pitch = -.05;
+          arena.open();
+          setMode('finale');
+          enter(r);
+          bossImpact(g);
+          return;
+        }
         fight.state = 'intro';
         lights(true);   // the room's power stutters back on: the scene is watched, not guessed at in the dark
         fight.intro = {step: 'walk', at: 0, t: 0, px: player.x, py: player.y, path: r.walk && r.walk.length ? r.walk : [r.enters],
@@ -1687,6 +1707,7 @@ window.PortDoomRooms = (function () {
 
     return current = {update, reset, draw, key, guide, dismiss, rooms, progress, doorMarkers, settings: SETTINGS,
       get active() { return !!fight; }, get card() { return false; }, get room() { return fight ? fight.room : null; },
+      get roomId() { return fight && fight.room ? fight.room.id : null; },
       get crew() { return fight?.state === 'fight' ? fight.crew : null; },
       get stamp() { return stamp ? stamp.title : null; }, get kept() { return kept.slice(); },
       get state() { return fight ? fight.state : null; }, get mercs() { return [...mine]; }, get benched() { return benched.size; },
