@@ -1,5 +1,13 @@
 # How to Launch (`secret3rdthing.co`)
 
+## Publish a game update
+
+Push release-ready commits to **wolf-epstein-3d** branch **launch/nov27-polish** or **a-reasonable-man** branch **master**. Pull first. Keep experiments on other branches. No local website checkout is required.
+
+Watch **Publish game** in the game repository's Actions tab, then **Deploy Secret 3rd Thing to GitHub Pages** in the site repository. Verify the sourceCommit in /play/<slug>/game/s3t-sync.json matches the game push. If a build fails, fix it on the same branch. To roll back, revert the game change on that branch. Avoid editing generated files on the site. Manual sync instructions below are a fallback.
+
+The reusable workflow builds the game, runs media checks and the site sync audit, then builds Astro. New or replaced Wolfepstein media requires an exact assets/LICENSES.json path with commercial_ok true. Each private game repository stores a distinct SITE_PUBLISH_KEY secret linked to its own write deploy key on the site. These keys can write the site repository. Limit game workflow edits to trusted collaborators. Revoke the matching site deploy key to disconnect a game.
+
 All game copy, live storefront links, trailer media, email wiring, and optional analytics live in one file: `src/data/launch.ts`.
 
 ---

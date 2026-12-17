@@ -1,0 +1,105 @@
+name: Publish game to secret3rdthing.co
+on:
+  workflow_call:
+    secrets:
+      SITE_PUBLISH_KEY:
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: publish-game
+  cancel-in-progress: false
+jobs:
+  build:
+    if: |
+      (github.repository == 'costcohotdogfan/wolf-epstein-3d' && github.ref == 'refs/heads/launch/nov27-polish') ||
+      (github.repository == 'costcohotdogfan/a-reasonable-man' && github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      slug: ${{ steps.package.outputs.slug }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: game
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: costcohotdogfan/secret3rdthing-site
+          ref: main
+          path: site
+          persist-credentials: false
+          token: ${{ github.token }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: package
+        working-directory: game
+        run: |
+          if [[ "$GITHUB_REPOSITORY" == costcohotdogfan/wolf-epstein-3d ]]; then
+            slug=wolfepstein-3d
+            tool=we3d
+            python3 tools/build_release.py
+            python3 ../site/tools/check_we3d_media.py
+          else
+            slug=a-reasonable-man
+            tool=arm
+            npm ci --prefix drive
+            node tools/package_web.mjs
+            python3 drive/tools/audit_release.py
+          fi
+          cd ../site
+          npm run "$tool:sync" -- --src ../game/dist
+          npm ci
+          npm run build
+          echo "slug=$slug" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game
+          path: site/public/play/${{ steps.package.outputs.slug }}/game/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DEST: public/play/${{ needs.build.outputs.slug }}/game
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: costcohotdogfan/secret3rdthing-site
+          ref: main
+          ssh-key: ${{ secrets.SITE_PUBLISH_KEY }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: game
+          path: bundle
+      - name: Publish only this game if the release branch still matches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$DEST" in
+            public/play/wolfepstein-3d/game|public/play/a-reasonable-man/game) ;;
+            *) exit 1 ;;
+          esac
+          test -f bundle/index.html
+          rev=$(jq -er .sourceCommit bundle/s3t-sync.json)
+          [[ "$GITHUB_SHA" == "$rev"* ]]
+          rsync -a --delete bundle/ "$DEST/"
+          git add -f -- "$DEST"
+          git config user.name 'Secret 3rd Thing Publisher'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish $GITHUB_REPOSITORY at $GITHUB_SHA"
+          for attempt in 1 2; do
+            current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" --jq .object.sha)
+            if [[ "$current" != "$GITHUB_SHA" ]]; then
+              echo "Superseded by $current"
+              exit 0
+            fi
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1

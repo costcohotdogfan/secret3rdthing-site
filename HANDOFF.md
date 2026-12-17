@@ -1,5 +1,9 @@
 # HANDOFF — secret3rdthing-site
 
+## 2026-12-16 - Automatic game publishing
+
+Renewed Luke's site write invitation. Added .github/workflows/publish-game.yml, tools/check_we3d_media.py and instructions in HOW-TO-UPDATE.md. Private game workflows call the shared publisher from launch/nov27-polish (Wolfepstein) and master (A Reasonable Man). Keep existing game outputs until successful sync. No local rebuild or media regeneration needed. Verify the two Actions runs and live sourceCommit after pushing.
+
 ## 2026-12-15 - Wolfepstein 3D end card (504dcfb)
 
 Synced game commit 504dcfb4b3b5caefe317a362843afea7d40b009b over site base 22ea8d7. All 951 files matched (283,804,019 bytes). Only port3d/frontend.js and s3t-sync.json changed in the game. Keep the 42 existing videos. No media rebuild needed.
