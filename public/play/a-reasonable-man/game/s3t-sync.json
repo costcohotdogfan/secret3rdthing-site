@@ -1,10 +1,10 @@
 {
   "tool": "tools/sync_arm_build.mjs",
-  "syncedAt": "2026-12-17T03:29:04.406Z",
+  "syncedAt": "2026-12-17T21:09:53.060Z",
   "files": 70,
   "bytes": 5549354,
-  "builtAt": "2026-12-17T03:29:03.656Z",
-  "sourceCommit": "c6ce067",
+  "builtAt": "2026-12-17T21:09:52.391Z",
+  "sourceCommit": "eebd9f2",
   "sourceUncommittedFiles": 0,
   "wrapperGuard": {
     "kind": "canonical play-wrapper guard",
