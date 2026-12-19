@@ -1,5 +1,17 @@
 # HANDOFF — secret3rdthing-site
 
+## 2026-12-18 — WE3D conversion fixes (phone note, 4-tag UTMs, hide dead Patreon link)
+
+- **Status:** Applied and verified locally (build + Playwright with Loops mocked); ready to commit and push to `origin main`.
+- **Changes:**
+  - `src/pages/play/wolfepstein-3d/index.astro`: added touch-only `.phone-note` card on the advisory screen explaining desktop keyboard/controller requirement with an `Email me about new levels` button (`data-pp-open="phone_note"`), plus `frame.scrollIntoView({ block: 'nearest' })` on `boot()`.
+  - `src/components/PostPlayConversion.astro` & `src/components/EarlyAccessForm.astro`: forwarded all 4 UTM tags (`utm_source|utm_medium|utm_campaign|utm_content`) into Loops `source` instead of dropping platform/medium/campaign.
+  - `src/data/launch.ts`: blanked `LINKS.patreonUrl` to hide the empty signed-out Patreon profile until creator tiers are published.
+  - `tools/verify_we3d_gate.mjs` & `tools/verify_arm_gate.mjs`: guarded `[data-pp-tier]` popup assertions so tests pass when `patreonUrl` is intentionally blank and re-enable popup assertions when restored.
+- **Note:** `ANALYTICS.gtagId` left blank intentionally pending Jamie's choice of GA4 or cookieless analytics ID.
+- **Touched paths:** `src/pages/play/wolfepstein-3d/index.astro`, `src/components/PostPlayConversion.astro`, `src/components/EarlyAccessForm.astro`, `src/data/launch.ts`, `tools/verify_we3d_gate.mjs`, `tools/verify_arm_gate.mjs`, `OWNERS.md`, `HANDOFF.md`. Untracked `public/lab/` and `screenshots/*.png` left untouched.
+- **Next step:** Verify live GitHub Pages deploy, re-test one real mobile tap & Loops signup tag, and restore `LINKS.patreonUrl` once Patreon tiers are published.
+
 ## 2026-12-16 - Automatic game publishing
 
 Renewed Luke's site write invitation. Added .github/workflows/publish-game.yml, tools/check_we3d_media.py and instructions in HOW-TO-UPDATE.md. Private game workflows call the shared publisher from launch/nov27-polish (Wolfepstein) and master (A Reasonable Man). Keep existing game outputs until successful sync. No local rebuild or media regeneration needed. Verify the two Actions runs and live sourceCommit after pushing.

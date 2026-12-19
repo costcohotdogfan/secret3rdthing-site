@@ -395,11 +395,16 @@ async function liveSuite(browser, config, shots) {
   check(G, 'sign-up: s3t_signup_v1 holds the group and no email', Boolean(signup) && signup.includes('Early Access') && !signup.includes('@'), signup || 'null');
   shots.push({ label: '6 · DESKTOP · signed up (mocked Loops) with Studio Pass tiers', png: await page.screenshot() });
 
-  const [popup] = await Promise.all([context.waitForEvent('page'), dialog.locator('[data-pp-tier="10"]').click()]);
-  await popup.close();
-  events = await funnel(page);
-  const member = events.find((e) => e.event === 'membership_click');
-  check(G, 'Studio Pass: membership_click recorded with its tier', member?.tier === '10' && member.game === GAME_SLUG, JSON.stringify(member));
+  const tier10 = dialog.locator('[data-pp-tier="10"]');
+  if ((await tier10.count()) > 0) {
+    const [popup] = await Promise.all([context.waitForEvent('page'), tier10.click()]);
+    await popup.close();
+    events = await funnel(page);
+    const member = events.find((e) => e.event === 'membership_click');
+    check(G, 'Studio Pass: membership_click recorded with its tier', member?.tier === '10' && member.game === GAME_SLUG, JSON.stringify(member));
+  } else {
+    check(G, 'Studio Pass: hidden while patreonUrl is blank', (await dialog.locator('[data-pp-tier]').count()) === 0);
+  }
   await dialog.locator('.pp-x').click();
   await waitDialog(page, false, 3000);
 

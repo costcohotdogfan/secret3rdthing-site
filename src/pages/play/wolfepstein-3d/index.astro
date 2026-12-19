@@ -93,6 +93,10 @@ const patreonUrl = LINKS.patreonUrl.trim();
 
                 <div class="dossier-body">
                   <p class="rating-badge">{WE3D_CONTENT_BADGE}</p>
+                  <div class="phone-note">
+                    <p>On a phone? This one needs a keyboard or a controller. Play it on a computer at <strong>secret3rdthing.co</strong>.</p>
+                    <button type="button" class="stage-btn stage-btn--primary" data-pp-open="phone_note">Email me about new levels</button>
+                  </div>
                   <h2 id="gate-heading" class="dossier-title">Content &amp; Satire Advisory</h2>
                   <p class="dossier-lead">
                     Wolfepstein 3D is deadpan fictional satire set on the fictional island of Little St. Nick. <strong>No real living people or real-world victims are depicted.</strong>
@@ -373,6 +377,7 @@ const patreonUrl = LINKS.patreonUrl.trim();
       if (actions) actions.hidden = false;
       pp.playStart(mode);
       mountGame();
+      frame.scrollIntoView({ block: 'nearest' });
     }
 
     accept.addEventListener('click', function () { boot('advisory_accept'); });
@@ -998,5 +1003,30 @@ const patreonUrl = LINKS.patreonUrl.trim();
 
   .foot-links a {
     text-decoration: none;
+  }
+
+  .phone-note {
+    display: none;
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    .phone-note {
+      display: grid;
+      gap: 10px;
+      justify-items: start;
+      margin: 12px 0 16px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      background: var(--surface);
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .phone-note p {
+      margin: 0;
+    }
   }
 </style>

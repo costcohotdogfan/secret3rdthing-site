@@ -455,11 +455,8 @@ const {
         var targetUrl = web3formsKey ? 'https://api.web3forms.com/submit' : endpoint;
         var isLoops = !web3formsKey && (provider === 'loops' || endpoint.indexOf('app.loops.so') !== -1);
         var utms = window.S3T_ATTRIBUTION ? window.S3T_ATTRIBUTION.getUtms() : {};
-        var attributionSource = utms.utm_content
-          ? 'secret3rdthing.co|' + utms.utm_content
-          : utms.utm_source
-          ? 'secret3rdthing.co|' + utms.utm_source
-          : 'secret3rdthing.co';
+        var utmTag = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].map(function (k) { return utms[k] || ''; }).join('|').replace(/^\|+$/, '');
+        var attributionSource = 'secret3rdthing.co' + (utmTag ? '|' + utmTag : '');
         var fetchOpts;
 
         if (web3formsKey || provider === 'web3forms') {

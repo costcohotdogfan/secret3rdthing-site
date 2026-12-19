@@ -563,7 +563,7 @@ const collapsed = initialState === 'collapsed';
       }
 
       var utms = window.S3T_ATTRIBUTION ? window.S3T_ATTRIBUTION.getUtms() : {};
-      var utmTag = utms.utm_content || utms.utm_source || '';
+      var utmTag = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].map(function (k) { return utms[k] || ''; }).join('|').replace(/^\|+$/, '');
       var source = 'secret3rdthing.co|' + sourceTag + (utmTag ? '|' + utmTag : '');
       var placement = form.getAttribute('data-pp-form');
 

@@ -168,7 +168,7 @@ export const GAME = {
  */
 export const LINKS = {
   itchUrl: 'https://secret3rdthing.itch.io',
-  patreonUrl: 'https://www.patreon.com/Secret3rdThing',
+  patreonUrl: '', // hidden until creator page/tiers are published on patreon.com/Secret3rdThing
   xHandle: '@secret3rdthingx',
   xUrl: 'https://x.com/secret3rdthingx',
   steamUrl: '',

@@ -294,11 +294,17 @@ async function liveSuite(browser, config, shots) {
     params.get('email') === TEST_EMAIL && params.get('userGroup') === 'A Reasonable Man Updates', `userGroup=${params.get('userGroup')}`);
   check(G, 'sign-up: source is secret3rdthing.co|arm-post-play', params.get('source') === 'secret3rdthing.co|arm-post-play', params.get('source') || '');
   shots.push({ label: '4 · DESKTOP · signed up (mocked Loops) with Studio Pass tiers', png: await page.screenshot() });
-  const [popup] = await Promise.all([context.waitForEvent('page'), dialog.locator('[data-pp-tier="25"]').click()]);
-  await popup.close();
-  events = await funnel(page);
-  const member = events.find((e) => e.event === 'membership_click');
-  check(G, 'Studio Pass: membership_click recorded with its tier', member?.tier === '25' && member.game === GAME_SLUG, JSON.stringify(member));
+  const tier25 = dialog.locator('[data-pp-tier="25"]');
+  if ((await tier25.count()) > 0) {
+    const [popup] = await Promise.all([context.waitForEvent('page'), tier25.click()]);
+    await popup.close();
+    events = await funnel(page);
+    const member = events.find((e) => e.event === 'membership_click');
+    check(G, 'Studio Pass: membership_click recorded with its tier', member?.tier === '25' && member.game === GAME_SLUG, JSON.stringify(member));
+  } else {
+    events = await funnel(page);
+    check(G, 'Studio Pass: hidden while patreonUrl is blank', (await dialog.locator('[data-pp-tier]').count()) === 0);
+  }
   check(G, 'funnel: email_signup recorded and no "@" anywhere in the events',
     events.some((e) => e.event === 'email_signup') && !JSON.stringify(events).includes('@'));
   check(G, 'wrapper page: zero console errors and zero page errors', s.wrapperErrors.length === 0, s.wrapperErrors.slice(0, 3).join(' | '));
