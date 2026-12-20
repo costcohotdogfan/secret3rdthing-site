@@ -94,8 +94,11 @@ const patreonUrl = LINKS.patreonUrl.trim();
                 <div class="dossier-body">
                   <p class="rating-badge">{WE3D_CONTENT_BADGE}</p>
                   <div class="phone-note">
-                    <p>On a phone? This one needs a keyboard or a controller. Play it on a computer at <strong>secret3rdthing.co</strong>.</p>
-                    <button type="button" class="stage-btn stage-btn--primary" data-pp-open="phone_note">Email me about new levels</button>
+                    <p>On a phone? This one needs a keyboard or a controller — play it on a computer at <strong>secret3rdthing.co/play/wolfepstein-3d/</strong>.</p>
+                    <div class="phone-note-actions">
+                      <button type="button" class="stage-btn stage-btn--primary" data-we3d-copy-link>Copy computer link</button>
+                      <button type="button" class="stage-btn" data-pp-open="phone_note">Email me updates &amp; new levels</button>
+                    </div>
                   </div>
                   <h2 id="gate-heading" class="dossier-title">Content &amp; Satire Advisory</h2>
                   <p class="dossier-lead">
@@ -251,6 +254,7 @@ const patreonUrl = LINKS.patreonUrl.trim();
     var lock = root.querySelector('[data-we3d-lock]');
     var backdrop = root.querySelector('[data-we3d-backdrop]');
     var accept = root.querySelector('[data-we3d-accept]');
+    var copyLinkBtn = root.querySelector('[data-we3d-copy-link]');
     var actions = root.querySelector('[data-we3d-actions]');
     var barLabel = root.querySelector('[data-we3d-bar-label]');
     var fullscreenBtn = root.querySelector('[data-we3d-fullscreen]');
@@ -344,7 +348,7 @@ const patreonUrl = LINKS.patreonUrl.trim();
 
     /* ---- game mount ---- */
 
-    function mountGame() {
+    function mountGame(mode) {
       if (mount.querySelector('iframe')) return;
       var iframe = document.createElement('iframe');
       iframe.className = 'stage-game';
@@ -353,6 +357,13 @@ const patreonUrl = LINKS.patreonUrl.trim();
       iframe.setAttribute('allowfullscreen', '');
       iframe.setAttribute('data-we3d-game', '');
       wireHooks(iframe);
+      iframe.addEventListener('load', function () {
+        var path = '';
+        try { path = iframe.contentWindow.location.pathname || ''; } catch (_) {}
+        if (path.indexOf('/play/wolfepstein-3d/game/') === 0) {
+          pp.playStart(mode);
+        }
+      }, { once: true });
       iframe.addEventListener('load', function () {
         try { iframe.focus(); } catch (_) {}
       });
@@ -375,9 +386,49 @@ const patreonUrl = LINKS.patreonUrl.trim();
       if (clearanceText) clearanceText.textContent = 'Playing free · no email needed';
       if (barLabel) barLabel.textContent = 'Level 1 — playing free';
       if (actions) actions.hidden = false;
-      pp.playStart(mode);
-      mountGame();
+      mountGame(mode);
       frame.scrollIntoView({ block: 'nearest' });
+    }
+
+    if (copyLinkBtn) {
+      var copyResetTimer = 0;
+      var defaultCopyLabel = copyLinkBtn.textContent || 'Copy computer link';
+      var desktopUrl = 'https://secret3rdthing.co/play/wolfepstein-3d/';
+      function markCopied() {
+        copyLinkBtn.textContent = 'Link copied — open on PC';
+        window.clearTimeout(copyResetTimer);
+        copyResetTimer = window.setTimeout(function () {
+          copyLinkBtn.textContent = defaultCopyLabel;
+        }, 2500);
+        if (window.S3T_ATTRIBUTION) {
+          window.S3T_ATTRIBUTION.track('cta_click', {
+            game: 'wolfepstein-3d',
+            placement: 'phone_note',
+            dest: 'copy_desktop_link',
+          });
+        }
+      }
+      function fallbackCopy(text) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) markCopied();
+        } catch (_) {}
+      }
+      copyLinkBtn.addEventListener('click', function () {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(desktopUrl).then(markCopied, function () { fallbackCopy(desktopUrl); });
+        } else {
+          fallbackCopy(desktopUrl);
+        }
+      });
     }
 
     accept.addEventListener('click', function () { boot('advisory_accept'); });
@@ -1027,6 +1078,12 @@ const patreonUrl = LINKS.patreonUrl.trim();
 
     .phone-note p {
       margin: 0;
+    }
+
+    .phone-note-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
   }
 </style>

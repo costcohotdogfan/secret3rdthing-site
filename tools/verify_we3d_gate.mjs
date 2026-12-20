@@ -103,8 +103,8 @@ const STUB_GAME = `<!doctype html><html lang="en"><head><meta charset="utf-8"><t
  * A fresh browser context (= fresh storage) with Loops mocked.
  * `session.loops` is swapped per step: a function(request) -> { status, json }.
  */
-async function openSession(browser, { viewport = { width: 1280, height: 900 }, minMajorZero = true } = {}) {
-  const context = await browser.newContext({ viewport });
+async function openSession(browser, { viewport = { width: 1280, height: 900 }, minMajorZero = true, hasTouch = false } = {}) {
+  const context = await browser.newContext({ viewport, hasTouch });
   const origin = new URL(args.base).origin;
   const session = {
     context,
@@ -476,11 +476,14 @@ async function liveSuite(browser, config, shots) {
   scanDist(G);
 
   /* 9 · phone width */
-  const m = await openSession(browser, { viewport: MOBILE });
+  const m = await openSession(browser, { viewport: MOBILE, hasTouch: true });
   await m.page.goto(wrapperUrl, { waitUntil: 'load' });
   await m.page.waitForTimeout(800);
   check(G, '390×844: advisory fits with no sideways scroll',
     (await overflowPx(m.page)) <= 0 && (await m.page.locator(SEL.accept).isVisible()), `overflow=${await overflowPx(m.page)}px`);
+  check(G, '390×844: phone note has copy-link and email-updates buttons',
+    (await m.page.locator('[data-we3d-copy-link]').count()) === 1 &&
+      (await m.page.locator('[data-pp-open="phone_note"]').count()) === 1);
   shots.push({ label: '7 · MOBILE 390 · content advisory', png: await m.page.screenshot(), mobile: true });
   await m.page.locator(SEL.accept).click();
   await waitForGame(m.page);
@@ -500,6 +503,24 @@ async function liveSuite(browser, config, shots) {
     check(G, `390×844: ${route} has no sideways scroll`, (await overflowPx(m.page)) <= 0, `overflow=${await overflowPx(m.page)}px`);
   }
   await m.context.close();
+
+  /* 10 · phone note placement + 4-tag UTM attribution in Loops */
+  const p = await openSession(browser, { viewport: MOBILE, hasTouch: true });
+  p.loops = () => ({ status: 200, json: { success: true } });
+  await p.page.goto(`${wrapperUrl}?utm_source=tiktok&utm_medium=video&utm_campaign=xmas&utm_content=spot1`, { waitUntil: 'load' });
+  await p.page.evaluate(() => document.querySelector('[data-pp-open="phone_note"]')?.click());
+  check(G, 'phone_note: opens signup dialog', await waitDialog(p.page, true, 3000));
+  const pDialog = p.page.locator(SEL.ppDialog);
+  await pDialog.locator('input[type="email"]').fill(TEST_EMAIL);
+  await pDialog.locator('.pp-submit').click();
+  check(G, 'phone_note: signup completes', await waitState(p.page, 'done', 8000));
+  const pBody = new URLSearchParams(p.loopsCalls[0]?.body || '');
+  check(G, 'phone_note: Loops source tags phone placement + 4 UTMs',
+    pBody.get('source') === 'secret3rdthing.co|we3d-post-play-phone|tiktok|video|xmas|spot1', pBody.get('source') || '');
+  const pEvents = await funnel(p.page);
+  check(G, 'phone_note: email_signup funnel event records placement "phone_note"',
+    pEvents.some((e) => e.event === 'email_signup' && e.placement === 'phone_note'));
+  await p.context.close();
 }
 
 /* The old email wall must not survive anywhere in the built site. */

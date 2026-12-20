@@ -14,7 +14,9 @@ export type SignupProvider = 'loops' | 'web3forms' | 'json' | 'form';
  * Stays `false` while the only playable build is the browser playtest on this site
  * (`WE3D_PLAYABLE_LIVE` below): itch.io has no build yet, so its buttons must not say "Play".
  */
-export const GAMES_LIVE = false;
+export const WE3D_ITCH_LIVE = false;
+export const ARM_ITCH_LIVE = false;
+export const GAMES_LIVE = WE3D_ITCH_LIVE && ARM_ITCH_LIVE;
 
 /**
  * WOLFEPSTEIN 3D — FREE BROWSER PLAYTEST (play first, sign up after)
@@ -168,6 +170,8 @@ export const GAME = {
  */
 export const LINKS = {
   itchUrl: 'https://secret3rdthing.itch.io',
+  we3dItchUrl: '',
+  armItchUrl: '',
   patreonUrl: '', // hidden until creator page/tiers are published on patreon.com/Secret3rdThing
   xHandle: '@secret3rdthingx',
   xUrl: 'https://x.com/secret3rdthingx',

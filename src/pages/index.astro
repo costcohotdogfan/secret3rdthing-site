@@ -4,7 +4,6 @@ import TrailerStage from '../components/TrailerStage.astro';
 import EarlyAccessForm from '../components/EarlyAccessForm.astro';
 import {
   GAME,
-  GAMES_LIVE,
   LINKS,
   PATREON_TIERS,
   SIGNUP,
@@ -12,11 +11,13 @@ import {
   STUDIO_SLATE,
   TRAILER,
   WE3D_CONTENT_BADGE,
+  WE3D_ITCH_LIVE,
   WE3D_PLAY,
   WE3D_PLAYABLE_LIVE,
 } from '../data/launch';
 
-const itchUrl = LINKS.itchUrl.trim();
+const studioItchUrl = LINKS.itchUrl.trim();
+const we3dItchUrl = (LINKS.we3dItchUrl || LINKS.itchUrl).trim();
 const patreonUrl = LINKS.patreonUrl.trim();
 const steamUrl = LINKS.steamUrl.trim();
 
@@ -28,7 +29,7 @@ const studioSchema = {
   email: STUDIO.email,
   logo: `${STUDIO.url}${STUDIO.markUrl}`,
   description: STUDIO.tagline,
-  sameAs: [LINKS.xUrl, LINKS.itchUrl, LINKS.patreonUrl].filter(Boolean),
+  sameAs: [LINKS.xUrl, studioItchUrl, LINKS.patreonUrl].filter(Boolean),
 };
 
 const gameSchema = {
@@ -57,7 +58,7 @@ const gameSchema = {
         }
       : {
           description: 'Pay what you can on itch.io',
-          ...(itchUrl ? { url: itchUrl } : {}),
+          ...(we3dItchUrl ? { url: we3dItchUrl } : {}),
         }),
   },
 };
@@ -120,15 +121,15 @@ const itemListSchema = {
             {WE3D_PLAY.ctaLabelShort}
           </a>
         ) : (
-          itchUrl && (
+          we3dItchUrl && (
             <a
-              href={itchUrl}
+              href={we3dItchUrl}
               target="_blank"
               rel="noopener noreferrer"
               class="topnav-cta"
               onclick="window.S3T_ATTRIBUTION?.trackItchClick('header')"
             >
-              {GAMES_LIVE ? 'Play Level 1' : 'Follow on itch.io'}
+              {WE3D_ITCH_LIVE ? 'Play Level 1' : 'Follow on itch.io'}
             </a>
           )
         )}
@@ -162,15 +163,15 @@ const itemListSchema = {
                 {WE3D_PLAY.ctaLabel}
               </a>
             )}
-            {itchUrl && (
+            {we3dItchUrl && (
               <a
-                href={itchUrl}
+                href={we3dItchUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 class={WE3D_PLAYABLE_LIVE ? 'cta-secondary' : 'cta-primary'}
                 onclick="window.S3T_ATTRIBUTION?.trackItchClick('hero')"
               >
-                {GAMES_LIVE ? 'Play Level 1 Free' : 'Follow on itch.io'}
+                {WE3D_ITCH_LIVE ? 'Play Level 1 Free' : 'Follow on itch.io'}
               </a>
             )}
             {patreonUrl && (
@@ -211,9 +212,9 @@ const itemListSchema = {
             userGroup={SIGNUP.userGroup}
             fallbackEmail={SIGNUP.fallbackEmail}
             gameTitle={GAME.title}
-            itchUrl={itchUrl}
+            itchUrl={we3dItchUrl}
             patreonUrl={patreonUrl}
-            gamesLive={GAMES_LIVE}
+            gamesLive={WE3D_ITCH_LIVE}
           />
         </div>
       </section>

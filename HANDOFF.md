@@ -1,5 +1,18 @@
 # HANDOFF — secret3rdthing-site
 
+## 2026-12-19 — Tracking & itch routing fixes (post-iframe `play_start`, per-game itch flags, `.phone-note` copy/tag)
+
+- **Status:** Committed and pushed to `origin main` (`ANALYTICS.gtagId` and `LINKS.patreonUrl` intentionally kept blank).
+- **Changes:**
+  - `src/data/launch.ts`, `src/pages/index.astro`, `src/pages/games/{wolfepstein-3d,a-reasonable-man}/index.astro`, `src/components/EarlyAccessForm.astro`: split shared `GAMES_LIVE` into `WE3D_ITCH_LIVE` + `ARM_ITCH_LIVE` (`GAMES_LIVE = WE3D_ITCH_LIVE && ARM_ITCH_LIVE`) and added per-game `LINKS.we3dItchUrl` / `LINKS.armItchUrl` fallbacks; `buildSupportBridge` now labels ARM as `'Play Acts 1–3 (itch.io)'` instead of hardcoding Level 1.
+  - `src/pages/play/{wolfepstein-3d,a-reasonable-man}/index.astro`: moved `pp.playStart(mode)` into a `{ once: true }` iframe `load` listener checking the game path prefix so broken loads never count as starts.
+  - `src/pages/play/wolfepstein-3d/index.astro`, `src/components/PostPlayConversion.astro`: added 1-tap `Copy computer link` button (`data-we3d-copy-link`, clipboard + textarea fallback, `copy_desktop_link` `cta_click`) and tagged `phone_note` dialog signups as `we3d-post-play-phone` in Loops `source` (while keeping desktop tags identical).
+  - `tools/verify_we3d_gate.mjs`: added touch-enabled mobile checks for `[data-we3d-copy-link]`, `[data-pp-open="phone_note"]`, `we3d-post-play-phone` + 4-tag UTMs, and `email_signup` placement.
+- **Verified:** `npm run build` (`10` pages in `1.64s`, exit `0`); `verify_we3d_gate.mjs` **`75/75` passed** (Firefox 159, real synced build, Loops mocked, `0` console/page/404 errors); `verify_arm_gate.mjs` **`44/44` passed**. Preview server cleanly stopped.
+- **Touched paths:** `src/data/launch.ts`, `src/pages/index.astro`, `src/pages/games/{wolfepstein-3d,a-reasonable-man}/index.astro`, `src/pages/play/{wolfepstein-3d,a-reasonable-man}/index.astro`, `src/components/{EarlyAccessForm,PostPlayConversion}.astro`, `tools/verify_we3d_gate.mjs`, `OWNERS.md`, `HANDOFF.md`.
+- **Do not rebuild:** Existing synced game builds under `public/play/{wolfepstein-3d,a-reasonable-man}/game/` are untouched.
+- **Next step:** Paste Jamie's GA4 `G-...` ID into `ANALYTICS.gtagId` if wanted, commit & push `secret3rdthing-site` when Jamie approves, then proceed with itch.io upload (`WE3D_ITCH_LIVE` + `we3dItchUrl` only — leave ARM separate).
+
 ## 2026-12-18 — WE3D conversion fixes (phone note, 4-tag UTMs, hide dead Patreon link)
 
 - **Status:** Applied and verified locally (build + Playwright with Loops mocked); ready to commit and push to `origin main`.

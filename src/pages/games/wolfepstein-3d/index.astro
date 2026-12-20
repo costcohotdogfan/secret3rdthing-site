@@ -6,19 +6,19 @@ import {
   ARM_PLAY,
   ARM_PLAYABLE_LIVE,
   GAME,
-  GAMES_LIVE,
   LINKS,
   SIGNUP,
   STUDIO,
   TRAILER,
   WE3D_CONTENT_BADGE,
+  WE3D_ITCH_LIVE,
   WE3D_PLAY,
   WE3D_PLAYABLE_LIVE,
   WOLFEPSTEIN_FAQ,
   WOLFEPSTEIN_SHOTS,
 } from '../../../data/launch';
 
-const itchUrl = LINKS.itchUrl.trim();
+const itchUrl = (LINKS.we3dItchUrl || LINKS.itchUrl).trim();
 const patreonUrl = LINKS.patreonUrl.trim();
 const steamUrl = LINKS.steamUrl.trim();
 
@@ -145,7 +145,7 @@ const breadcrumbSchema = {
                 class={WE3D_PLAYABLE_LIVE ? 'cta-secondary' : 'cta-primary'}
                 onclick="window.S3T_ATTRIBUTION?.trackItchClick('wolfepstein_page')"
               >
-                {GAMES_LIVE ? 'Play Level 1 Free' : 'Follow on itch.io'}
+                {WE3D_ITCH_LIVE ? 'Play Level 1 Free' : 'Follow on itch.io'}
               </a>
             )}
             {patreonUrl && (
@@ -180,7 +180,7 @@ const breadcrumbSchema = {
             gameTitle={GAME.title}
             itchUrl={itchUrl}
             patreonUrl={patreonUrl}
-            gamesLive={GAMES_LIVE}
+            gamesLive={WE3D_ITCH_LIVE}
           />
         </div>
       </section>

@@ -270,7 +270,7 @@ const patreonUrl = LINKS.patreonUrl.trim();
 
     /* ---- game mount ---- */
 
-    function mountGame() {
+    function mountGame(mode) {
       if (mount.querySelector('iframe')) return;
       var iframe = document.createElement('iframe');
       /* hidden behind the backdrop until it has loaded, so there is no dark flash */
@@ -280,6 +280,13 @@ const patreonUrl = LINKS.patreonUrl.trim();
       iframe.setAttribute('allowfullscreen', '');
       iframe.setAttribute('data-arm-game', '');
       wireHooks(iframe);
+      iframe.addEventListener('load', function () {
+        var path = '';
+        try { path = iframe.contentWindow.location.pathname || ''; } catch (_) {}
+        if (path.indexOf('/play/a-reasonable-man/game/') === 0) {
+          pp.playStart(mode);
+        }
+      }, { once: true });
       iframe.addEventListener('load', function () {
         iframe.classList.remove('stage-game--loading');
         if (backdrop) backdrop.remove();
@@ -338,8 +345,7 @@ const patreonUrl = LINKS.patreonUrl.trim();
     }
     if (actions) actions.hidden = false;
     if (barLabel) barLabel.textContent = 'Acts 1–3 — playing free';
-    pp.playStart(mode);
-    mountGame();
+    mountGame(mode);
   })();
 </script>
 

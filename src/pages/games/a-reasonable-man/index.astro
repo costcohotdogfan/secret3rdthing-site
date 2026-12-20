@@ -2,9 +2,9 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import EarlyAccessForm from '../../../components/EarlyAccessForm.astro';
 import {
+  ARM_ITCH_LIVE,
   ARM_PLAY,
   ARM_PLAYABLE_LIVE,
-  GAMES_LIVE,
   LINKS,
   REASONABLE_MAN_FAQ,
   SIGNUP,
@@ -12,7 +12,7 @@ import {
   WE3D_CONTENT_BADGE,
 } from '../../../data/launch';
 
-const itchUrl = LINKS.itchUrl.trim();
+const itchUrl = (LINKS.armItchUrl || LINKS.itchUrl).trim();
 const patreonUrl = LINKS.patreonUrl.trim();
 const pagePath = '/games/a-reasonable-man/';
 const pageTitle = 'A Reasonable Man — Bureaucracy Simulator & Spreadsheet RPG | Secret 3rd Thing';
@@ -125,7 +125,7 @@ const breadcrumbSchema = {
               class={ARM_PLAYABLE_LIVE ? 'cta-secondary' : 'cta-primary'}
               onclick="window.S3T_ATTRIBUTION?.trackItchClick('reasonable_man_page')"
             >
-              Follow on itch.io
+              {ARM_ITCH_LIVE ? 'Play Acts 1–3 on itch.io' : 'Follow on itch.io'}
             </a>
           )}
           {patreonUrl && (
@@ -193,7 +193,7 @@ const breadcrumbSchema = {
             gameTitle="A Reasonable Man"
             itchUrl={itchUrl}
             patreonUrl={patreonUrl}
-            gamesLive={GAMES_LIVE}
+            gamesLive={ARM_ITCH_LIVE}
           />
         </div>
       </section>

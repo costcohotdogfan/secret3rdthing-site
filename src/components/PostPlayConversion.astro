@@ -232,6 +232,7 @@ const collapsed = initialState === 'collapsed';
     var offerTimer = 0;
     var offeredNow = false;
     var currentMoment = '';
+    var lastOpenPlacement = '';
     var closedFor = {};
     var successBody = copy.alreadyBody;
 
@@ -359,6 +360,7 @@ const collapsed = initialState === 'collapsed';
         return;
       }
       var manual = placement !== 'auto';
+      lastOpenPlacement = placement || '';
       if (manual && window.S3T_ATTRIBUTION) {
         window.S3T_ATTRIBUTION.track('cta_click', { game: game, placement: placement, dest: 'build_alerts' });
       }
@@ -373,6 +375,7 @@ const collapsed = initialState === 'collapsed';
       dialog.addEventListener('close', function () {
         var value = dialog.returnValue;
         dialog.returnValue = '';
+        lastOpenPlacement = '';
         if (live && !signed && value !== 'done') {
           writeRecord(DISMISS_KEY, { v: 1, at: new Date().toISOString() });
         }
@@ -564,8 +567,10 @@ const collapsed = initialState === 'collapsed';
 
       var utms = window.S3T_ATTRIBUTION ? window.S3T_ATTRIBUTION.getUtms() : {};
       var utmTag = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].map(function (k) { return utms[k] || ''; }).join('|').replace(/^\|+$/, '');
-      var source = 'secret3rdthing.co|' + sourceTag + (utmTag ? '|' + utmTag : '');
-      var placement = form.getAttribute('data-pp-form');
+      var formPlacement = form.getAttribute('data-pp-form');
+      var placement = formPlacement === 'post_play_dialog' && lastOpenPlacement === 'phone_note' ? 'phone_note' : formPlacement;
+      var activeSourceTag = placement === 'phone_note' ? sourceTag + '-phone' : sourceTag;
+      var source = 'secret3rdthing.co|' + activeSourceTag + (utmTag ? '|' + utmTag : '');
 
       setStatus(form, '', '');
       setBusy(true);
