@@ -183,7 +183,7 @@ export const LINKS = {
  * Leave keys blank for local events only. See docs/ANALYTICS_SETUP.md.
  */
 export const ANALYTICS = {
-  posthogKey: '',
+  posthogKey: 'phc_yGYehCntYhczU6WFKbu55NmUaUdqZNbVettGJz6ZEhFD',
   posthogHost: 'https://us.i.posthog.com',
   gtagId: '',
   signupConversionLabel: '',
