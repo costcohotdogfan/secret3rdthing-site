@@ -18,6 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { mockAnalyticsConfig } from './analytics_fixture.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WRAPPER_PATH = '/play/a-reasonable-man/';
@@ -87,6 +88,7 @@ const STUB_GAME = `<!doctype html><html lang="en"><head><meta charset="utf-8"><t
 
 async function openSession(browser, { viewport = { width: 1280, height: 900 } } = {}) {
   const context = await browser.newContext({ viewport });
+  await mockAnalyticsConfig(context);
   const origin = new URL(args.base).origin;
   const session = {
     context,
@@ -307,6 +309,11 @@ async function liveSuite(browser, config, shots) {
   }
   check(G, 'funnel: email_signup recorded and no "@" anywhere in the events',
     events.some((e) => e.event === 'email_signup') && !JSON.stringify(events).includes('@'));
+  check(G, 'funnel: wrapper context stays intact from the visit through all acts and signup',
+    events.every(e => e.page_path === WRAPPER_PATH && e.device === 'desktop' &&
+      e.referrer_host === 'direct' && e.game === GAME_SLUG) &&
+      events.filter(e => e.event === 'play_start').length === 1);
+  check(G, 'funnel: no debug drawer on the normal play page', (await page.locator('#s3t-debug').count()) === 0);
   check(G, 'wrapper page: zero console errors and zero page errors', s.wrapperErrors.length === 0, s.wrapperErrors.slice(0, 3).join(' | '));
   await context.close();
 
@@ -350,6 +357,8 @@ async function liveSuite(browser, config, shots) {
   const m = await openSession(browser, { viewport: MOBILE });
   await m.page.goto(wrapperUrl, { waitUntil: 'load' });
   await waitForGame(m.page);
+  check(G, '390×844: instant play is attributed to mobile',
+    (await funnel(m.page)).some(e => e.event === 'play_start' && e.device === 'mobile' && e.game === GAME_SLUG));
   check(G, '390×844: playing with no sideways scroll', (await overflowPx(m.page)) <= 0, `overflow=${await overflowPx(m.page)}px`);
   shots.push({ label: '5 · MOBILE 390 · instant play', png: await m.page.screenshot(), mobile: true });
   await m.page.locator(SEL.ppToggle).click();

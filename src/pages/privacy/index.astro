@@ -1,6 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { STUDIO } from '../../data/launch';
+import { ANALYTICS, STUDIO } from '../../data/launch';
+
+const providers = [
+  ANALYTICS.posthogKey.trim() && 'PostHog',
+  ANALYTICS.gtagId.trim() && 'Google Analytics',
+].filter(Boolean);
 ---
 
 <BaseLayout
@@ -38,15 +43,20 @@ import { STUDIO } from '../../data/launch';
           <li><strong>Content advisory:</strong> that you accepted the Wolfepstein 3D advisory, so you are not asked again.</li>
           <li><strong>Play-page guard:</strong> a flag that lets a game build run when it is opened through its play page.</li>
           <li><strong>Sign-up:</strong> which build-alert lists this browser has joined, so we stop asking.</li>
-          <li><strong>Campaign tag:</strong> the link tag you arrived with, kept until you close the tab and sent only if you sign up.</li>
+          <li><strong>Campaign tags:</strong> the source, medium, campaign and content of a tagged link. These labels stay in this tab until another tagged link replaces them or you close it. We include them with sign-ups and with analytics events when measurement is on.</li>
           <li><strong>Prompt memory:</strong> that you closed the sign-up prompt (for seven days), or were already shown it this visit.</li>
         </ul>
         <p>The games also save your progress the same way. Clearing your browser data removes all of it.</p>
       </section>
 
       <section>
-        <h2>Anonymous step tally</h2>
-        <p>Our pages keep a short, anonymous tally of steps such as visit, play start, game milestones, sign-up, and Studio Pass click. It holds no email address or other personal details, lives in the page’s memory, and is gone when you close the page. It is not sent anywhere unless optional site measurement is switched on.</p>
+        <h2>Anonymous, cookieless analytics</h2>
+        <p><strong>{providers.length
+          ? `Site measurement is on with ${providers.join(' and ')}.`
+          : 'Site measurement is off. No analytics events leave this page.'}</strong></p>
+        <p>Each page keeps the last 100 steps in memory, including visits, button clicks, game starts, milestones, successful sign-ups and membership clicks. The local list clears when you reload or leave the page.</p>
+        <p>When measurement is on, we send these steps with the game, page path, referring website’s hostname, campaign labels and approximate device type. We report that a sign-up succeeded. We never include your email address, form contents or personal contact details in analytics events.</p>
+        <p>We use no analytics cookies. PostHog uses an anonymous ID held in page memory, with automatic capture and session recording off. Google Analytics, if enabled, runs with analytics and advertising storage denied. As with any web request, a provider can receive network information such as your IP address and browser type.</p>
       </section>
 
       <section>
@@ -55,8 +65,8 @@ import { STUDIO } from '../../data/launch';
       </section>
 
       <section>
-        <h2>Third-party links &amp; analytics</h2>
-        <p>Outbound links to external platforms such as itch.io, Patreon, or Steam are governed by those platforms’ own privacy policies once you click through. If optional site measurement is enabled in the future, it is used only to understand which game trailers or pages bring players in.</p>
+        <h2>Third-party links</h2>
+        <p>Outbound links to external platforms such as itch.io, Patreon, or Steam are governed by those platforms’ own privacy policies once you click through.</p>
       </section>
 
       <section>

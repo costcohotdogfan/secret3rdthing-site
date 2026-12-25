@@ -24,6 +24,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { mockAnalyticsConfig } from './analytics_fixture.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WRAPPER_PATH = '/play/wolfepstein-3d/';
@@ -105,6 +106,7 @@ const STUB_GAME = `<!doctype html><html lang="en"><head><meta charset="utf-8"><t
  */
 async function openSession(browser, { viewport = { width: 1280, height: 900 }, minMajorZero = true, hasTouch = false } = {}) {
   const context = await browser.newContext({ viewport, hasTouch });
+  await mockAnalyticsConfig(context);
   const origin = new URL(args.base).origin;
   const session = {
     context,
@@ -260,6 +262,10 @@ async function liveSuite(browser, config, shots) {
   check(G, 'funnel: visit and play_start (advisory_accept) recorded',
     events.some((e) => e.event === 'visit' && e.game === GAME_SLUG) &&
       events.some((e) => e.event === 'play_start' && e.mode === 'advisory_accept'));
+  check(G, 'funnel: desktop visit and one play_start carry the wrapper route and referral',
+    events.every(e => e.page_path === WRAPPER_PATH && e.device === 'desktop' && e.referrer_host === 'direct') &&
+      events.filter(e => e.event === 'play_start').length === 1);
+  check(G, 'funnel: no debug drawer on the normal play page', (await page.locator('#s3t-debug').count()) === 0);
   check(G, 'play: zero Loops requests', s.loopsCalls.length === 0, `calls=${s.loopsCalls.length}`);
   check(G, 'play: toolbar offers Fullscreen, More Levels & Updates, Notes and Show advisory',
     (await page.locator(SEL.fullscreen).isVisible()) && (await page.locator(SEL.toolbarAlerts).isVisible()) &&
@@ -520,6 +526,10 @@ async function liveSuite(browser, config, shots) {
   const pEvents = await funnel(p.page);
   check(G, 'phone_note: email_signup funnel event records placement "phone_note"',
     pEvents.some((e) => e.event === 'email_signup' && e.placement === 'phone_note'));
+  check(G, 'phone_note: visit, click and signup carry mobile context and all four tags',
+    ['visit', 'cta_click', 'email_signup'].every(name => pEvents.some(e => e.event === name &&
+      e.device === 'mobile' && e.page_path === WRAPPER_PATH && e.game === GAME_SLUG &&
+      e.utm_source === 'tiktok' && e.utm_medium === 'video' && e.utm_campaign === 'xmas' && e.utm_content === 'spot1')));
   await p.context.close();
 }
 

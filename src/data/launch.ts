@@ -180,9 +180,11 @@ export const LINKS = {
 
 /**
  * OPTIONAL ANALYTICS / ADS CONVERSION TRACKING
- * Leave blank to run zero tracking tags; paste 'AW-...' or 'G-...' when needed.
+ * Leave keys blank for local events only. See docs/ANALYTICS_SETUP.md.
  */
 export const ANALYTICS = {
+  posthogKey: '',
+  posthogHost: 'https://us.i.posthog.com',
   gtagId: '',
   signupConversionLabel: '',
 } as const;

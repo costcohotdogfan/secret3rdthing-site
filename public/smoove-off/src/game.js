@@ -547,6 +547,7 @@ class SmooveOffGame {
     this._spawnTarget("trestle", this.enabledRoster.has("booty") ? "booty" : null);
     this._spawnTarget("ledge", this.enabledRoster.has("wiggy") ? "wiggy" : null);
     this._syncHud();
+    window.S3T_ATTRIBUTION?.track("play_start", { mode: this.mode });
   }
 
   _setBreath(holding) {
@@ -1203,6 +1204,9 @@ class SmooveOffGame {
       `SMOOVE OFF: RHYTHM SNIPER (${Math.round(this.sound.currentBpm)} BPM)\n${bar}\nSCORE: ${this.score.toLocaleString()} | ${this.hatsKnocked} HATS | STREAK ${this.bestStreak} (+${this.casinoBonusTotal.toLocaleString()}) | ON-BEAT: ${beatAcc}%`;
 
     if (!this.reportDialog.open) this.reportDialog.showModal();
+    window.S3T_ATTRIBUTION?.track("meaningful_moment", {
+      mode: this.mode, milestone: isVictory ? "shift:complete" : "shift:ended", weight: "major",
+    });
   }
 
   _syncHud() {
@@ -1294,6 +1298,11 @@ class SmooveOffGame {
       }
       this.waveIdx += 1;
       const nw = this._getCurrentWave();
+      if (nw.wave <= WAVES.length) {
+        window.S3T_ATTRIBUTION?.track("meaningful_moment", {
+          mode: this.mode, milestone: `wave${nw.wave}:arrive`, weight: "minor",
+        });
+      }
       this.waveTimeLeft = nw.duration;
       this.windPx = nw.wind;
       if (this.mode !== "free") {

@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "analytics:verify": "node tools/verify_analytics.mjs",
     "we3d:check": "node tools/sync_we3d_build.mjs --check",
     "we3d:sync": "node tools/sync_we3d_build.mjs",
     "we3d:verify": "node tools/verify_we3d_gate.mjs",

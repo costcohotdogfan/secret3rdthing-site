@@ -1,5 +1,14 @@
 # HANDOFF — secret3rdthing-site
 
+## 2026-12-25 — Visitor and game funnel v2
+
+- **Status** — Local `main` from `f6e55c1`. Both analytics keys are blank. No deployment or live submissions.
+- **Site** — `src/data/launch.ts`, `src/layouts/BaseLayout.astro`, `src/pages/s3t-analytics.js.ts` and `src/scripts/analytics.js` share one six-event tracker across Astro and the standalone game. The two `src/pages/games/*/index.astro` pages label visits by game. `public/s3t-debug.js` loads only with `?s3t_debug=1`. `src/pages/privacy/index.astro` shows which providers the build enables.
+- **Game** — `public/smoove-off/index.html` and `public/smoove-off/src/game.js` report a started shift, waves 2–5 and the final outcome. The game still works without the tracker. Keep these hooks when replacing the standalone export.
+- **Checks** — `package.json`, `tools/analytics_fixture.mjs`, `tools/verify_analytics.mjs`, `tools/verify_we3d_gate.mjs` and `tools/verify_arm_gate.mjs`. Astro built 10 pages and the shared script. Firefox passed 78/78 Wolfepstein, 47/47 A Reasonable Man and 23/23 analytics checks. Loops and provider delivery were mocked. Also inspected the real PostHog SDK’s intercepted request with a dummy key.
+- **Preserve** — Leave `public/play/{wolfepstein-3d,a-reasonable-man}/game/**`, `public/lab/` and existing proofs alone. Reviewed `screenshots/analytics_debug_proof_2026-12-25.png` locally and left it untracked. The game’s QA controls advanced to wave 5 for the screenshot.
+- **Next** — See `docs/ANALYTICS_SETUP.md`, `docs/plan.md` and `OWNERS.md`. Jamie can paste a public US PostHog project token into `ANALYTICS.posthogKey`, rebuild, then publish when ready. Check Activity before creating the dashboard. Page memory resets on navigation, so measure the funnel within each play page. SMOOVE OFF has no signup step.
+
 ## 2026-12-19 — Tracking & itch routing fixes (post-iframe `play_start`, per-game itch flags, `.phone-note` copy/tag)
 
 - **Status:** Committed and pushed to `origin main` (`ANALYTICS.gtagId` and `LINKS.patreonUrl` intentionally kept blank).

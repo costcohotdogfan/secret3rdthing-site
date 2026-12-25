@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { ANALYTICS, STUDIO } from '../data/launch';
+import { STUDIO } from '../data/launch';
 
 interface Props {
   title: string;
@@ -10,7 +10,7 @@ interface Props {
   ogImageAlt?: string;
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
   noindex?: boolean;
-  /** Game slug for funnel events, set on the play pages. */
+  /** Game slug for funnel events, set on game and play pages. */
   game?: string;
 }
 
@@ -28,12 +28,10 @@ const {
 const normalizedPath = path.startsWith('/') ? path : `/${path}`;
 const canonicalUrl = `${STUDIO.url}${normalizedPath}`;
 const schemas = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
-const gtagId = ANALYTICS.gtagId.trim();
-const signupConversionLabel = ANALYTICS.signupConversionLabel.trim();
 ---
 
 <!DOCTYPE html>
-<html lang="en" data-s3t-game={game}>
+<html lang="en" data-s3t-game={game} data-s3t-path={normalizedPath}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -69,171 +67,7 @@ const signupConversionLabel = ANALYTICS.signupConversionLabel.trim();
     href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Chivo:wght@400;600&display=swap"
   />
 
-  {gtagId && (
-    <Fragment>
-      <script async src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gtagId)}`}></script>
-      <script is:inline define:vars={{ gtagId }}>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { window.dataLayer.push(arguments); }
-        window.gtag = gtag;
-        gtag('js', new Date());
-        gtag('config', gtagId);
-      </script>
-    </Fragment>
-  )}
-
-  <script is:inline define:vars={{ gtagId, signupConversionLabel }}>
-    (function () {
-      var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid'];
-      try {
-        var params = new URLSearchParams(window.location.search);
-        UTM_KEYS.forEach(function (key) {
-          var val = params.get(key);
-          if (val) sessionStorage.setItem('s3t_' + key, val.slice(0, 120));
-        });
-      } catch (_) {}
-
-      /* Anonymous funnel tally (v2). Only the names in EVENTS and the props in PROPS are kept,
-         and any value containing "@" is dropped, so an email address can never enter an event.
-         Events live in page memory; they leave the browser only if a gtag id is configured. */
-      var EVENTS = { visit: 1, cta_click: 1, play_start: 1, meaningful_moment: 1, email_signup: 1, membership_click: 1 };
-      var PROPS = ['game', 'placement', 'dest', 'milestone', 'weight', 'mode', 'tier', 'source', 'played_s'];
-      var MAX = 100;
-      var events = [];
-
-      function hasGtag() {
-        return Boolean(gtagId) && typeof window.gtag === 'function';
-      }
-
-      function pageGame() {
-        return document.documentElement.getAttribute('data-s3t-game') || undefined;
-      }
-
-      function track(name, props) {
-        if (!Object.prototype.hasOwnProperty.call(EVENTS, name)) return null;
-        var detail = { event: name, t: Date.now() };
-        PROPS.forEach(function (key) {
-          var val = props ? props[key] : undefined;
-          if (typeof val === 'string') {
-            if (val && val.indexOf('@') === -1) detail[key] = val.slice(0, 120);
-          } else if (typeof val === 'number' || typeof val === 'boolean') {
-            detail[key] = val;
-          }
-        });
-        events.push(detail);
-        if (events.length > MAX) events.splice(0, events.length - MAX);
-        try { window.dispatchEvent(new CustomEvent('s3t:funnel', { detail: detail })); } catch (_) {}
-        if (hasGtag()) {
-          var params = {};
-          PROPS.forEach(function (key) {
-            if (detail[key] !== undefined) params[key] = detail[key];
-          });
-          window.gtag('event', name, params);
-        }
-        return detail;
-      }
-
-      function withProps(base, props) {
-        var out = {};
-        [base, props || {}].forEach(function (src) {
-          Object.keys(src).forEach(function (key) {
-            if (src[key] !== undefined) out[key] = src[key];
-          });
-        });
-        return out;
-      }
-
-      window.S3T_ATTRIBUTION = {
-        events: events,
-        track: track,
-        getUtms: function () {
-          var out = {};
-          try {
-            UTM_KEYS.forEach(function (key) {
-              var val = sessionStorage.getItem('s3t_' + key);
-              if (val) out[key] = val;
-            });
-          } catch (_) {}
-          return out;
-        },
-        trackEmailSignupSuccess: function (sourcePage, props) {
-          var utms = this.getUtms();
-          if (hasGtag()) {
-            window.gtag('event', 'generate_lead', {
-              currency: 'USD',
-              value: 3.0,
-              source_page: sourcePage || window.location.pathname,
-              utm_campaign: utms.utm_campaign || '',
-              utm_content: utms.utm_content || '',
-            });
-            if (signupConversionLabel) {
-              window.gtag('event', 'conversion', {
-                send_to: gtagId + '/' + signupConversionLabel,
-                value: 3.0,
-                currency: 'USD',
-              });
-            }
-          }
-          track('email_signup', withProps({ game: pageGame(), placement: sourcePage || window.location.pathname }, props));
-        },
-        trackItchClick: function (placement) {
-          var utms = this.getUtms();
-          if (hasGtag()) {
-            window.gtag('event', 'click_itch_pwyw', {
-              currency: 'USD',
-              value: 7.0,
-              placement: placement || 'hero',
-              utm_campaign: utms.utm_campaign || '',
-              utm_content: utms.utm_content || '',
-            });
-          }
-          track('cta_click', { game: pageGame(), placement: placement || 'hero', dest: 'itch' });
-        },
-        trackPatreonClick: function (placement, props) {
-          var utms = this.getUtms();
-          if (hasGtag()) {
-            window.gtag('event', 'click_patreon_cta', {
-              currency: 'USD',
-              value: 10.0,
-              placement: placement || 'hero',
-              utm_campaign: utms.utm_campaign || '',
-              utm_content: utms.utm_content || '',
-            });
-          }
-          track('membership_click', withProps({ game: pageGame(), placement: placement || 'hero' }, props));
-        },
-      };
-
-      var refHost = '';
-      try {
-        if (document.referrer) refHost = new URL(document.referrer).hostname;
-      } catch (_) {}
-      track('visit', { game: pageGame(), placement: refHost || 'direct' });
-
-      document.addEventListener(
-        'click',
-        function (event) {
-          var el =
-            event.target && event.target.closest
-              ? event.target.closest('[data-we3d-play-cta],[data-arm-play-cta],[data-s3t-cta]')
-              : null;
-          if (!el) return;
-          var we3d = el.getAttribute('data-we3d-play-cta');
-          var arm = el.getAttribute('data-arm-play-cta');
-          var dest = el.getAttribute('data-s3t-dest');
-          if (!dest && el.getAttribute('href')) {
-            try { dest = new URL(el.getAttribute('href'), window.location.href).pathname; } catch (_) {}
-          }
-          track('cta_click', {
-            game: we3d !== null ? 'wolfepstein-3d' : arm !== null ? 'a-reasonable-man' : pageGame(),
-            placement: we3d || arm || el.getAttribute('data-s3t-cta') || '',
-            dest: dest || '',
-          });
-        },
-        true
-      );
-    })();
-  </script>
+  <script is:inline src="/s3t-analytics.js"></script>
 
   {schemas.map((schema) => (
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
