@@ -1,5 +1,18 @@
 # HANDOFF — secret3rdthing-site
 
+## 2026-12-29 — Site-wide Twitter/OG share card fix (`w3d-collage.jpg`)
+
+- **Status** — Fixed `STUDIO.ogImage` and `STUDIO.ogImageAlt` so `https://secret3rdthing.co/`, default routes (`/privacy/`, `/404.html`), and redirect stubs (`/play/`, `/subscribe/`, `/watch/`) serve the new 1200×600 `w3d-collage.jpg` card instead of the old `w3d-og-share.jpg` yacht-helipad card.
+- **Changes** —
+  - `src/data/launch.ts`: pointed `STUDIO.ogImage` at `https://secret3rdthing.co/media/w3d-collage.jpg`, updated `STUDIO.ogImageAlt`, and added `ogImageWidth: 1200`, `ogImageHeight: 600`, `ogImageType: 'image/jpeg'`.
+  - `src/layouts/BaseLayout.astro`: added optional `ogImageWidth`, `ogImageHeight`, `ogImageType` props defaulting to `STUDIO` values only when `ogImage === STUDIO.ogImage` (so A Reasonable Man's custom image does not inherit `1200x600`).
+  - `src/pages/games/wolfepstein-3d/index.astro` and `src/pages/play/wolfepstein-3d/index.astro`: wired `gameSchema.image`, `ogImage`, and `ogImageAlt` to `STUDIO`.
+  - `src/pages/play/index.astro`, `src/pages/subscribe/index.astro`, and `src/pages/watch/index.astro`: added Open Graph and Twitter Card metadata while keeping `noindex`, `canonical`, and `http-equiv="refresh"` intact.
+  - `public/media/w3d-og-share.jpg`: replaced with a byte-identical copy of `public/media/w3d-collage.jpg` so stale crawlers re-fetching the old URL cannot serve the old card.
+- **Verified** — `npm run build` (`11` pages built in `1.91s`, exit `0`); `0` occurrences of `w3d-og-share.jpg` in `dist/**/*.html`; verified `og:image`, `twitter:image`, `og:image:width="1200"`, `og:image:height="600"`, `og:image:type="image/jpeg"`, `twitter:card="summary_large_image"` across all 8 collage pages and JSON-LD `VideoGame.image` on `/`; confirmed A Reasonable Man (`reasonable-man-preview.png`, no `og:image:width`) and SMOOVE OFF (`share.png`) remain untouched.
+- **Preserve** — Untracked `public/lab/` and `screenshots/*.png` left untouched; game folders under `public/play/{wolfepstein-3d,a-reasonable-man}/game/` untouched.
+- **Next** — Confirm live `deploy.yml` run and `Twitterbot/1.0` headers; X caches link cards per URL (~7 days), so use `?v=2` or X's Card Validator if an immediate refresh of bare `https://secret3rdthing.co/` is needed.
+
 ## 2026-12-25 — Visitor and game funnel v2 (PostHog live)
 
 - **Status** — Committed and pushed to `origin main` with Jamie's US PostHog public project token enabled in `ANALYTICS.posthogKey` (`gtagId` remains blank). GitHub Pages `deploy.yml` triggered.

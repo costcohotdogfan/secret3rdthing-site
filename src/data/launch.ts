@@ -148,8 +148,11 @@ export const STUDIO = {
   url: 'https://secret3rdthing.co',
   email: 'hello@secret3rdthing.co',
   markUrl: '/brand/s3t-mark.png',
-  ogImage: 'https://secret3rdthing.co/media/w3d-og-share.jpg',
-  ogImageAlt: 'Wolfepstein 3D Level 1 vertical slice — Secret 3rd Thing',
+  ogImage: 'https://secret3rdthing.co/media/w3d-collage.jpg',
+  ogImageAlt: 'Wolfepstein 3D — Santa skydives over the island, is reborn in a golden glow and faces a horned demon.',
+  ogImageWidth: 1200,
+  ogImageHeight: 600,
+  ogImageType: 'image/jpeg',
   tagline: 'Artificial Intelligence. Anarchist Intentions.',
 } as const;
 

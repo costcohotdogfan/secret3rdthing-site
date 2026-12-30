@@ -8,6 +8,9 @@ interface Props {
   path?: string;
   ogImage?: string;
   ogImageAlt?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+  ogImageType?: string;
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
   noindex?: boolean;
   /** Game slug for funnel events, set on game and play pages. */
@@ -20,11 +23,18 @@ const {
   path = '/',
   ogImage = STUDIO.ogImage,
   ogImageAlt = STUDIO.ogImageAlt,
+  ogImageWidth,
+  ogImageHeight,
+  ogImageType,
   jsonLd,
   noindex = false,
   game,
 } = Astro.props;
 
+const isDefaultOgImage = ogImage === STUDIO.ogImage;
+const resolvedOgImageWidth = ogImageWidth ?? (isDefaultOgImage ? STUDIO.ogImageWidth : undefined);
+const resolvedOgImageHeight = ogImageHeight ?? (isDefaultOgImage ? STUDIO.ogImageHeight : undefined);
+const resolvedOgImageType = ogImageType ?? (isDefaultOgImage ? STUDIO.ogImageType : undefined);
 const normalizedPath = path.startsWith('/') ? path : `/${path}`;
 const canonicalUrl = `${STUDIO.url}${normalizedPath}`;
 const schemas = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
@@ -47,6 +57,9 @@ const schemas = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
   <meta property="og:type" content="website" />
   <meta property="og:url" content={canonicalUrl} />
   <meta property="og:image" content={ogImage} />
+  {resolvedOgImageType && <meta property="og:image:type" content={resolvedOgImageType} />}
+  {resolvedOgImageWidth && <meta property="og:image:width" content={String(resolvedOgImageWidth)} />}
+  {resolvedOgImageHeight && <meta property="og:image:height" content={String(resolvedOgImageHeight)} />}
   <meta property="og:image:alt" content={ogImageAlt} />
 
   <meta name="twitter:card" content="summary_large_image" />
