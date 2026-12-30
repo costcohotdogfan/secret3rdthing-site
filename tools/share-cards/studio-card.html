@@ -1,0 +1,56 @@
+<!doctype html>
+<!--
+  Editable source of public/media/s3t-studio-card-v2.jpg.
+  Export: screenshot this page in Chrome at 1200x630 and 2x scale, shrink to 1200x630, save as JPEG (quality 90, 4:4:4).
+  X and Facebook cache cards by URL, so save new art as -v3.jpg and update STUDIO.ogImage in src/data/launch.ts.
+  The Wolfepstein 3D logo is read from the wolf-epstein-3d repo next to this one.
+-->
+<html lang="en"><head><meta charset="utf-8"><title>S3T studio card v2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Chivo:wght@700;900&display=block">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{background:#0D0D0D}
+.card{position:relative;width:1200px;height:630px;overflow:hidden;background:#0D0D0D;color:#F2F0E8;font-family:"Archivo Black",sans-serif;text-transform:uppercase}
+.mark{position:absolute;left:46px;top:34px;width:262px;height:262px}
+.word{position:absolute;left:338px;top:27px;font-size:139px;line-height:.865;letter-spacing:-.025em;font-weight:400;white-space:nowrap}
+.tag{position:absolute;left:345px;top:278px;font-size:27.5px;line-height:1;letter-spacing:.002em;white-space:nowrap;text-transform:none}
+.tag b{font-weight:400;color:#F4D31A}
+.tape{position:absolute;left:-20px;width:1240px;top:325px;height:60px;background:#F4D31A;color:#0D0D0D;transform:rotate(-1deg);display:flex;align-items:center;justify-content:center;font-size:33px;letter-spacing:.004em;white-space:nowrap;z-index:5}
+.tape i{font-style:normal;margin:0 .34em}
+.panels{position:absolute;left:0;top:352px;width:1200px;height:278px}
+.p{position:absolute;top:0;height:278px;overflow:hidden}
+.p .art{position:absolute;inset:0;background-repeat:no-repeat}
+.names{position:absolute;left:0;top:240px;width:1200px;height:38px;background:#0D0D0D}
+.names span{position:absolute;top:0;height:38px;display:grid;place-items:center;font-size:19px;letter-spacing:.01em;white-space:nowrap}
+.div{position:absolute;top:0;height:278px;width:62px}
+/* four slanted bays: 0-392 | 392-662 | 662-934 | 934-1200, slant 48px */
+#wf{left:0;width:418px;clip-path:polygon(0 0,418px 0,370px 278px,0 278px)}
+#arm{left:376px;width:312px;clip-path:polygon(48px 0,312px 0,264px 278px,0 278px)}
+#sm{left:646px;width:318px;clip-path:polygon(48px 0,318px 0,270px 278px,0 278px)}
+#w3{left:922px;width:278px;clip-path:polygon(48px 0,278px 0,278px 278px,0 278px)}
+#wf .art{background-image:url(../../public/media/workfighter-desk-bar.png);background-size:2458px auto;background-position:-1884px -1020px;image-rendering:auto}
+#arm .art{background-image:url(../../public/media/reasonable-man-preview.png);background-size:1280px auto;background-position:-766px -34px}
+#sm .art{background-image:url(../../public/smoove-off/share.png);background-size:640px auto;background-position:-232px -8px}
+#w3 .art{background:radial-gradient(62% 58% at 57% 36%,#FF7A1A 0%,#E0301A 34%,#8E0D14 66%,#3A0609 100%)}
+#w3 svg{position:absolute;left:31px;top:24px;width:244px;height:228px}
+#w3 .logo{position:absolute;left:30px;top:110px;width:240px;filter:drop-shadow(0 0 7px rgba(20,2,3,.95)) drop-shadow(0 3px 10px rgba(20,2,3,.9))}
+</style></head><body><div class="card">
+<img class="mark" src="../../public/brand/s3t-mark.png" alt="">
+<h1 class="word">Secret<br>3rd Thing</h1>
+<p class="tag">Artificial Intelligence. <b>Anarchist Intentions.</b></p>
+<div class="panels">
+  <div class="p" id="wf"><div class="art"></div></div>
+  <div class="p" id="arm"><div class="art"></div></div>
+  <div class="p" id="sm"><div class="art"></div></div>
+  <div class="p" id="w3"><div class="art"></div>
+    <svg viewBox="0 0 270 252" aria-hidden="true">
+      <g fill="#120103"><path d="M96 74C70 70 52 52 56 10c12 24 26 34 50 38z"/><path d="M180 74c26-4 44-22 40-64-12 24-26 34-50 38z"/>
+      <path d="M97 36h82l5 66-14 22h-64l-14-22z"/><path d="M34 128l58-14h92l58 14 22 124H8z"/></g>
+      <path fill="#FFD21A" d="M108 66l22 9-4 8-18-5z"/><path fill="#FFD21A" d="M168 66l-22 9 4 8 18-5z"/></svg>
+    <img class="logo" src="../../../wolf-epstein-3d/Christmas_Campaign/09_Render_Tools/cards/wolfepstein3d_logo_A.png" alt=""></div>
+  <div class="names"><span style="left:0;width:376px">Workfighter</span><span style="left:376px;width:270px">A Reasonable Man</span><span style="left:646px;width:276px">Smoove Off</span><span style="left:922px;width:278px">Wolfepstein 3D</span></div>
+  <svg style="position:absolute;inset:0" width="1200" height="278" aria-hidden="true"><g stroke-width="9" fill="none">
+    <path stroke="#00D5F1" d="M421 -4 372 282"/><path stroke="#FF00A8" d="M691 -4 642 282"/><path stroke="#F4D31A" d="M967 -4 918 282"/></g></svg>
+</div>
+<div class="tape">Free Browser Games<i>+</i>Workfighter Coming to Steam</div>
+</div></body></html>

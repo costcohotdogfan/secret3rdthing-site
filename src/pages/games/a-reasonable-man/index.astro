@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import EarlyAccessForm from '../../../components/EarlyAccessForm.astro';
+import SocialLinks from '../../../components/SocialLinks.astro';
 import {
   ARM_ITCH_LIVE,
   ARM_PLAY,
@@ -91,7 +92,7 @@ const breadcrumbSchema = {
       </a>
       <nav class="topnav" aria-label="Game navigation">
         <a href="/games/wolfepstein-3d/">Wolfepstein 3D</a>
-        <a href="/#support">Studio Pass</a>
+        {patreonUrl && <a href="/#support">Studio Pass</a>}
       </nav>
     </header>
 
@@ -233,10 +234,10 @@ const breadcrumbSchema = {
       <div class="foot-links">
         <a href="/">Home</a>
         <a href="/games/wolfepstein-3d/">Wolfepstein 3D</a>
-        <a href={LINKS.xUrl} target="_blank" rel="noopener noreferrer">X ({LINKS.xHandle})</a>
         <a href="/privacy/">Privacy</a>
         <a href={`mailto:${STUDIO.email}`}>{STUDIO.email}</a>
       </div>
+      <SocialLinks />
     </footer>
   </div>
 </BaseLayout>
@@ -541,6 +542,7 @@ const breadcrumbSchema = {
     border-top: 1px solid var(--border);
     padding-block: 16px;
     display: flex;
+    align-items: baseline;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 8px 16px;

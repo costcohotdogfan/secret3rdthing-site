@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { STUDIO } from '../data/launch';
+import { GAME, STUDIO } from '../data/launch';
 
 interface Props {
   title: string;
@@ -31,10 +31,12 @@ const {
   game,
 } = Astro.props;
 
-const isDefaultOgImage = ogImage === STUDIO.ogImage;
-const resolvedOgImageWidth = ogImageWidth ?? (isDefaultOgImage ? STUDIO.ogImageWidth : undefined);
-const resolvedOgImageHeight = ogImageHeight ?? (isDefaultOgImage ? STUDIO.ogImageHeight : undefined);
-const resolvedOgImageType = ogImageType ?? (isDefaultOgImage ? STUDIO.ogImageType : undefined);
+// The studio and Wolfepstein 3D cards bring their own size and type. A page with any other image
+// passes them itself or leaves the tags out.
+const sharedCard = [STUDIO, GAME].find((card) => card.ogImage === ogImage);
+const resolvedOgImageWidth = ogImageWidth ?? sharedCard?.ogImageWidth;
+const resolvedOgImageHeight = ogImageHeight ?? sharedCard?.ogImageHeight;
+const resolvedOgImageType = ogImageType ?? sharedCard?.ogImageType;
 const normalizedPath = path.startsWith('/') ? path : `/${path}`;
 const canonicalUrl = `${STUDIO.url}${normalizedPath}`;
 const schemas = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];

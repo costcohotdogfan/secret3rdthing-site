@@ -1,5 +1,18 @@
 # HANDOFF — secret3rdthing-site
 
+## 2026-12-30 — Studio-first home page and two 1200×630 share cards
+
+- **Status** — Committed on local `main` only. **Not pushed:** a push deploys the site, and Jamie approves the screenshots and cards first.
+- **Home page** — `src/pages/index.astro` now leads with the studio, then Workfighter (Coming to Steam), A Reasonable Man and SMOOVE OFF. Wolfepstein 3D has its own red mature band right below, with the trailer, the play button and its sign-up form. `#early-access` moved with that form, so `/subscribe/` still lands on it.
+- **Share cards** — `public/media/s3t-studio-card-v2.jpg` is `STUDIO.ogImage` (home, privacy, subscribe, watch, 404). `public/media/w3d-card-v2.jpg` is `GAME.ogImage` (the four Wolfepstein 3D routes). `BaseLayout.astro` takes size and type from whichever card a page uses. A Reasonable Man and SMOOVE OFF keep their own cards. Source of the studio card: `tools/share-cards/studio-card.html`.
+- **Links** — Studio Pass links and section show only when `LINKS.patreonUrl` is filled in. `SOCIAL_LINKS` feeds the footers (`src/components/SocialLinks.astro`) and `sameAs`.
+- **Components** — `EarlyAccessForm.astro` can appear twice on a page (`idPrefix`, `successMessage`, `gameSlug`). `TrailerStage.astro` downloads and plays the silent preview only while it is on screen.
+- **Checks** — 11 pages built. Firefox passed 78/78 Wolfepstein, 47/47 A Reasonable Man and 23/23 analytics; no test was changed. Loops and analytics were mocked. Also checked in Chromium, Firefox and WebKit: both home forms, tile and header links, the trailer and phone tap targets. Keyboard order was checked in the first two. axe found no violations.
+- **Open** — `w3d-card-v2.jpg` is `commercial_ok: false` in the new `assets/LICENSES.json`, because no record of where `w3d-collage.jpg` came from was found. Jamie to confirm.
+- **Touched** — `src/data/launch.ts`, `src/layouts/BaseLayout.astro`, `src/components/{EarlyAccessForm,SocialLinks,TrailerStage}.astro`, `src/pages/{index,404}.astro`, `src/pages/{subscribe,play}/index.astro`, `src/pages/{games,play}/{wolfepstein-3d,a-reasonable-man}/index.astro`, six files in `public/media/`, `assets/LICENSES.json`, `tools/share-cards/`, `HOW-TO-UPDATE.md`, `OWNERS.md`, `HANDOFF.md`.
+- **Preserve** — Both cards are final; do not rebuild them. Game builds under `public/play/*/game/`, `public/lab/` and `screenshots/*.png` were left alone. Proofs from today are `screenshots/home_studio_first_*_2026-12-30.png` (untracked).
+- **Next** — After Jamie's OK: `git push origin main`, watch `deploy.yml`, then check that both card URLs load. When Workfighter's Steam page is public, fill in `LINKS.workfighterSteamUrl` (HOW-TO-UPDATE.md §1d).
+
 ## 2026-12-29 — Site-wide Twitter/OG share card fix (`w3d-collage.jpg`)
 
 - **Status** — Fixed `STUDIO.ogImage` and `STUDIO.ogImageAlt` so `https://secret3rdthing.co/`, default routes (`/privacy/`, `/404.html`), and redirect stubs (`/play/`, `/subscribe/`, `/watch/`) serve the new 1200×600 `w3d-collage.jpg` card instead of the old `w3d-og-share.jpg` yacht-helipad card.

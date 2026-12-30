@@ -38,7 +38,7 @@ const patreonUrl = LINKS.patreonUrl.trim();
       </a>
       <nav class="topnav" aria-label="Game navigation">
         <a href="/games/a-reasonable-man/">About the game</a>
-        <a href="/#support">Studio Pass</a>
+        {patreonUrl && <a href="/#support">Studio Pass</a>}
       </nav>
     </header>
 

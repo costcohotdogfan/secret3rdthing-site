@@ -2,11 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TrailerStage from '../components/TrailerStage.astro';
 import EarlyAccessForm from '../components/EarlyAccessForm.astro';
+import SocialLinks from '../components/SocialLinks.astro';
 import {
   GAME,
   LINKS,
   PATREON_TIERS,
   SIGNUP,
+  SOCIAL_LINKS,
   STUDIO,
   STUDIO_SLATE,
   TRAILER,
@@ -14,12 +16,14 @@ import {
   WE3D_ITCH_LIVE,
   WE3D_PLAY,
   WE3D_PLAYABLE_LIVE,
+  WOLFEPSTEIN_SHOTS,
+  WORKFIGHTER,
 } from '../data/launch';
 
-const studioItchUrl = LINKS.itchUrl.trim();
 const we3dItchUrl = (LINKS.we3dItchUrl || LINKS.itchUrl).trim();
 const patreonUrl = LINKS.patreonUrl.trim();
 const steamUrl = LINKS.steamUrl.trim();
+const workfighterSteamUrl = LINKS.workfighterSteamUrl.trim();
 
 const studioSchema = {
   '@context': 'https://schema.org',
@@ -29,7 +33,7 @@ const studioSchema = {
   email: STUDIO.email,
   logo: `${STUDIO.url}${STUDIO.markUrl}`,
   description: STUDIO.tagline,
-  sameAs: [LINKS.xUrl, studioItchUrl, LINKS.patreonUrl].filter(Boolean),
+  sameAs: [...SOCIAL_LINKS.map((item) => item.url), patreonUrl].filter(Boolean),
 };
 
 const gameSchema = {
@@ -41,7 +45,7 @@ const gameSchema = {
   applicationCategory: 'Game',
   description: GAME.summary,
   url: `${STUDIO.url}/games/wolfepstein-3d/`,
-  image: STUDIO.ogImage,
+  image: GAME.ogImage,
   author: {
     '@type': 'Organization',
     name: STUDIO.name,
@@ -91,34 +95,40 @@ const itemListSchema = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
   name: `${STUDIO.name} Indie Games`,
-  itemListElement: STUDIO_SLATE.map((item, idx) => ({
+  itemListElement: [{ title: WORKFIGHTER.title, pagePath: '/#workfighter' }, ...STUDIO_SLATE].map((item, idx) => ({
     '@type': 'ListItem',
     position: idx + 1,
     name: item.title,
     url: `${STUDIO.url}${item.pagePath}`,
   })),
 };
+
+const [taglineLead, taglineEnd] = STUDIO.tagline.split(/(?<=\.) /);
 ---
 
 <BaseLayout
-  title={GAME.pageTitle}
-  description={GAME.pageDescription}
+  title={STUDIO.pageTitle}
+  description={STUDIO.pageDescription}
   path="/"
   jsonLd={[studioSchema, gameSchema, itemListSchema]}
 >
-  <div class="shell">
-    <header class="topbar">
-      <a href="/" class="brand">
-        <img src={STUDIO.markUrl} alt="" width="28" height="28" class="brand-mark" />
-        <span class="brand-name">{STUDIO.name}</span>
-      </a>
-      <nav class="topnav" aria-label="Primary navigation">
+  <div class="page">
+    <header class="wrap masthead">
+      <div class="lockup">
+        <img src={STUDIO.markUrl} alt="" width="512" height="512" class="lockup-mark" />
+        <h1 class="wordmark">Secret <span>3rd Thing</span></h1>
+        <div class="lockup-lines">
+          <p class="tagline">{taglineLead} <strong>{taglineEnd}</strong></p>
+          <p class="studio-line">Indie games from a two-person studio.</p>
+        </div>
+      </div>
+      <nav class="topnav" aria-label="Primary">
         <a href="#studio">Games</a>
-        <a href="#support">Studio Pass</a>
+        {patreonUrl && <a href="#support">Studio Pass</a>}
         <a href="#inquiries">Work With Us</a>
         {WE3D_PLAYABLE_LIVE ? (
           <a href={WE3D_PLAY.path} class="topnav-cta" data-we3d-play-cta="header">
-            {WE3D_PLAY.ctaLabelShort}
+            Play {GAME.title}
           </a>
         ) : (
           we3dItchUrl && (
@@ -136,174 +146,213 @@ const itemListSchema = {
       </nav>
     </header>
 
-    <main class="stage-main">
-      <section class="mature-zone" aria-label="Wolfepstein 3D — mature shock satire">
-      <p class="rating-badge">{WE3D_CONTENT_BADGE}</p>
-      <TrailerStage
-        kind={TRAILER.kind}
-        label={TRAILER.label}
-        sourceType={TRAILER.sourceType}
-        url={TRAILER.url}
-        posterUrl={TRAILER.posterUrl}
-        title={GAME.title}
-      />
-
-      <section class="details" id="early-access" aria-label="Game overview and early access">
-        <div class="title-col">
-          <p class="eyebrow">{GAME.genre} · {GAME.pricingNote}</p>
-          <h1 class="game-title">{GAME.title}</h1>
-          <p class="game-summary">{GAME.summary}</p>
-          <p class="advisory-line">
-            Fiction and parody for adults (17+): shooting and death scenes, crude dark humor, and satire of powerful people’s crimes.
-          </p>
-
-          <div class="action-row">
-            {WE3D_PLAYABLE_LIVE && (
-              <a href={WE3D_PLAY.path} class="cta-primary" data-we3d-play-cta="hero">
-                {WE3D_PLAY.ctaLabel}
-              </a>
-            )}
-            {we3dItchUrl && (
-              <a
-                href={we3dItchUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class={WE3D_PLAYABLE_LIVE ? 'cta-secondary' : 'cta-primary'}
-                onclick="window.S3T_ATTRIBUTION?.trackItchClick('hero')"
-              >
-                {WE3D_ITCH_LIVE ? 'Play Level 1 Free' : 'Follow on itch.io'}
-              </a>
-            )}
-            {patreonUrl && (
-              <a
-                href={patreonUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="cta-secondary"
-                onclick="window.S3T_ATTRIBUTION?.trackPatreonClick('hero',{game:'wolfepstein-3d'})"
-              >
-                Studio Pass from $5/mo
-              </a>
-            )}
-            {steamUrl && (
-              <a
-                href={steamUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="cta-secondary"
-              >
-                Wishlist on Steam
-              </a>
-            )}
-            <a href="/games/wolfepstein-3d/" class="cta-secondary">
-              Explore Wolfepstein 3D
-            </a>
+    <main>
+      <section id="studio" class="showcase" aria-labelledby="studio-heading">
+        <div class="tape">
+          <div class="wrap tape-inner">
+            <h2 id="studio-heading">Free browser games + Workfighter coming to Steam</h2>
+            <p>Zero email required to play</p>
           </div>
         </div>
 
-        <div class="signup-col">
-          <EarlyAccessForm
-            label={SIGNUP.label}
-            buttonLabel={SIGNUP.buttonLabel}
-            note={SIGNUP.note}
-            provider={SIGNUP.provider}
-            endpoint={SIGNUP.endpoint}
-            web3formsKey={SIGNUP.web3formsKey}
-            userGroup={SIGNUP.userGroup}
-            fallbackEmail={SIGNUP.fallbackEmail}
-            gameTitle={GAME.title}
-            itchUrl={we3dItchUrl}
-            patreonUrl={patreonUrl}
-            gamesLive={WE3D_ITCH_LIVE}
-          />
-        </div>
-      </section>
+        <div class="wrap bento">
+          <article class="feature" id="workfighter" aria-labelledby="workfighter-heading">
+            <div class="feature-grid">
+              <div class="feature-media">
+                {WORKFIGHTER.shots.map((shot, idx) => (
+                  <div class:list={['shot', { 'shot--close': idx === 0 }]}>
+                    <img
+                      src={shot.src}
+                      alt={shot.alt}
+                      width="1920"
+                      height="1080"
+                      fetchpriority={idx === 0 ? 'high' : undefined}
+                      loading={idx === 0 ? undefined : 'lazy'}
+                    />
+                  </div>
+                ))}
+              </div>
+              <div class="feature-body">
+                <div>
+                  <p class="steam-badge">{WORKFIGHTER.badge}</p>
+                  <h3 id="workfighter-heading" class="feature-title">{WORKFIGHTER.title}</h3>
+                  <p class="feature-lead">{WORKFIGHTER.lead}</p>
+                  <p class="feature-desc">{WORKFIGHTER.description}</p>
+                </div>
+                <div class="feature-signup">
+                  {workfighterSteamUrl && (
+                    <a href={workfighterSteamUrl} target="_blank" rel="noopener noreferrer" class="cta-primary">
+                      Wishlist on Steam
+                    </a>
+                  )}
+                  <div>
+                    <h4 class="signup-title">{WORKFIGHTER.title} build alerts</h4>
+                    <EarlyAccessForm
+                      label={SIGNUP.label}
+                      buttonLabel={SIGNUP.buttonLabel}
+                      note={WORKFIGHTER.note}
+                      provider={SIGNUP.provider}
+                      endpoint={SIGNUP.endpoint}
+                      web3formsKey={SIGNUP.web3formsKey}
+                      userGroup={WORKFIGHTER.userGroup}
+                      fallbackEmail={SIGNUP.fallbackEmail}
+                      gameTitle={WORKFIGHTER.title}
+                      gameSlug="workfighter"
+                      idPrefix="wf"
+                      successMessage={WORKFIGHTER.successMessage}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
 
-      </section>
-
-      <section class="band" id="studio" aria-labelledby="studio-heading">
-        <div class="band-head">
-          <div>
-            <h2 id="studio-heading" class="band-title">Secret 3rd Thing: Studio Showcase</h2>
-            <p class="band-sub">{STUDIO.tagline} Satire games from a two-person studio.</p>
-          </div>
-        </div>
-        <div class="slate-grid">
           {showcaseGames.map((item) => (
-            <article class="slate-card">
-              <a href={item.pagePath} class="slate-media">
-                <img src={item.imageUrl} alt={item.imageAlt} loading="lazy" />
-              </a>
-              <div class="slate-body">
-                <span class="slate-badge">{item.badge}</span>
-                {item.rating && <span class="rating-badge slate-rating">{item.rating}</span>}
-                <h3 class="slate-title">
-                  <a href={item.pagePath}>{item.title}</a>
-                </h3>
-                <p class="slate-desc">{item.description}</p>
-                {item.playableUrl && item.playableUrl !== item.pagePath && (
-                  <a
-                    href={item.playableUrl}
-                    class="slate-link"
-                    data-we3d-play-cta={item.slug === 'wolfepstein-3d' ? 'slate' : undefined}
-                    data-arm-play-cta={item.slug === 'a-reasonable-man' ? 'slate' : undefined}
-                  >
-                    {item.playableLabel}
-                  </a>
-                )}
-                <a href={item.pagePath} class="slate-link">{item.actionLabel}</a>
+            <article class:list={['tile', `tile--${item.slug}`]}>
+              <img class="tile-media" src={item.imageUrl} alt={item.imageAlt} width="1066" height="500" />
+              <div class="tile-body">
+                <p class="slate-badge">{item.badge}</p>
+                <h3 class="tile-title">{item.title}</h3>
+                <p class="tile-desc">{item.description}</p>
+                <div class="tile-actions">
+                  {item.playableUrl && (
+                    <a
+                      href={item.playableUrl}
+                      class="cta-primary slate-link tile-play"
+                      data-arm-play-cta={item.slug === 'a-reasonable-man' ? 'slate' : undefined}
+                    >
+                      {item.playableLabel}<span class="sr-only">: {item.title}</span>
+                    </a>
+                  )}
+                  {item.pagePath !== item.playableUrl && (
+                    <a href={item.pagePath} class="tile-more">
+                      {item.actionLabel}<span class="sr-only">: {item.title}</span>
+                    </a>
+                  )}
+                </div>
               </div>
             </article>
           ))}
         </div>
       </section>
 
-      <section class="band band--mature" id="mature" aria-labelledby="mature-heading">
-        <div class="band-head">
-          <div>
+      <section class="mature-zone" id="mature" aria-labelledby="mature-heading">
+        <svg class="horned" viewBox="0 0 400 330" aria-hidden="true">
+          <path d="M112 142C62 134 22 94 34 8c22 50 56 74 104 82z" />
+          <path d="M288 142c50-8 90-48 78-134-22 50-56 74-104 82z" />
+          <path d="M116 62h168l12 134-30 44H134l-30-44z" />
+          <path d="M0 250l116-30h168l116 30v80H0z" />
+          <path class="horned-eyes" d="M136 124l46 18-8 17-37-10zM264 124l-46 18 8 17 37-10z" />
+        </svg>
+        <div class="wrap mature-inner">
+          <div class="mature-head">
             <p class="rating-badge">{WE3D_CONTENT_BADGE}</p>
-            <h2 id="mature-heading" class="band-title mature-title">Separate label: Wolfepstein 3D</h2>
-            <p class="band-sub">Mature shock satire for adults (17+), kept apart from the studio showcase.</p>
+            <h2 id="mature-heading" class="mature-title">{GAME.title}</h2>
           </div>
-        </div>
-        <div class="slate-grid slate-grid--single">
-          {matureGames.map((item) => (
-            <article class="slate-card">
-              <a href={item.pagePath} class="slate-media">
-                <img src={item.imageUrl} alt={item.imageAlt} loading="lazy" />
-              </a>
-              <div class="slate-body">
-                <span class="slate-badge">{item.badge}</span>
-                {item.rating && <span class="rating-badge slate-rating">{item.rating}</span>}
-                <h3 class="slate-title">
-                  <a href={item.pagePath}>{item.title}</a>
-                </h3>
-                <p class="slate-desc">{item.description}</p>
-                {item.playableUrl && item.playableUrl !== item.pagePath && (
+
+          <div class="mature-grid">
+            <TrailerStage
+              kind={TRAILER.kind}
+              label={TRAILER.label}
+              sourceType={TRAILER.sourceType}
+              url={TRAILER.url}
+              posterUrl={TRAILER.posterUrl}
+              title={GAME.title}
+            />
+
+            <div class="mature-copy">
+              <p class="eyebrow">{GAME.genre} · {GAME.pricingNote}</p>
+              <p class="game-summary">{GAME.summary}</p>
+              <p class="advisory-line">
+                Fiction and parody for adults (17+): shooting and death scenes, crude dark humor, and satire of powerful people’s crimes.
+              </p>
+
+              <div class="action-row">
+                {WE3D_PLAYABLE_LIVE && (
+                  <a href={WE3D_PLAY.path} class="cta-primary cta-hero" data-we3d-play-cta="hero">
+                    {WE3D_PLAY.ctaLabel}
+                  </a>
+                )}
+                {we3dItchUrl && (
                   <a
-                    href={item.playableUrl}
-                    class="slate-link"
-                    data-we3d-play-cta={item.slug === 'wolfepstein-3d' ? 'slate' : undefined}
-                    data-arm-play-cta={item.slug === 'a-reasonable-man' ? 'slate' : undefined}
+                    href={we3dItchUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class={WE3D_PLAYABLE_LIVE ? 'cta-secondary' : 'cta-primary'}
+                    onclick="window.S3T_ATTRIBUTION?.trackItchClick('hero')"
                   >
+                    {WE3D_ITCH_LIVE ? 'Play Level 1 Free' : 'Follow on itch.io'}
+                  </a>
+                )}
+                {patreonUrl && (
+                  <a
+                    href={patreonUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="cta-secondary"
+                    onclick="window.S3T_ATTRIBUTION?.trackPatreonClick('hero',{game:'wolfepstein-3d'})"
+                  >
+                    Studio Pass from $5/mo
+                  </a>
+                )}
+                {steamUrl && (
+                  <a href={steamUrl} target="_blank" rel="noopener noreferrer" class="cta-secondary">
+                    Wishlist on Steam
+                  </a>
+                )}
+                <a href="/games/wolfepstein-3d/" class="cta-secondary">
+                  Explore Wolfepstein 3D
+                </a>
+              </div>
+
+              <div class="signup" id="early-access">
+                <h3 class="signup-title">{GAME.title} build alerts</h3>
+                <EarlyAccessForm
+                  label={SIGNUP.label}
+                  buttonLabel={SIGNUP.buttonLabel}
+                  note={SIGNUP.note}
+                  provider={SIGNUP.provider}
+                  endpoint={SIGNUP.endpoint}
+                  web3formsKey={SIGNUP.web3formsKey}
+                  userGroup={SIGNUP.userGroup}
+                  fallbackEmail={SIGNUP.fallbackEmail}
+                  gameTitle={GAME.title}
+                  itchUrl={we3dItchUrl}
+                  patreonUrl={patreonUrl}
+                  gamesLive={WE3D_ITCH_LIVE}
+                />
+              </div>
+            </div>
+          </div>
+
+          {matureGames.map((item) => (
+            <div class="stills">
+              <ul role="list">
+                {WOLFEPSTEIN_SHOTS.slice(0, 4).map((shot) => (
+                  <li>
+                    <img src={shot.src} alt={shot.alt} width="1600" height="900" loading="lazy" />
+                  </li>
+                ))}
+              </ul>
+              <div class="stills-links">
+                {item.playableUrl && (
+                  <a href={item.playableUrl} class="slate-link" data-we3d-play-cta="slate">
                     {item.playableLabel}
                   </a>
                 )}
                 <a href={item.pagePath} class="slate-link">{item.actionLabel}</a>
               </div>
-            </article>
+            </div>
           ))}
         </div>
       </section>
 
-      <section class="band" id="inquiries" aria-labelledby="inquiries-heading">
-        <div class="band-head">
-          <div>
-            <h2 id="inquiries-heading" class="band-title">Commercial, Press &amp; Licensing</h2>
-            <p class="band-sub">Email goes straight to the two people who make the games.</p>
-          </div>
+      <section class="wrap band" id="inquiries" aria-labelledby="inquiries-heading">
+        <div>
+          <h2 id="inquiries-heading" class="band-title">Commercial, Press &amp; Licensing</h2>
+          <p class="band-sub">Email goes straight to the two people who make the games.</p>
         </div>
-        <ul class="inquiry-grid">
+        <ul class="inquiry-grid" role="list">
           {inquiries.map((item) => (
             <li>
               <a
@@ -320,13 +369,14 @@ const itemListSchema = {
         </ul>
       </section>
 
-      <section class="band" id="support" aria-labelledby="support-heading">
-        <div class="band-head">
-          <div>
-            <h2 id="support-heading" class="band-title">Studio Pass</h2>
-            <p class="band-sub">Back Secret 3rd Thing on Patreon — work-in-progress builds first, across both titles.</p>
-          </div>
-          {patreonUrl ? (
+      {/* Studio Pass comes back, with its nav links, as soon as LINKS.patreonUrl is filled in. */}
+      {patreonUrl && (
+        <section class="wrap band" id="support" aria-labelledby="support-heading">
+          <div class="band-head">
+            <div>
+              <h2 id="support-heading" class="band-title">Studio Pass</h2>
+              <p class="band-sub">Back Secret 3rd Thing on Patreon — work-in-progress builds first, across the slate.</p>
+            </div>
             <a
               href={patreonUrl}
               target="_blank"
@@ -336,25 +386,19 @@ const itemListSchema = {
             >
               Join on Patreon
             </a>
-          ) : (
-            <a href="#ea-email" class="cta-secondary">
-              Get Notified on Launch
-            </a>
-          )}
-        </div>
-        <div class="tier-grid">
-          {PATREON_TIERS.map((tier) => (
-            <article class:list={['tier-card', { 'tier-card--highlight': tier.highlight }]}>
-              <div class="tier-top">
-                <h3 class="tier-name">{tier.name}</h3>
-                <span class="tier-price">{tier.price}</span>
-              </div>
-              <ul class="tier-perks">
-                {tier.perks.map((perk) => (
-                  <li>{perk}</li>
-                ))}
-              </ul>
-              {patreonUrl && (
+          </div>
+          <div class="tier-grid">
+            {PATREON_TIERS.map((tier) => (
+              <article class:list={['tier-card', { 'tier-card--highlight': tier.highlight }]}>
+                <div class="tier-top">
+                  <h3 class="tier-name">{tier.name}</h3>
+                  <span class="tier-price">{tier.price}</span>
+                </div>
+                <ul class="tier-perks">
+                  {tier.perks.map((perk) => (
+                    <li>{perk}</li>
+                  ))}
+                </ul>
                 <a
                   href={patreonUrl}
                   target="_blank"
@@ -364,83 +408,121 @@ const itemListSchema = {
                 >
                   Join at {tier.price} →
                 </a>
-              )}
-            </article>
-          ))}
-        </div>
-      </section>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
     </main>
 
-    <footer class="foot">
+    <footer class="wrap foot">
       <span>&copy; {new Date().getFullYear()} {STUDIO.name}</span>
       <div class="foot-links">
         <a href="/games/wolfepstein-3d/">Wolfepstein 3D</a>
         <a href="/games/a-reasonable-man/">A Reasonable Man</a>
-        <a href="#support">Studio Pass</a>
+        {patreonUrl && <a href="#support">Studio Pass</a>}
         <a href="#inquiries">Work With Us</a>
-        <a href={LINKS.xUrl} target="_blank" rel="noopener noreferrer">X ({LINKS.xHandle})</a>
         <a href="/privacy/">Privacy</a>
-        <a href={`mailto:${STUDIO.email}`} class="foot-email">{STUDIO.email}</a>
+        <a href={`mailto:${STUDIO.email}`}>{STUDIO.email}</a>
       </div>
+      <SocialLinks />
     </footer>
   </div>
 </BaseLayout>
 
 <style>
-  .shell {
-    min-height: 100dvh;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    width: min(1056px, 100%);
-    margin-inline: auto;
-    padding-inline: 20px;
+  .page {
+    --gutter: 24px;
+    /* the three inks of the studio mark, one per showcase game */
+    --cyan: #00D5F1;
+    --magenta: #FF00A8;
+    overflow-x: clip;
   }
 
   @media (max-width: 599px) {
-    .shell {
-      padding-inline: 16px;
+    .page {
+      --gutter: 16px;
     }
   }
 
-  .topbar {
+  .wrap {
+    width: min(1160px, 100% - 2 * var(--gutter));
+    margin-inline: auto;
+  }
+
+  /* ---- masthead ---- */
+
+  .masthead {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    padding-block: 18px;
+    gap: 16px 24px;
+    padding-block: 18px 22px;
   }
 
-  .brand {
-    display: inline-flex;
+  .lockup {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    gap: 10px;
-    text-decoration: none;
+    column-gap: 20px;
   }
 
-  .brand-mark {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    flex-shrink: 0;
+  .lockup-mark {
+    grid-row: 1 / span 2;
+    width: 112px;
+    height: auto;
   }
 
-  .brand-name {
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--ink);
+  .wordmark {
+    margin: 0;
+    align-self: end;
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 0.15rem + 3.9vw, 3.75rem);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+    text-transform: uppercase;
+  }
+
+  .wordmark span {
     white-space: nowrap;
   }
 
+  .lockup-lines {
+    align-self: start;
+  }
+
+  .tagline {
+    margin: 7px 0 0;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .studio-line {
+    margin: 2px 0 0;
+    font-size: 15px;
+    line-height: 1.35;
+    color: var(--ink-muted);
+  }
+
+  .tagline strong {
+    font-weight: inherit;
+    color: var(--accent);
+  }
+
   .topnav {
-    display: inline-flex;
+    display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 16px;
-    font-size: 14px;
+    gap: 8px 20px;
+    font-size: 15px;
     color: var(--ink-muted);
   }
 
   .topnav a {
+    padding-block: 8px;
     text-decoration: none;
     transition: color 0.14s var(--ease-out);
   }
@@ -449,137 +531,560 @@ const itemListSchema = {
     color: var(--ink);
   }
 
-  .topnav-cta {
-    padding: 6px 11px;
+  .topnav .topnav-cta {
+    padding: 9px 14px;
     border-radius: var(--radius);
     background: var(--accent);
-    color: var(--bg) !important;
+    color: var(--bg);
     font-weight: 600;
   }
 
-  .stage-main {
-    display: grid;
-    align-content: start;
-    gap: 32px;
-    padding-block: 8px 44px;
+  .topnav .topnav-cta:hover {
+    background: var(--accent-hover);
+    color: var(--bg);
   }
 
-  .mature-zone {
-    display: grid;
-    justify-items: stretch;
-    gap: 14px;
-  }
+  @media (max-width: 599px) {
+    .masthead {
+      padding-block: 16px 24px;
+    }
 
-  .mature-zone > .rating-badge {
-    justify-self: start;
-  }
+    .lockup {
+      column-gap: 14px;
+    }
 
-  .advisory-line {
-    margin: 10px 0 0;
-    padding-left: 10px;
-    border-left: 2px solid var(--error);
-    font-size: 13px;
-    line-height: 1.45;
-    color: var(--ink-muted);
-    max-width: 52ch;
-  }
+    .lockup-mark {
+      grid-row: 1;
+      width: 76px;
+    }
 
-  .details {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-  }
+    .wordmark {
+      align-self: center;
+      font-size: clamp(2rem, 10.3vw, 2.5rem);
+    }
 
-  @media (min-width: 760px) {
-    .details {
-      grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
-      align-items: start;
-      gap: 24px 36px;
+    .lockup-lines {
+      grid-column: 1 / -1;
+    }
+
+    .tagline {
+      margin-top: 12px;
+      font-size: 15px;
+    }
+
+    .topnav {
+      width: 100%;
+    }
+
+    .topnav-cta {
+      margin-left: auto;
     }
   }
 
-  .eyebrow {
-    margin: 0 0 6px;
+  /* ---- showcase ---- */
+
+  .showcase {
+    scroll-margin-top: 8px;
+  }
+
+  /* the share card's yellow strip, tilted the same way */
+  .tape {
+    margin-inline: -1%;
+    background: var(--accent);
+    color: var(--bg);
+    transform: rotate(-0.6deg);
+  }
+
+  .tape-inner {
+    width: min(1160px, 100% / 1.02 - 2 * var(--gutter)); /* line up with .wrap despite the bleed */
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 24px;
+    padding-block: 10px;
+  }
+
+  .tape h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 0.85rem + 1vw, 1.625rem);
+    font-weight: 400;
+    line-height: 1.15;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  .tape p {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .bento {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding-top: 24px;
+  }
+
+  @media (min-width: 640px) {
+    .bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .feature {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .bento {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+
+    .feature {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+  }
+
+  .feature,
+  .tile {
+    border: 1px solid var(--border-strong);
+    border-top: 5px solid var(--ink-print);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .feature {
+    --ink-print: var(--cyan);
+    container-type: inline-size;
+    scroll-margin-top: 16px;
+  }
+
+  .tile--a-reasonable-man {
+    --ink-print: var(--magenta);
+  }
+
+  .tile--smoove-off {
+    --ink-print: var(--accent);
+  }
+
+  .feature-grid {
+    display: grid;
+    height: 100%;
+  }
+
+  .feature-media {
+    display: grid;
+    gap: 2px;
+    background: #000;
+  }
+
+  .shot {
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+  }
+
+  .shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .shot:not(.shot--close) {
+    display: none;
+  }
+
+  /* pull in on the fight strip, which sits in the desktop's bottom-right corner */
+  .shot--close {
+    position: relative;
+  }
+
+  .shot--close img {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 320%;
+    max-width: none;
+    height: auto;
+    transform: translateY(4.6%); /* tuck the taskbar out of sight */
+  }
+
+  .feature-body {
+    display: grid;
+    align-content: space-between;
+    gap: 22px;
+    padding: 20px 20px 8px; /* the form keeps an empty status line below its note */
+  }
+
+  .steam-badge {
+    width: fit-content;
+    margin: 0;
+    padding: 5px 9px;
+    border-radius: var(--radius);
+    background: var(--cyan);
+    color: var(--bg);
     font-size: 12px;
     font-weight: 600;
+    line-height: 1.3;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+  }
+
+  .feature-title {
+    margin: 12px 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 12.5cqi, 2.75rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.025em;
+  }
+
+  .feature-lead {
+    margin: 12px 0 0;
+    font-size: 18px;
+    line-height: 1.4;
+  }
+
+  .feature-desc {
+    margin: 10px 0 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+
+  .feature-signup {
+    display: grid;
+    gap: 14px;
+  }
+
+  @container (min-width: 600px) {
+    .feature-grid {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    }
+
+    .feature-media {
+      grid-template-rows: minmax(0, 1fr) auto;
+    }
+
+    .shot:not(.shot--close) {
+      display: block;
+    }
+
+    .shot--close {
+      aspect-ratio: auto;
+      min-height: 260px;
+    }
+
+    .feature-body {
+      padding: 24px 24px 8px;
+    }
+
+    .feature-title {
+      font-size: clamp(2.25rem, 6cqi, 2.9rem);
+    }
+  }
+
+  .tile {
+    position: relative;
+    display: grid;
+    align-content: start;
+    transition: border-color 0.14s var(--ease-out);
+  }
+
+  .tile:has(.tile-play:hover) {
+    border-color: var(--ink-print);
+  }
+
+  .tile-media {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2.3;
+    object-fit: cover;
+    object-position: 50% 10%;
+  }
+
+  /* beside the Workfighter card the two tiles share its height, and their art takes what is left */
+  @media (min-width: 1000px) {
+    .tile {
+      grid-template-rows: minmax(120px, 1fr) auto;
+      align-content: stretch;
+    }
+
+    .tile-media {
+      height: 0;
+      min-height: 100%;
+      aspect-ratio: auto;
+    }
+  }
+
+  .tile-body {
+    padding: 14px 16px 16px;
+  }
+
+  .slate-badge {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     color: var(--accent);
   }
 
-  .game-title {
-    margin: 0;
+  .tile-title {
+    margin: 4px 0 0;
     font-family: var(--font-display);
-    font-size: clamp(2rem, 4.5vw, 3.5rem);
+    font-size: 20px;
     font-weight: 400;
-    line-height: 1.02;
-    letter-spacing: -0.025em;
-    text-wrap: balance;
-    color: var(--ink);
+    line-height: 1.15;
   }
 
-  .game-summary {
-    margin: 10px 0 0;
+  .tile-desc {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.4;
     color: var(--ink-muted);
-    font-size: 16px;
-    line-height: 1.48;
-    max-width: 44ch;
   }
 
-  .action-row {
-    margin-top: 16px;
+  .tile-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 8px 16px;
+    margin-top: 12px;
   }
 
-  .cta-primary {
+  /* the whole tile is the play button; the second link sits above it */
+  .tile-play::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  /* the site-wide press effect (scale) would shrink that cover to the button and lose the click */
+  .tile-play:active {
+    scale: none;
+    box-shadow: none;
+  }
+
+  .tile-more {
+    position: relative;
+    z-index: 1;
+    padding-block: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* ---- buttons ---- */
+
+  .cta-primary,
+  .cta-secondary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-height: 44px;
     padding: 0 16px;
     border-radius: var(--radius);
-    background: var(--accent);
-    color: var(--bg);
     font-size: 14px;
     font-weight: 600;
+    text-align: center;
     text-decoration: none;
+  }
+
+  .cta-primary {
+    background: var(--accent);
+    color: var(--bg);
     box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.28);
-    transition: background-color 0.14s var(--ease-out);
   }
 
   .cta-primary:hover {
     background: var(--accent-hover);
-    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.28), 0 4px 16px rgba(244, 211, 26, 0.16);
   }
 
   .cta-secondary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 0 14px;
     border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
     background: var(--surface);
     color: var(--ink);
-    font-size: 14px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: border-color 0.14s var(--ease-out);
   }
 
   .cta-secondary:hover {
     border-color: var(--ink);
   }
 
+  /* ---- Wolfepstein 3D ---- */
+
+  .mature-zone {
+    --ink-muted: #C9B6AE;
+    --border-strong: #6E3B3A;
+    --error: #FF8A78;
+    position: relative;
+    margin-top: 16px;
+    padding-block: 84px 56px;
+    background: radial-gradient(75% 60% at 78% 0%, #A3121A 0%, #560910 42%, #1A0305 100%);
+    clip-path: polygon(0 calc(20px + 1.7vw), 100% 0, 100% 100%, 0 100%);
+  }
+
+  .horned {
+    position: absolute;
+    top: 34px;
+    right: max(-30px, 50% - 676px);
+    width: 470px;
+    fill: #1A0305;
+    mask-image: linear-gradient(#000 52%, transparent 78%);
+  }
+
+  .horned-eyes {
+    fill: #FFC21A;
+  }
+
+  /* no room beside the title yet: the eyes look out from under it */
+  @media (min-width: 600px) and (max-width: 1239px) {
+    .horned {
+      top: calc(min(9.12vw, 91px) - 24px);
+    }
+  }
+
+  .mature-inner {
+    position: relative;
+  }
+
+  .mature-title {
+    margin: 10px 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 11vw, 6rem);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+  }
+
+  .mature-grid {
+    display: grid;
+    gap: 22px;
+    margin-top: 26px;
+  }
+
+  @media (min-width: 600px) {
+    .mature-title {
+      font-size: min(9.6vw, 6rem);
+    }
+  }
+
+  @media (min-width: 600px) and (max-width: 1239px) {
+    .mature-grid {
+      margin-top: 54px;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .mature-grid {
+      grid-template-columns: minmax(0, 1fr) 420px;
+      gap: 28px;
+      align-items: start;
+    }
+  }
+
+  .eyebrow {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--accent);
+    text-wrap: balance;
+  }
+
+  .game-summary {
+    margin: 10px 0 0;
+    font-size: 16px;
+    line-height: 1.48;
+  }
+
+  .advisory-line {
+    margin: 12px 0 0;
+    padding-left: 10px;
+    border-left: 2px solid var(--error);
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink-muted);
+  }
+
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .action-row > * {
+    flex: 1 1 auto;
+  }
+
+  .action-row .cta-hero {
+    flex-basis: 100%;
+    min-height: 54px;
+    font-size: 16px;
+  }
+
+  .signup {
+    margin-top: 22px;
+    scroll-margin-top: 24px;
+  }
+
+  .signup-title {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .stills {
+    margin-top: 28px;
+  }
+
+  .stills ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @media (max-width: 759px) {
+    .stills ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .stills img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+  }
+
+  .stills-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    margin-top: 14px;
+  }
+
+  .stills-links .slate-link {
+    padding-block: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* ---- inquiries and Studio Pass ---- */
+
   .band {
-    border-top: 1px solid var(--border);
-    padding-top: 28px;
     display: grid;
     gap: 16px;
+    margin-top: 44px;
+    scroll-margin-top: 16px;
   }
 
   .band-head {
@@ -596,7 +1101,6 @@ const itemListSchema = {
     font-size: 20px;
     font-weight: 400;
     line-height: 1.15;
-    color: var(--ink);
   }
 
   .band-sub {
@@ -605,37 +1109,21 @@ const itemListSchema = {
     color: var(--ink-muted);
   }
 
-  .slate-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .slate-grid--single {
-    grid-template-columns: minmax(0, 520px);
-  }
-
-  .band--mature {
-    border: 1px solid var(--error);
-    border-radius: var(--radius);
-    padding: 20px;
-  }
-
-  .mature-title {
-    margin-top: 10px;
-  }
-
-  .slate-rating {
-    justify-self: start;
-  }
-
-  .inquiry-grid {
+  .inquiry-grid,
+  .tier-grid {
     margin: 0;
     padding: 0;
     list-style: none;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
+  }
+
+  @media (max-width: 759px) {
+    .inquiry-grid,
+    .tier-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .inquiry-grid li {
@@ -660,7 +1148,6 @@ const itemListSchema = {
   .inquiry-label {
     font-size: 15px;
     font-weight: 600;
-    color: var(--ink);
   }
 
   .inquiry-detail {
@@ -669,98 +1156,14 @@ const itemListSchema = {
     color: var(--ink-muted);
   }
 
-  .tier-join {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--accent);
-  }
-
-  .slate-card {
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
-    overflow: hidden;
-    display: grid;
-    grid-template-rows: auto 1fr;
-    transition: border-color 0.14s var(--ease-out);
-  }
-
-  .slate-card:hover {
-    border-color: var(--border-strong);
-  }
-
-  .slate-media {
-    display: block;
-    aspect-ratio: 16 / 9;
-    background: #000;
-    overflow: hidden;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .slate-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .slate-body {
-    padding: 16px;
-    display: grid;
-    gap: 8px;
-    align-content: start;
-  }
-
-  .slate-badge {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    color: var(--accent);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .slate-title {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--ink);
-  }
-
-  .slate-title a {
-    text-decoration: none;
-  }
-
-  .slate-title a:hover {
-    text-decoration: underline;
-  }
-
-  .slate-desc {
-    margin: 0;
-    font-size: 14px;
-    line-height: 1.45;
-    color: var(--ink-muted);
-  }
-
-  .slate-link {
-    margin-top: 4px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--accent);
-  }
-
-  .tier-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-  }
-
   .tier-card {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 16px;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);
-    padding: 16px;
-    display: grid;
-    gap: 10px;
-    align-content: start;
   }
 
   .tier-card--highlight {
@@ -769,8 +1172,8 @@ const itemListSchema = {
 
   .tier-top {
     display: flex;
-    justify-content: space-between;
     align-items: baseline;
+    justify-content: space-between;
     gap: 8px;
   }
 
@@ -778,7 +1181,6 @@ const itemListSchema = {
     margin: 0;
     font-size: 15px;
     font-weight: 600;
-    color: var(--ink);
   }
 
   .tier-price {
@@ -786,7 +1188,6 @@ const itemListSchema = {
     font-weight: 600;
     color: var(--accent);
     white-space: nowrap;
-    font-variant-numeric: tabular-nums;
   }
 
   .tier-perks {
@@ -799,32 +1200,35 @@ const itemListSchema = {
     color: var(--ink-muted);
   }
 
-  @media (max-width: 759px) {
-    .slate-grid,
-    .inquiry-grid,
-    .tier-grid {
-      grid-template-columns: 1fr;
-    }
+  .tier-join {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
   }
 
+  /* ---- footer ---- */
+
   .foot {
-    border-top: 1px solid var(--border);
-    padding-block: 16px;
     display: flex;
-    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 8px 16px;
-    font-size: 13px;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px 28px;
+    margin-top: 44px;
+    padding-block: 18px 28px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
     color: var(--ink-muted);
   }
 
   .foot-links {
-    display: inline-flex;
+    display: flex;
     flex-wrap: wrap;
-    gap: 14px;
+    gap: 4px 16px;
   }
 
   .foot-links a {
+    padding-block: 3px;
     text-decoration: none;
     transition: color 0.14s var(--ease-out);
   }

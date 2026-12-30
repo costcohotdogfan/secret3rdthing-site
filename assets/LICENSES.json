@@ -1,0 +1,89 @@
+{
+  "about": "Licence record for site media added on or after 2026-12-30. Older files in public/media/ have no rows yet. The synced game builds are covered by the ledgers in their own repos.",
+  "assets": [
+    {
+      "path": "public/media/s3t-studio-card-v2.jpg",
+      "source": "Layout in tools/share-cards/studio-card.html. No AI generation. Uses public/media/workfighter-desk-bar.png, public/media/reasonable-man-preview.png, public/smoove-off/share.png, public/brand/s3t-mark.png, the Wolfepstein 3D title logo and a horned silhouette drawn as SVG for this card.",
+      "license": "Secret 3rd Thing project assets. Font: Archivo Black (SIL Open Font License 1.1)",
+      "commercial_ok": true,
+      "evidence": [
+        "workfighter repo, docs/steam/assets/v91b/LICENSES.json: 02_desk_bar.png",
+        "a-reasonable-man repo, assets/LICENSES.json: every office and map image shown is commercial_ok true. The preview is byte-identical to that repo's screenshots/arc/static_1_act1_materials.png",
+        "smoove-off-sniper repo, assets/LICENSES.json: assets/art/share.png",
+        "wolf-epstein-3d repo, assets/LICENSES.json: Christmas_Campaign/09_Render_Tools/cards/wolfepstein3d_logo_A.png",
+        "S3T mark: the studio's own logo, named for this card in Jamie's locked brief of 2026-12-30"
+      ],
+      "sha256": "21aa1efc28d5927fa25a76ca023019624dbf4282c74a2809c7f6cc17cea0b302",
+      "created_date": "2026-12-30",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "path": "public/media/w3d-card-v2.jpg",
+      "source": "public/media/w3d-collage.jpg (1200x600) with 30px of matching sky added on top. Nothing cropped, stretched or generated.",
+      "license": "UNCONFIRMED: follows public/media/w3d-collage.jpg",
+      "commercial_ok": false,
+      "evidence": [
+        "No record of how w3d-collage.jpg was made or licensed was found in this repo, the game repo's ledger or the file's metadata. It has been live on the site since 2026-12-27.",
+        "Jamie's locked brief of 2026-12-30 orders this card from that collage."
+      ],
+      "sha256": "2dcd112a0c9985b3a36a75c63d301a8614689212c4db9380618980a0975666ca",
+      "created_date": "2026-12-30",
+      "width": 1200,
+      "height": 630,
+      "needs": "Jamie to confirm where w3d-collage.jpg came from. Then set commercial_ok to true."
+    },
+    {
+      "path": "public/media/workfighter-desk-bar.png",
+      "source": "Byte-identical copy of 02_desk_bar.png, filmed from Workfighter V9.1b",
+      "license": "Original Workfighter project code",
+      "commercial_ok": true,
+      "evidence": [
+        "workfighter repo, docs/steam/assets/v91b/LICENSES.json: 02_desk_bar.png"
+      ],
+      "sha256": "cca61eeeea60c72e49fc49a130612b0bbd762126fcb7b433736e6168e38edd62",
+      "created_date": "2026-12-30",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "path": "public/media/workfighter-save-explosion.png",
+      "source": "Byte-identical copy of 01_save_explosion.png, filmed from Workfighter V9.1b",
+      "license": "Original Workfighter project code",
+      "commercial_ok": true,
+      "evidence": [
+        "workfighter repo, docs/steam/assets/v91b/LICENSES.json: 01_save_explosion.png"
+      ],
+      "sha256": "cef1cb10e016555ba671a7b4674a3726fdc690937003d1c5f5ac2c5d9e4d4555",
+      "created_date": "2026-12-30",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "path": "public/media/reasonable-man-tile.webp",
+      "source": "public/media/reasonable-man-preview.png, resized for the home page",
+      "license": "Secret 3rd Thing project asset",
+      "commercial_ok": true,
+      "evidence": [
+        "a-reasonable-man repo, assets/LICENSES.json: every office and map image shown is commercial_ok true. The preview is byte-identical to that repo's screenshots/arc/static_1_act1_materials.png"
+      ],
+      "sha256": "9893a0d487c0c53f8ecdcbff171ffa374478813f221a791cdb0ee673bb32bfa6",
+      "created_date": "2026-12-30",
+      "width": 1066,
+      "height": 600
+    },
+    {
+      "path": "public/media/smoove-off-tile.webp",
+      "source": "public/smoove-off/share.png, cropped above its text bar and resized for the home page",
+      "license": "Proprietary Studio Asset (Commercial Rights Verified)",
+      "commercial_ok": true,
+      "evidence": [
+        "smoove-off-sniper repo, assets/LICENSES.json: assets/art/share.png"
+      ],
+      "sha256": "9f5336f4eedfa8055c1ec9a8e76928a92f8968a83a28b449c533ba50e538525a",
+      "created_date": "2026-12-30",
+      "width": 1066,
+      "height": 500
+    }
+  ]
+}

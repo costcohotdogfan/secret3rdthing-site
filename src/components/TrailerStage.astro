@@ -34,7 +34,7 @@ const isNativeVideo = sourceType === 'mp4' || sourceType === 'hls';
             muted
             loop
             playsinline
-            preload="auto"
+            preload="none"
             aria-label={`${title} ${label.toLowerCase()}`}
             data-stage-video
           ></video>
@@ -200,7 +200,9 @@ const isNativeVideo = sourceType === 'mp4' || sourceType === 'hls';
     background: #201F1D;
   }
 
-  .stage-btn[hidden] {
+  /* browsers ignore the hidden attribute on SVG unless a style says so */
+  .stage-btn[hidden],
+  .stage-btn svg[hidden] {
     display: none;
   }
 </style>
@@ -261,6 +263,7 @@ const isNativeVideo = sourceType === 'mp4' || sourceType === 'hls';
 
       function attachVideoControls(video) {
         var isUnlocked = false;
+        var pausedByUser = false;
 
         function showPosterFallback() {
           video.pause();
@@ -284,23 +287,37 @@ const isNativeVideo = sourceType === 'mp4' || sourceType === 'hls';
           }
         }
 
-        if (reducedMotion) {
-          showPosterFallback();
-        } else {
+        function playPreview() {
           video.muted = true;
           var p = video.play();
           if (p && p.catch) {
-            p.catch(function () {
-              if (!isUnlocked) {
+            p.catch(function (err) {
+              // AbortError is our own pause() below landing mid-start, not a blocked autoplay.
+              if (!isUnlocked && !(err && err.name === 'AbortError')) {
                 showPosterFallback();
               }
             });
           }
         }
 
+        if (reducedMotion) {
+          showPosterFallback();
+        } else if (!window.IntersectionObserver) {
+          playPreview();
+        } else {
+          // Nothing downloads until the stage is on screen. The silent preview pauses when it
+          // leaves; a trailer the visitor started with sound, or paused, is left alone.
+          new IntersectionObserver(function (entries) {
+            if (isUnlocked || pausedByUser) return;
+            if (entries[entries.length - 1].isIntersecting) playPreview();
+            else video.pause();
+          }, { threshold: 0.2 }).observe(video);
+        }
+
         if (toggleBtn) {
           toggleBtn.addEventListener('click', function () {
             if (isUnlocked) return;
+            pausedByUser = !video.paused;
             if (video.paused) {
               var res = video.play();
               setToggleState(false);

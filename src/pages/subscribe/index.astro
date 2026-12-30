@@ -1,7 +1,7 @@
 ---
 import { GAME, STUDIO } from '../../data/launch';
 
-const pageTitle = `Build Alerts — ${GAME.pageTitle}`;
+const pageTitle = `Build Alerts | ${STUDIO.name}`;
 const pageUrl = `${STUDIO.url}/subscribe/`;
 ---
 
@@ -11,12 +11,12 @@ const pageUrl = `${STUDIO.url}/subscribe/`;
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{pageTitle}</title>
-  <meta name="description" content={GAME.pageDescription} />
+  <meta name="description" content={STUDIO.pageDescription} />
   <meta name="robots" content="noindex" />
   <link rel="canonical" href={`${STUDIO.url}/`} />
   <meta property="og:site_name" content={STUDIO.name} />
   <meta property="og:title" content={pageTitle} />
-  <meta property="og:description" content={GAME.pageDescription} />
+  <meta property="og:description" content={STUDIO.pageDescription} />
   <meta property="og:type" content="website" />
   <meta property="og:url" content={pageUrl} />
   <meta property="og:image" content={STUDIO.ogImage} />
@@ -28,7 +28,7 @@ const pageUrl = `${STUDIO.url}/subscribe/`;
   <meta name="twitter:site" content="@secret3rdthingx" />
   <meta name="twitter:creator" content="@secret3rdthingx" />
   <meta name="twitter:title" content={pageTitle} />
-  <meta name="twitter:description" content={GAME.pageDescription} />
+  <meta name="twitter:description" content={STUDIO.pageDescription} />
   <meta name="twitter:image" content={STUDIO.ogImage} />
   <meta name="twitter:image:alt" content={STUDIO.ogImageAlt} />
   <meta http-equiv="refresh" content="0;url=/#early-access" />

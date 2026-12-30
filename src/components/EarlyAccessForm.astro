@@ -14,6 +14,11 @@ interface Props {
   itchUrl?: string;
   patreonUrl?: string;
   gamesLive?: boolean;
+  /** Must be unique when a page has more than one form. */
+  idPrefix?: string;
+  successMessage?: string;
+  /** Tags the email_signup event on pages that are not tied to one game. */
+  gameSlug?: string;
 }
 
 const {
@@ -29,12 +34,16 @@ const {
   itchUrl = '',
   patreonUrl = '',
   gamesLive = false,
+  idPrefix = 'ea',
+  successMessage = 'You’re on the list. We’ll email Level 1 & Level 2 drops directly.',
+  gameSlug,
 } = Astro.props;
 ---
 
 <form
   class="ea-form"
   novalidate
+  aria-label={`${gameTitle} build alerts`}
   data-ea-form
   data-provider={provider}
   data-endpoint={endpoint}
@@ -45,8 +54,10 @@ const {
   data-itch-url={itchUrl}
   data-patreon-url={patreonUrl}
   data-games-live={gamesLive ? 'true' : 'false'}
+  data-success-message={successMessage}
+  data-game-slug={gameSlug}
 >
-  <label for="ea-email" class="ea-label">{label}</label>
+  <label for={`${idPrefix}-email`} class="ea-label">{label}</label>
   <input
     type="text"
     name="_gotcha"
@@ -58,7 +69,7 @@ const {
 
   <div class="ea-row">
     <input
-      id="ea-email"
+      id={`${idPrefix}-email`}
       name="email"
       type="email"
       inputmode="email"
@@ -69,14 +80,14 @@ const {
       enterkeyhint="done"
       required
       placeholder="you@example.com"
-      aria-describedby="ea-note ea-status"
+      aria-describedby={`${idPrefix}-note ${idPrefix}-status`}
       class="ea-input"
     />
     <button type="submit" class="ea-submit" data-ea-submit>{buttonLabel}</button>
   </div>
 
-  <p id="ea-note" class="ea-note">{note}</p>
-  <div id="ea-status" class="ea-status" role="status" aria-live="polite" data-ea-status></div>
+  <p id={`${idPrefix}-note`} class="ea-note">{note}</p>
+  <div id={`${idPrefix}-status`} class="ea-status" role="status" aria-live="polite" data-ea-status></div>
 </form>
 
 <style>
@@ -218,6 +229,7 @@ const {
     font-size: 13px;
     line-height: 1.4;
     color: var(--ink-muted);
+    text-wrap: pretty;
   }
 
   .ea-status {
@@ -405,12 +417,14 @@ const {
         var patreonUrl = (form.getAttribute('data-patreon-url') || '').trim();
         var isLive = form.getAttribute('data-games-live') === 'true';
         var gameTitle = form.getAttribute('data-game-title') || 'Wolfepstein 3D';
+        var successMessage = form.getAttribute('data-success-message');
+        var gameSlug = form.getAttribute('data-game-slug');
 
         if (lastConfirmedEmail && lastConfirmedEmail.toLowerCase() === email.toLowerCase()) {
           var repeatBridge = buildSupportBridge(itchUrl, patreonUrl, isLive, gameTitle);
           setStatus(
             'success',
-            'You’re on the list. We’ll send Level 1 & Level 2 build drops directly.',
+            successMessage,
             repeatBridge ? [repeatBridge] : undefined
           );
           return;
@@ -540,7 +554,9 @@ const {
             submitBtn.removeAttribute('aria-busy');
             submitBtn.textContent = originalLabel;
             if (window.S3T_ATTRIBUTION) {
-              window.S3T_ATTRIBUTION.trackEmailSignupSuccess(window.location.pathname, { source: attributionSource });
+              var signupTags = { source: attributionSource };
+              if (gameSlug) signupTags.game = gameSlug;
+              window.S3T_ATTRIBUTION.trackEmailSignupSuccess(window.location.pathname, signupTags);
             }
             if (userGroup) {
               var groups = [];
@@ -559,7 +575,7 @@ const {
             var bridge = buildSupportBridge(itchUrl, patreonUrl, isLive, gameTitle);
             setStatus(
               'success',
-              'You’re on the list. We’ll email Level 1 & Level 2 drops directly.',
+              successMessage,
               bridge ? [bridge] : undefined
             );
           })

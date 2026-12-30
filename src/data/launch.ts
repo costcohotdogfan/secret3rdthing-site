@@ -1,6 +1,6 @@
 // ============================================================================
 // LAUNCH PAGE CONFIG (secret3rdthing.co)
-// Game-First Studio: Wolfepstein 3D + A Reasonable Man
+// Studio-first: Workfighter (Steam), A Reasonable Man, SMOOVE OFF, Wolfepstein 3D
 // ============================================================================
 
 export type TrailerSourceType = 'mp4' | 'hls' | 'youtube' | 'vimeo';
@@ -148,12 +148,18 @@ export const STUDIO = {
   url: 'https://secret3rdthing.co',
   email: 'hello@secret3rdthing.co',
   markUrl: '/brand/s3t-mark.png',
-  ogImage: 'https://secret3rdthing.co/media/w3d-collage.jpg',
-  ogImageAlt: 'Wolfepstein 3D — Santa skydives over the island, is reborn in a golden glow and faces a horned demon.',
-  ogImageWidth: 1200,
-  ogImageHeight: 600,
-  ogImageType: 'image/jpeg',
   tagline: 'Artificial Intelligence. Anarchist Intentions.',
+  pageTitle: 'Secret 3rd Thing — Free Browser Games + Workfighter Coming to Steam',
+  pageDescription:
+    'Play free in your browser — zero email required. Plus Workfighter coming to Steam. Home of A Reasonable Man, SMOOVE OFF and Wolfepstein 3D.',
+  // Studio share card: the default for every page without its own. X and Facebook cache cards by
+  // URL, so new artwork needs a new file name (…-v3.jpg).
+  ogImage: 'https://secret3rdthing.co/media/s3t-studio-card-v2.jpg',
+  ogImageAlt:
+    'Secret 3rd Thing: Artificial Intelligence. Anarchist Intentions. Free browser games plus Workfighter, coming to Steam. Art from Workfighter, A Reasonable Man, SMOOVE OFF and Wolfepstein 3D.',
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  ogImageType: 'image/jpeg',
 } as const;
 
 export const GAME = {
@@ -162,9 +168,40 @@ export const GAME = {
   pricingNote: 'Level 1 Vertical Slice',
   summary:
     'Retro 3D stealth-action satire. HALO-drop onto Little St. Nick, sneak in a walking gift box with a laser-sighted .22, breach ambush rooms with a Candy-Cane Pump-Action Shotgun, and survive a multi-stage superyacht boss finale.',
-  pageTitle: 'Secret 3rd Thing — Retro 3D Stealth-Action & Indie Games',
-  pageDescription:
-    'Two-person indie game studio building Wolfepstein 3D (retro 3D stealth-action boomer shooter) and A Reasonable Man (bureaucracy satire RPG). Follow on itch.io, back on Patreon, or join build alerts.',
+  // Share card for the Wolfepstein 3D pages only.
+  ogImage: 'https://secret3rdthing.co/media/w3d-card-v2.jpg',
+  ogImageAlt: 'Wolfepstein 3D — Santa skydives over the island, is reborn in a golden glow and faces a horned demon.',
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  ogImageType: 'image/jpeg',
+} as const;
+
+/**
+ * WORKFIGHTER — COMING TO STEAM (featured card on the home page)
+ * No store page yet. Once it is public, paste its URL into LINKS.workfighterSteamUrl and the card
+ * gains a "Wishlist on Steam" button above the sign-up.
+ */
+export const WORKFIGHTER = {
+  title: 'Workfighter',
+  badge: 'Coming to Steam',
+  lead: 'A desktop fighting companion for focus runs. It lives on the edge of your screen.',
+  description:
+    'Every key press and click becomes an 80s VHS fight move. Stop typing and the goons swing back. It never records what you type.',
+  /** Close-up of the fight strip, then the whole desktop. */
+  shots: [
+    {
+      src: '/media/workfighter-desk-bar.png',
+      alt: 'Workfighter’s pixel-art hero lands a hook on an armored goon in a fight strip at the bottom corner of a desktop',
+    },
+    {
+      src: '/media/workfighter-save-explosion.png',
+      alt: 'A budget spreadsheet fills the desktop while Workfighter’s hero parries and sends goons flying in the corner',
+    },
+  ],
+  note: 'Build news and Steam launch alerts. No spam.',
+  /** Loops userGroup, kept apart from the Wolfepstein 3D list. */
+  userGroup: 'Workfighter Updates',
+  successMessage: 'You’re on the list. We’ll email you Workfighter build news and the Steam launch.',
 } as const;
 
 /**
@@ -178,8 +215,21 @@ export const LINKS = {
   patreonUrl: '', // hidden until creator page/tiers are published on patreon.com/Secret3rdThing
   xHandle: '@secret3rdthingx',
   xUrl: 'https://x.com/secret3rdthingx',
-  steamUrl: '',
+  youtubeUrl: 'https://www.youtube.com/@secret3rdthing',
+  tiktokUrl: 'https://www.tiktok.com/@secret3rdthingco',
+  instagramUrl: 'https://www.instagram.com/secret3rdthing.co/',
+  steamUrl: '', // Wolfepstein 3D
+  workfighterSteamUrl: '', // blank until the store page is public
 } as const;
+
+/** Footer links and the Organization schema's `sameAs`. */
+export const SOCIAL_LINKS = [
+  { label: 'X', url: LINKS.xUrl },
+  { label: 'YouTube', url: LINKS.youtubeUrl },
+  { label: 'TikTok', url: LINKS.tiktokUrl },
+  { label: 'Instagram', url: LINKS.instagramUrl },
+  { label: 'itch.io', url: LINKS.itchUrl },
+] as const;
 
 /**
  * OPTIONAL ANALYTICS / ADS CONVERSION TRACKING
@@ -257,12 +307,12 @@ export const STUDIO_SLATE: StudioGame[] = [
     title: 'A Reasonable Man',
     pagePath: '/games/a-reasonable-man/',
     playableUrl: ARM_PLAYABLE_LIVE ? ARM_PLAY.path : '',
-    playableLabel: ARM_PLAYABLE_LIVE ? `${ARM_PLAY.ctaLabelShort} in browser →` : '',
-    actionLabel: ARM_PLAYABLE_LIVE ? 'Full game page & overview →' : 'Preview & drop alerts →',
-    imageUrl: '/media/reasonable-man-preview.png',
+    playableLabel: ARM_PLAYABLE_LIVE ? ARM_PLAY.ctaLabelShort : '',
+    actionLabel: ARM_PLAYABLE_LIVE ? 'About the game' : 'Preview & drop alerts',
+    imageUrl: '/media/reasonable-man-tile.webp',
     imageAlt: 'A Reasonable Man Alder Bend municipal parcel map, Public Records counter, and CalcPro 98 spreadsheet',
     description:
-      'Bureaucracy simulator, Bay 2 garage builder, and Act 3 town drive set in Alder Bend, Marrow County. Battle municipal window clerks, CalcPro 98 forms, and $35 decorum fines.',
+      'Bureaucracy RPG. All you need is one sewer hookup approved. You will never get it approved.',
     keywords: [
       'browser RPG',
       'bureaucracy simulator game',
@@ -277,11 +327,12 @@ export const STUDIO_SLATE: StudioGame[] = [
     title: 'SMOOVE OFF: Rhythm Sniper',
     pagePath: '/smoove-off/',
     playableUrl: '/smoove-off/',
-    actionLabel: 'Play free in browser →',
-    imageUrl: '/smoove-off/share.png',
+    playableLabel: 'Play Free in Browser',
+    actionLabel: 'About the game',
+    imageUrl: '/media/smoove-off-tile.webp',
     imageAlt: 'SMOOVE OFF Rhythm Coal Mine Sniper key art',
     description:
-      'Bluegrass rhythm coal-mine sniper arcade. Pull the trigger on the stomp, knock headgear and wigs flying, and pop the 2-beat Booty-to-Hat combo.',
+      'Bluegrass rhythm sniper in a coal mine. Shoot on the stomp and knock hats and wigs flying.',
     keywords: [
       'rhythm sniper game',
       'browser rhythm game',

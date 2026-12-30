@@ -1,0 +1,43 @@
+---
+import { SOCIAL_LINKS } from '../data/launch';
+---
+
+<nav aria-label="Social media">
+  <ul class="social">
+    {SOCIAL_LINKS.map(({ label, url }) => (
+      <li>
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          onclick={label === 'itch.io' ? "window.S3T_ATTRIBUTION?.trackItchClick('footer')" : undefined}
+        >
+          {label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  /* side padding makes even "X" wide enough to tap; the margin keeps the row flush with its column */
+  .social {
+    margin: 0 -8px;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .social a {
+    display: inline-block;
+    padding: 3px 8px;
+    text-decoration: none;
+    transition: color 0.14s var(--ease-out);
+  }
+
+  .social a:hover {
+    color: var(--ink);
+  }
+</style>

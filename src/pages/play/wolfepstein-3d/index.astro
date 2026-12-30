@@ -32,8 +32,8 @@ const patreonUrl = LINKS.patreonUrl.trim();
   title={pageTitle}
   description={pageDescription}
   path={pagePath}
-  ogImage={STUDIO.ogImage}
-  ogImageAlt={STUDIO.ogImageAlt}
+  ogImage={GAME.ogImage}
+  ogImageAlt={GAME.ogImageAlt}
   noindex={!live || pagePath !== WE3D_PLAY.path}
   game="wolfepstein-3d"
 >
@@ -45,7 +45,7 @@ const patreonUrl = LINKS.patreonUrl.trim();
       </a>
       <nav class="topnav" aria-label="Game navigation">
         <a href="/games/wolfepstein-3d/">About the game</a>
-        <a href="/#support">Studio Pass</a>
+        {patreonUrl && <a href="/#support">Studio Pass</a>}
       </nav>
     </header>
 

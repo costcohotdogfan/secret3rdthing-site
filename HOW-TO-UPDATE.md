@@ -14,7 +14,7 @@ All game copy, live storefront links, trailer media, email wiring, and optional 
 
 ## 1. Monday Launch Checklist (Flip Playable Builds Live)
 
-Right now `LINKS` points to your verified creator hubs (`https://secret3rdthing.itch.io` and `https://www.patreon.com/Secret3rdThing`) with `GAMES_LIVE = false`. When you're ready to load the games on Monday:
+Right now `LINKS` points to your verified itch.io hub (`https://secret3rdthing.itch.io`) with `GAMES_LIVE = false`. `LINKS.patreonUrl` stays blank until the Patreon tiers are published. When you're ready to load the games on Monday:
 
 1. Upload *Wolfepstein 3D* to itch.io using the fixed packager (`bash /home/jamiecostco/.t3/projects/advertising-for-games/scripts/make-wolfepstein-itch-zip.sh`) and *A Reasonable Man* using `/home/jamiecostco/.t3/projects/advertising-for-games/exports/a-reasonable-man-portal-v1.zip`.
 2. In `src/data/launch.ts`:
@@ -75,6 +75,19 @@ To ship a newer build:
 5. Commit and push `main`.
 
 To re-seal fast, set `ARM_PLAYABLE_LIVE_SWITCH = false` in `src/data/launch.ts`, rebuild, commit, and push.
+
+---
+
+## 1d. Home page switches and share cards
+
+All in `src/data/launch.ts`:
+
+- **Workfighter's Steam page goes live:** paste its URL into `LINKS.workfighterSteamUrl`. A "Wishlist on Steam" button appears above the sign-up on the Workfighter card. Change `WORKFIGHTER.badge` when it is out. Its sign-ups go to the Loops group `Workfighter Updates`.
+- **Studio Pass comes back:** fill in `LINKS.patreonUrl`. The nav links, the tiers section and the Patreon buttons all return.
+- **Social links:** `SOCIAL_LINKS` feeds the footers and the Organization data that search engines read.
+- **Share cards:** `STUDIO.ogImage` is the default. `GAME.ogImage` is for the Wolfepstein 3D pages only. Both are 1200×630 JPEGs. X and Facebook cache cards by URL, so new art needs a new file name (`…-v3.jpg`). The studio card's editable source is `tools/share-cards/studio-card.html`.
+
+New site media needs a row in `assets/LICENSES.json` with `commercial_ok: true`.
 
 ---
 
