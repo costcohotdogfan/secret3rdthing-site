@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import TrailerStage from '../components/TrailerStage.astro';
 import EarlyAccessForm from '../components/EarlyAccessForm.astro';
 import SocialLinks from '../components/SocialLinks.astro';
+import StudioMark from '../components/StudioMark.astro';
 import {
   GAME,
   LINKS,
@@ -115,7 +116,7 @@ const [taglineLead, taglineEnd] = STUDIO.tagline.split(/(?<=\.) /);
   <div class="page">
     <header class="wrap masthead">
       <div class="lockup">
-        <img src={STUDIO.markUrl} alt="" width="512" height="512" class="lockup-mark" />
+        <StudioMark id="top" class="lockup-mark" />
         <h1 class="wordmark">Secret <span>3rd Thing</span></h1>
         <div class="lockup-lines">
           <p class="tagline">{taglineLead} <strong>{taglineEnd}</strong></p>
@@ -160,7 +161,7 @@ const [taglineLead, taglineEnd] = STUDIO.tagline.split(/(?<=\.) /);
             <div class="feature-grid">
               <div class="feature-media">
                 {WORKFIGHTER.shots.map((shot, idx) => (
-                  <div class:list={['shot', { 'shot--close': idx === 0 }]}>
+                  <div class:list={['shot', { 'shot--close': idx === 0 }]} data-fight={idx === 0 ? '' : undefined}>
                     <img
                       src={shot.src}
                       alt={shot.alt}
@@ -237,12 +238,16 @@ const [taglineLead, taglineEnd] = STUDIO.tagline.split(/(?<=\.) /);
       </section>
 
       <section class="mature-zone" id="mature" aria-labelledby="mature-heading">
-        <svg class="horned" viewBox="0 0 400 330" aria-hidden="true">
+        <svg class="horned" viewBox="0 0 400 330" aria-hidden="true" data-demon>
+          <clipPath id="horned-lids"><path d="M136 124l46 18-8 17-37-10zM264 124l-46 18 8 17 37-10z" /></clipPath>
           <path d="M112 142C62 134 22 94 34 8c22 50 56 74 104 82z" />
           <path d="M288 142c50-8 90-48 78-134-22 50-56 74-104 82z" />
           <path d="M116 62h168l12 134-30 44H134l-30-44z" />
           <path d="M0 250l116-30h168l116 30v80H0z" />
-          <path class="horned-eyes" d="M136 124l46 18-8 17-37-10zM264 124l-46 18 8 17 37-10z" />
+          <g clip-path="url(#horned-lids)">
+            <path class="horned-eyes" d="M130 118h140v48H130z" />
+            <path d="M157 116c7 14 7 34 0 48-7-14-7-34 0-48zM243 116c7 14 7 34 0 48-7-14-7-34 0-48z" data-demon-slits />
+          </g>
         </svg>
         <div class="wrap mature-inner">
           <div class="mature-head">
@@ -593,6 +598,22 @@ const [taglineLead, taglineEnd] = STUDIO.tagline.split(/(?<=\.) /);
     background: var(--accent);
     color: var(--bg);
     transform: rotate(-0.6deg);
+    animation: tape-pull 0.7s cubic-bezier(0.7, 0, 0.2, 1) 0.1s backwards;
+  }
+
+  @keyframes tape-pull {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tape {
+      animation: none;
+    }
   }
 
   .tape-inner {
@@ -710,6 +731,37 @@ const [taglineLead, taglineEnd] = STUDIO.tagline.split(/(?<=\.) /);
     max-width: none;
     height: auto;
     transform: translateY(4.6%); /* tuck the taskbar out of sight */
+  }
+
+  /* the hit lands on the goon. Margins are a share of the width, like the picture itself */
+  .shot--close :global(.fight-burst) {
+    position: absolute;
+    right: 38.4%;
+    bottom: 0;
+    width: 25%;
+    aspect-ratio: 1;
+    margin-bottom: 22.5%;
+    translate: 50% 50%;
+    background: #FDEF01;
+    clip-path: polygon(50% 0, 58% 30%, 82% 10%, 70% 38%, 100% 42%, 72% 54%, 90% 82%, 60% 68%, 50% 100%, 42% 70%, 14% 88%, 28% 58%, 0 50%, 30% 40%, 12% 14%, 42% 30%);
+  }
+
+  .shot--close :global(.fight-move) {
+    position: absolute;
+    color: #FFF;
+    font-family: var(--font-display);
+    font-size: clamp(20px, 7cqi, 32px);
+    font-weight: 400;
+    line-height: 1;
+    white-space: nowrap;
+    text-shadow: 2px 0 var(--bg), -2px 0 var(--bg), 0 2px var(--bg), 0 -2px var(--bg), 5px 4px 0 var(--magenta);
+  }
+
+  .shot--close :global(.fight-move--ko) {
+    inset: 14% 0 auto;
+    color: var(--accent);
+    font-size: clamp(56px, 20cqi, 96px);
+    text-align: center;
   }
 
   .feature-body {
@@ -937,6 +989,11 @@ const [taglineLead, taglineEnd] = STUDIO.tagline.split(/(?<=\.) /);
 
   .horned-eyes {
     fill: #FFC21A;
+    transition: fill 0.3s;
+  }
+
+  .mature-zone:hover .horned-eyes {
+    fill: #FFE07A;
   }
 
   /* no room beside the title yet: the eyes look out from under it */
@@ -1237,3 +1294,67 @@ const [taglineLead, taglineEnd] = STUDIO.tagline.split(/(?<=\.) /);
     color: var(--ink);
   }
 </style>
+
+<script>
+  // Every key typed into the Workfighter sign-up throws one of the game's moves in the picture beside it.
+  // Finishing the sign-up is a K.O.
+  const SPECIALS = ['HOOK', 'UPPERCUT', 'ELBOW', 'SPIN KICK', 'KNEE', 'ROUNDHOUSE', 'BACKFIST', 'AXE KICK', 'FLYING KICK'];
+  const SPOTS = [
+    { right: '5%', top: '34%' },
+    { left: '5%', top: '24%' },
+    { right: '7%', top: '14%' },
+    { left: '6%', top: '38%' },
+  ];
+  const card = document.querySelector('#workfighter');
+  const fight = card?.querySelector<HTMLElement>('[data-fight]');
+  const picture = fight?.querySelector('img');
+  const email = card?.querySelector('input[type="email"]');
+  const status = card?.querySelector('[data-ea-status]');
+
+  if (fight && picture && email && status && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let hits = 0;
+
+    const add = (className: string, text = '') => {
+      const el = document.createElement('b');
+      el.className = className;
+      el.textContent = text;
+      el.setAttribute('aria-hidden', 'true');
+      fight.append(el);
+      return el;
+    };
+
+    const land = (move: HTMLElement, spin: number, ms: number) => {
+      // Only toward the corner the picture is pinned to, so no edge shows. No brightness flash:
+      // typing would repeat it several times a second, which is unsafe for photosensitive visitors.
+      picture.animate({ translate: ['0 0', '10px 4px', '2px 1px', '6px 2px', '0 0'] }, 200);
+      const burst = add('fight-burst');
+      burst.animate(
+        [{ scale: 0.2, rotate: `${spin}deg` }, { scale: 1.1, offset: 0.35 }, { scale: 0.2, rotate: `${spin + 30}deg` }],
+        210
+      ).onfinish = () => burst.remove();
+      move.animate(
+        [
+          { scale: 0.4, opacity: 0, rotate: '-9deg' },
+          { scale: 1.2, opacity: 1, offset: 0.2 },
+          { scale: 1, opacity: 1, offset: 0.75 },
+          { scale: 1, opacity: 0, rotate: '3deg', translate: '0 -14px' },
+        ],
+        ms
+      ).onfinish = () => move.remove();
+    };
+
+    email.addEventListener('input', () => {
+      const name = hits % 3 === 2 ? SPECIALS[((hits - 2) / 3) % SPECIALS.length] : ['JAB', 'CROSS'][hits % 3];
+      const move = add('fight-move', name);
+      Object.assign(move.style, SPOTS[hits % SPOTS.length]);
+      const names = fight.querySelectorAll('.fight-move');
+      if (names.length > 2) names[0].remove(); // two at most, however fast you type
+      land(move, hits * 40, 620);
+      hits += 1;
+    });
+
+    new MutationObserver(() => {
+      if (status.getAttribute('data-state') === 'success') land(add('fight-move fight-move--ko', 'K.O.!'), 0, 1600);
+    }).observe(status, { attributeFilter: ['data-state'] });
+  }
+</script>

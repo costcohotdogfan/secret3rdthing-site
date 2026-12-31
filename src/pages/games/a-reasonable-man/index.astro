@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import StudioMark from '../../../components/StudioMark.astro';
 import EarlyAccessForm from '../../../components/EarlyAccessForm.astro';
 import SocialLinks from '../../../components/SocialLinks.astro';
 import {
@@ -87,7 +88,7 @@ const breadcrumbSchema = {
   <div class="shell">
     <header class="topbar">
       <a href="/" class="brand">
-        <img src={STUDIO.markUrl} alt="" width="28" height="28" class="brand-mark" />
+        <StudioMark id="top" class="brand-mark" />
         <span class="brand-name">{STUDIO.name}</span>
       </a>
       <nav class="topnav" aria-label="Game navigation">

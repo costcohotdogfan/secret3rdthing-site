@@ -21,17 +21,17 @@
     {
       "path": "public/media/w3d-card-v2.jpg",
       "source": "public/media/w3d-collage.jpg (1200x600) with 30px of matching sky added on top. Nothing cropped, stretched or generated.",
-      "license": "UNCONFIRMED: follows public/media/w3d-collage.jpg",
-      "commercial_ok": false,
+      "license": "Made for the studio with paid AI tools: Midjourney Pro and Seedance through a paid Venice account",
+      "commercial_ok": true,
       "evidence": [
-        "No record of how w3d-collage.jpg was made or licensed was found in this repo, the game repo's ledger or the file's metadata. It has been live on the site since 2026-12-27.",
-        "Jamie's locked brief of 2026-12-30 orders this card from that collage."
+        "Jamie, 2026-12-30: Codex made w3d-collage.jpg from Midjourney images and still frames of the project's Seedance clips. Said from memory (\"i think\"); the original prompts and source files were not traced.",
+        "Midjourney Pro paid commercial plan: row midjourney-pro-commercial in samsara-wheel/assets/LICENSES.json, 2026-12-07.",
+        "Seedance through the paid Venice API: rows marked venice-api-paid in dead-mall/assets/LICENSES.json. This game's own Seedance clips came from Venice too (wolf-epstein-3d/trailer/*/results*.json)."
       ],
       "sha256": "2dcd112a0c9985b3a36a75c63d301a8614689212c4db9380618980a0975666ca",
       "created_date": "2026-12-30",
       "width": 1200,
-      "height": 630,
-      "needs": "Jamie to confirm where w3d-collage.jpg came from. Then set commercial_ok to true."
+      "height": 630
     },
     {
       "path": "public/media/workfighter-desk-bar.png",

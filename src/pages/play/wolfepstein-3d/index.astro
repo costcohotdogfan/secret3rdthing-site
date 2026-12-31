@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import StudioMark from '../../../components/StudioMark.astro';
 import PostPlayConversion from '../../../components/PostPlayConversion.astro';
 import {
   GAME,
@@ -40,7 +41,7 @@ const patreonUrl = LINKS.patreonUrl.trim();
   <div class="shell">
     <header class="topbar">
       <a href="/" class="brand">
-        <img src={STUDIO.markUrl} alt="" width="28" height="28" class="brand-mark" />
+        <StudioMark id="top" class="brand-mark" />
         <span class="brand-name">{STUDIO.name}</span>
       </a>
       <nav class="topnav" aria-label="Game navigation">

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import StudioMark from '../components/StudioMark.astro';
 import { STUDIO } from '../data/launch';
 ---
 
@@ -11,7 +12,7 @@ import { STUDIO } from '../data/launch';
 >
   <main class="nf">
     <div class="nf-box">
-      <img src={STUDIO.markUrl} alt={STUDIO.name} width="56" height="56" class="nf-mark" />
+      <StudioMark id="top" label={STUDIO.name} class="nf-mark" />
       <h1 class="nf-title">Page not found</h1>
       <p class="nf-copy">This page does not exist or moved.</p>
       <a href="/" class="nf-btn">Back to the games</a>

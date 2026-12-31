@@ -14,7 +14,8 @@
     "we3d:verify": "node tools/verify_we3d_gate.mjs",
     "arm:check": "node tools/sync_arm_build.mjs --check",
     "arm:sync": "node tools/sync_arm_build.mjs",
-    "arm:verify": "node tools/verify_arm_gate.mjs"
+    "arm:verify": "node tools/verify_arm_gate.mjs",
+    "eye:verify": "node tools/verify_studio_eye.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.2.1",

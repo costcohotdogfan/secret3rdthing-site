@@ -1,17 +1,30 @@
 # HANDOFF — secret3rdthing-site
 
+## 2026-12-30 — The logo that watches you, and a sign-up fix
+
+- **Status** — Two commits on local `main`, **not pushed**. Jamie said yes to building this and sees the screenshots before it goes live.
+- **Sign-up fix (`13fdd1f`)** — The live home page (`4b1df2f`) sends each Workfighter sign-up to Loops twice and counts it twice in analytics, because each of the page's two forms runs the form script. It can be pushed on its own.
+- **The eye** — `src/components/StudioMark.astro` draws the mark; every header uses it instead of the PNG. `src/components/CornerEye.astro` (in `BaseLayout.astro`) moves it. It watches the pointer, or taps and scrolling on a phone. It shuts while an email is typed. Past the header it drops into the corner, and it hides whenever text, a control or a game needs that spot. The third click deals a card from `src/data/secret-cards.ts`, the lines from the old THIRD.EXE intro.
+- **Home page** — The demon's eyes follow too, each key typed into the Workfighter sign-up throws a move in the picture beside it, a finished sign-up is a K.O., and the yellow tape pulls across on load.
+- **Keep it safe** — The punches have no brightness flash on purpose: typing would repeat it several times a second. With reduced motion set, the eye holds still and nothing flies in.
+- **Not covered** — `/smoove-off/` and the games themselves are separate builds, so they have no eye.
+- **Checks** — `npm run eye:verify` is new (`-- --browser chromium|firefox|webkit`) and passes 71/71 in each. It scrolls eight page and screen-size pairs and measures that the corner mark never sits on text or a control. Wolfepstein 78/78 (run in three parallel parts), A Reasonable Man 47/47, analytics 24/24 (one new check, for the sign-up fix). axe found no violations in seven page states.
+- **Proofs** — `screenshots/studio_eye_walkthrough_2026-12-30.mp4`, `studio_eye_phone_2026-12-30.png`, `studio_eye_corner_1440x900_2026-12-30.png` (untracked). The `corner_logo_*` files there are the earlier demo.
+- **Licence** — `w3d-card-v2.jpg` is now `commercial_ok: true`: Jamie gave the collage's source from memory, and other ledgers record the paid plans.
+- **Touched** — `src/components/{StudioMark,CornerEye,EarlyAccessForm}.astro`, `src/data/secret-cards.ts`, `src/layouts/BaseLayout.astro`, `src/pages/{index,404}.astro`, `src/pages/privacy/index.astro`, `src/pages/{games,play}/{wolfepstein-3d,a-reasonable-man}/index.astro`, `tools/verify_{studio_eye,analytics}.mjs`, `package.json`, `assets/LICENSES.json`, `HOW-TO-UPDATE.md`, `OWNERS.md`, `HANDOFF.md`.
+- **Next** — After Jamie's OK: `git push origin main`, watch `deploy.yml`, then sign-up requests on the live home page should be one each (mock Loops; never send a real one). Ideas not built: a game's picture growing into its page, and short gameplay clips on hover.
+
 ## 2026-12-30 — Studio-first home page and two 1200×630 share cards
 
-- **Status** — Committed on local `main` only. **Not pushed:** a push deploys the site, and Jamie approves the screenshots and cards first.
+- **Status** — Live since 2026-12-30 (`4b1df2f`). Jamie approved it, the deploy passed, and all 11 routes serve the right card.
 - **Home page** — `src/pages/index.astro` now leads with the studio, then Workfighter (Coming to Steam), A Reasonable Man and SMOOVE OFF. Wolfepstein 3D has its own red mature band right below, with the trailer, the play button and its sign-up form. `#early-access` moved with that form, so `/subscribe/` still lands on it.
 - **Share cards** — `public/media/s3t-studio-card-v2.jpg` is `STUDIO.ogImage` (home, privacy, subscribe, watch, 404). `public/media/w3d-card-v2.jpg` is `GAME.ogImage` (the four Wolfepstein 3D routes). `BaseLayout.astro` takes size and type from whichever card a page uses. A Reasonable Man and SMOOVE OFF keep their own cards. Source of the studio card: `tools/share-cards/studio-card.html`.
 - **Links** — Studio Pass links and section show only when `LINKS.patreonUrl` is filled in. `SOCIAL_LINKS` feeds the footers (`src/components/SocialLinks.astro`) and `sameAs`.
 - **Components** — `EarlyAccessForm.astro` can appear twice on a page (`idPrefix`, `successMessage`, `gameSlug`). `TrailerStage.astro` downloads and plays the silent preview only while it is on screen.
 - **Checks** — 11 pages built. Firefox passed 78/78 Wolfepstein, 47/47 A Reasonable Man and 23/23 analytics; no test was changed. Loops and analytics were mocked. Also checked in Chromium, Firefox and WebKit: both home forms, tile and header links, the trailer and phone tap targets. Keyboard order was checked in the first two. axe found no violations.
-- **Open** — `w3d-card-v2.jpg` is `commercial_ok: false` in the new `assets/LICENSES.json`, because no record of where `w3d-collage.jpg` came from was found. Jamie to confirm.
 - **Touched** — `src/data/launch.ts`, `src/layouts/BaseLayout.astro`, `src/components/{EarlyAccessForm,SocialLinks,TrailerStage}.astro`, `src/pages/{index,404}.astro`, `src/pages/{subscribe,play}/index.astro`, `src/pages/{games,play}/{wolfepstein-3d,a-reasonable-man}/index.astro`, six files in `public/media/`, `assets/LICENSES.json`, `tools/share-cards/`, `HOW-TO-UPDATE.md`, `OWNERS.md`, `HANDOFF.md`.
 - **Preserve** — Both cards are final; do not rebuild them. Game builds under `public/play/*/game/`, `public/lab/` and `screenshots/*.png` were left alone. Proofs from today are `screenshots/home_studio_first_*_2026-12-30.png` (untracked).
-- **Next** — After Jamie's OK: `git push origin main`, watch `deploy.yml`, then check that both card URLs load. When Workfighter's Steam page is public, fill in `LINKS.workfighterSteamUrl` (HOW-TO-UPDATE.md §1d).
+- **Next** — When Workfighter's Steam page is public, fill in `LINKS.workfighterSteamUrl` (HOW-TO-UPDATE.md §1d).
 
 ## 2026-12-29 — Site-wide Twitter/OG share card fix (`w3d-collage.jpg`)
 

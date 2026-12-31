@@ -91,6 +91,15 @@ New site media needs a row in `assets/LICENSES.json` with `commercial_ok: true`.
 
 ---
 
+## 1e. The logo that watches you
+
+- **New joke cards:** the third click on the logo deals one from `src/data/secret-cards.ts`. Add a pair of options. The third one is always SECRET THIRD THING.
+- **Turn the corner logo off:** delete the `<CornerEye />` line in `src/layouts/BaseLayout.astro`. The header logo stays, but stops moving.
+- **Turn off the Workfighter punches:** delete the `<script>` at the end of `src/pages/index.astro`.
+- **After a change:** `npm run build && npm run preview`, then `npm run eye:verify`.
+
+---
+
 ## 2. Swap the Trailer Video
 
 `TRAILER` currently plays `/media/wolfepstein-preview.mp4`. To swap in a full gameplay trailer later:

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import CornerEye from '../components/CornerEye.astro';
 import { GAME, STUDIO } from '../data/launch';
 
 interface Props {
@@ -90,5 +91,6 @@ const schemas = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
 </head>
 <body>
   <slot />
+  <CornerEye />
 </body>
 </html>

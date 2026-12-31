@@ -1,0 +1,56 @@
+---
+/**
+ * The studio mark as a live drawing: same inks and circles as /brand/s3t-mark.png, with the eye
+ * almost twice as big so you can see where it is looking. CornerEye.astro moves every [data-eye].
+ */
+interface Props {
+  /** Unique on the page: it names the clip paths. */
+  id: string;
+  /** Names the mark where it stands alone. Without it the mark is decorative. */
+  label?: string;
+  class?: string;
+}
+
+const { id, label, ...rest } = Astro.props;
+const lids = 'M38 64Q64 35 90 64Q64 93 38 64Z';
+const cyan = { cx: 64, cy: 39, r: 35 };
+const magenta = { cx: 43.5, cy: 74.5, r: 35 };
+const yellow = { cx: 85, cy: 74.5, r: 35 };
+---
+
+<svg
+  viewBox="0 0 128 128"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  data-eye
+  {...rest}
+>
+  <defs>
+    <clipPath id={`${id}-cyan`}><circle {...cyan} /></clipPath>
+    <clipPath id={`${id}-magenta`}><circle {...magenta} /></clipPath>
+    <clipPath id={`${id}-lids`}><path d={lids} data-lids /></clipPath>
+  </defs>
+  <circle cx="64" cy="64" r="64" fill="#FEF9ED" />
+  <circle {...cyan} fill="#00D5F1" />
+  <circle {...magenta} fill="#FD00AD" />
+  <circle {...yellow} fill="#FDEF01" />
+  <circle {...magenta} fill="#8226B5" clip-path={`url(#${id}-cyan)`} />
+  <circle {...yellow} fill="#2CCA34" clip-path={`url(#${id}-cyan)`} />
+  <g clip-path={`url(#${id}-magenta)`}>
+    <circle {...yellow} fill="#FE3616" />
+    <circle {...yellow} fill="#763D45" clip-path={`url(#${id}-cyan)`} />
+  </g>
+  {/* the skin the lids are made of, then the glow, the eyeball and the rim */}
+  <path d={lids} fill="#763D45" stroke="#763D45" stroke-width="4" stroke-linejoin="round" />
+  <path d={lids} data-lids fill="none" stroke="#02F3FD" stroke-opacity="0.32" stroke-width="10" stroke-linejoin="round" />
+  <g clip-path={`url(#${id}-lids)`}>
+    <path d="M30 30h68v68H30z" fill="#2A1016" />
+    <g transform="translate(64 64)" data-iris>
+      <circle r="12.5" fill="none" stroke="#FFF" stroke-width="2.8" />
+      <circle r="8" fill="#02F3FD" />
+    </g>
+  </g>
+  <path d={lids} data-lids fill="none" stroke="#02F3FD" stroke-width="4" stroke-linejoin="round" />
+  <path d="M47 76l-4 7M64 80v8M81 76l4 7" data-lashes fill="none" stroke="#02F3FD" stroke-width="4" stroke-linecap="round" opacity="0" />
+</svg>

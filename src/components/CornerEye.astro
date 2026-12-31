@@ -1,0 +1,548 @@
+---
+/**
+ * Brings the studio mark to life on every page. The mark in the header watches the pointer; scroll past
+ * it and it drops into the corner, where it ducks whenever text, a control or a game needs the space.
+ * Third click: src/data/secret-cards.ts. To switch it all off, delete <CornerEye /> from BaseLayout.astro.
+ */
+import StudioMark from './StudioMark.astro';
+---
+
+<div class="corner" data-eye-corner>
+  <button type="button" class="corner-mark" aria-label="Secret 3rd Thing logo. Press it three times.">
+    <StudioMark id="corner" />
+  </button>
+</div>
+<p class="cards" role="status" data-eye-cards></p>
+
+<style>
+  .corner {
+    --size: 60px;
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    z-index: 40;
+    width: var(--size);
+    height: var(--size);
+    pointer-events: none;
+  }
+
+  @media (min-width: 600px) {
+    .corner {
+      --size: 68px;
+      right: 18px;
+      bottom: 18px;
+    }
+  }
+
+  /* centered in the margin beside the home page's 1160px column */
+  @media (min-width: 1240px) {
+    .corner {
+      --size: clamp(56px, 50vw - 620px, 88px);
+      right: max(4px, (50vw - 580px - var(--size)) / 2 - 8px);
+      bottom: 22px;
+    }
+  }
+
+  .corner-mark {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transform-origin: 50% 100%;
+    visibility: hidden;
+    translate: 0 150%;
+    transition: translate 0.2s ease-in, scale 0.2s var(--ease-out), visibility 0s 0.2s;
+  }
+
+  .corner[data-on] .corner-mark {
+    visibility: visible;
+    translate: none;
+    transition: scale 0.2s var(--ease-out);
+  }
+
+  .corner[data-on='rise'] .corner-mark {
+    animation: eye-rise 0.36s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+
+  .corner[data-on='drop'] .corner-mark {
+    animation: eye-drop 0.62s;
+  }
+
+  .corner-mark:hover {
+    scale: 1.08;
+  }
+
+  .corner-mark:active {
+    scale: 0.94;
+  }
+
+  @keyframes eye-rise {
+    from {
+      translate: 0 150%;
+    }
+  }
+
+  @keyframes eye-drop {
+    0% {
+      translate: 0 -120px;
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+    }
+    45% {
+      translate: 0 0;
+      opacity: 1;
+      scale: 1.1 0.88;
+      animation-timing-function: ease-out;
+    }
+    68% {
+      translate: 0 -16px;
+      scale: 0.97 1.04;
+      animation-timing-function: ease-in;
+    }
+    100% {
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+
+  /* the two options and the third thing, dealt from whichever mark was clicked */
+  .cards {
+    position: fixed;
+    z-index: 41;
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, translate 0.25s;
+  }
+
+  .cards:empty {
+    display: none;
+  }
+
+  .cards[data-folded] {
+    opacity: 0;
+    translate: 0 10px;
+  }
+
+  .cards :global(b) {
+    position: relative;
+    justify-self: var(--side);
+    padding: 7px 12px 8px;
+    border-radius: var(--radius);
+    background: var(--card-ink);
+    color: var(--bg);
+    box-shadow: 0 0 0 3px var(--bg);
+    font-family: var(--font-display);
+    font-size: clamp(14px, 4.2vw, 17px);
+    font-weight: 400;
+    line-height: 1.1;
+    white-space: nowrap;
+    transform-origin: var(--from);
+    animation: eye-deal 0.38s cubic-bezier(0.2, 1.5, 0.4, 1) var(--dealt) backwards;
+  }
+
+  .cards :global(b:last-child) {
+    padding: 10px 15px 11px;
+    font-size: clamp(17px, 5vw, 20px);
+  }
+
+  .cards :global(b:not(:last-child)::after) {
+    content: '';
+    position: absolute;
+    inset: 52% 5px auto;
+    height: 3px;
+    background: var(--bg);
+    rotate: -2.5deg;
+    transform-origin: 0 50%;
+    animation: eye-strike 0.16s ease-out var(--struck) backwards;
+  }
+
+  @keyframes eye-deal {
+    from {
+      opacity: 0;
+      scale: 0.3;
+      rotate: 14deg;
+    }
+  }
+
+  @keyframes eye-strike {
+    from {
+      scale: 0 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .corner .corner-mark,
+    .corner[data-on] .corner-mark,
+    .cards,
+    .cards :global(b),
+    .cards :global(b:not(:last-child)::after) {
+      animation: none;
+      transition: none;
+    }
+  }
+
+  @media print {
+    .corner,
+    .cards {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { SECRET_CARDS } from '../data/secret-cards';
+
+  const LID = 29; // how far each lid opens, in the mark's 128 units
+  const CONTROLS = 'a[href], button, input, textarea, select, label, summary, video, iframe, dialog';
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const corner = document.querySelector<HTMLElement>('[data-eye-corner]')!;
+  const button = corner.querySelector('button')!;
+  const cards = document.querySelector<HTMLElement>('[data-eye-cards]')!;
+  const marks = [...document.querySelectorAll<SVGElement>('[data-eye]')];
+  const ownMark = marks.find((mark) => corner.contains(mark))!;
+  const topMark = marks.find((mark) => mark !== ownMark);
+  const demon = document.querySelector<SVGElement>('[data-demon]');
+  const slits = demon?.querySelector('[data-demon-slits]');
+  const games = [...document.querySelectorAll('[data-we3d-frame], [data-arm-frame]')];
+  const onScreen = new Set<Element>();
+
+  // x and y are the mark's look, dx and dy the demon's. The rates are how fast each one catches up.
+  const now = { x: 0, y: 0, lid: 0, big: 0, dx: 0, dy: 0 };
+  const want = { ...now };
+  const rate = { x: 17, y: 17, lid: 34, big: 14, dx: 10, dy: 10 };
+  type Part = keyof typeof now;
+
+  let look: { x: number; y: number } | null = null; // a spot on the screen, or null for `way`
+  let way = { x: 0, y: 0 };
+  let typing = false;
+  let glaring = false;
+  let frame = 0;
+  let last = 0;
+
+  const timers: Record<string, number> = {};
+  const cancel = (name: string) => clearTimeout(timers[name]);
+  const after = (name: string, ms: number, run: () => void) => {
+    cancel(name);
+    timers[name] = window.setTimeout(run, ms);
+  };
+
+  const activeMark = () => (topMark && onScreen.has(topMark) ? topMark : ownMark);
+
+  function toward(el: Element, spot: { x: number; y: number }) {
+    const box = el.getBoundingClientRect();
+    const x = spot.x - box.left - box.width / 2;
+    const y = spot.y - box.top - box.height / 2;
+    const reach = Math.hypot(x, y) + Math.min(box.width, 90);
+    return { x: x / reach, y: y / reach };
+  }
+
+  function draw() {
+    const mark = activeMark();
+    const open = 1 - now.lid;
+    const low = 64 + LID * (0.6 + 0.4 * open) + now.y * 2;
+    const high = low + (64 - LID * (1 + now.big * 0.22) + now.y * 6 - low) * open;
+    const lids = `M38 64Q64 ${high.toFixed(2)} 90 64Q64 ${low.toFixed(2)} 38 64Z`;
+    const wide = 1 + now.big * 0.18;
+    mark.querySelectorAll('[data-lids]').forEach((path) => path.setAttribute('d', lids));
+    mark
+      .querySelector('[data-iris]')!
+      .setAttribute(
+        'transform',
+        `translate(${(64 + now.x * 13).toFixed(2)} ${(64 + now.y * 6.5).toFixed(2)}) ` +
+          `scale(${((1 - Math.abs(now.x) * 0.16) * wide).toFixed(3)} ${wide.toFixed(3)})`
+      );
+    mark.querySelector('[data-lashes]')!.setAttribute('opacity', typing ? Math.max(0, now.lid * 4 - 3).toFixed(2) : '0');
+    if (!calm) {
+      mark.style.transform = `perspective(420px) rotateX(${(-now.y * 16).toFixed(2)}deg) rotateY(${(now.x * 16).toFixed(2)}deg)`;
+    }
+    slits?.setAttribute('transform', `translate(${(now.dx * 16).toFixed(2)} ${(now.dy * 4).toFixed(2)})`);
+  }
+
+  // Runs only while something is still moving, then stops.
+  function tick(time: number) {
+    const passed = Math.min(0.05, (time - last) / 1000 || 0.016);
+    last = time;
+    if (!calm) {
+      const eye = look ? toward(activeMark(), look) : way;
+      want.x = eye.x;
+      want.y = eye.y;
+      if (demon && onScreen.has(demon)) {
+        const glare = look ? toward(demon, look) : way;
+        want.dx = glare.x;
+        want.dy = glare.y;
+      }
+    }
+    let moving = false;
+    for (const part of Object.keys(now) as Part[]) {
+      const gap = want[part] - now[part];
+      if (calm || Math.abs(gap) < 0.002) {
+        now[part] = want[part];
+      } else {
+        now[part] += gap * (1 - Math.exp(-passed * rate[part]));
+        moving = true;
+      }
+    }
+    draw();
+    frame = moving ? requestAnimationFrame(tick) : 0;
+  }
+
+  function wake(change?: Partial<typeof now>) {
+    Object.assign(want, change);
+    if (frame) return;
+    last = performance.now();
+    frame = requestAnimationFrame(tick);
+  }
+
+  const restingLid = () => (typing ? 1 : 0);
+
+  function blink() {
+    if (calm) return;
+    wake({ lid: 1 });
+    after('blink', 110, () => wake({ lid: restingLid() }));
+  }
+
+  function follow(event: PointerEvent) {
+    cancel('hello');
+    cancel('home');
+    if (typing) return;
+    look = { x: event.clientX, y: event.clientY };
+    if (want.lid && !glaring) want.lid = 0;
+    wake();
+    if (calm) return;
+    after('still', 1700, blink); // one blink when you stop
+    after('doze', 25000, () => {
+      look = null;
+      way = { x: 0, y: 0.5 };
+      wake({ lid: 0.72 });
+    });
+  }
+
+  addEventListener('pointermove', follow, { passive: true });
+  addEventListener('pointerdown', follow, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => {
+    after('home', 900, () => {
+      if (typing) return;
+      look = null;
+      way = { x: 0, y: 0 };
+      wake();
+    });
+  });
+
+  // No peeking while you type your email. Well, only if you stop.
+  const emailField = (target: EventTarget | null) =>
+    target instanceof HTMLInputElement && target.type === 'email' ? target : null;
+
+  function glanceAt(field: HTMLInputElement) {
+    const box = field.getBoundingClientRect();
+    look = { x: box.left + box.width * 0.4, y: box.top + box.height / 2 };
+  }
+
+  function shut() {
+    cancel('shut');
+    typing = true;
+    wake({ lid: 1 });
+  }
+
+  addEventListener('focusin', (event) => {
+    place(true);
+    const field = emailField(event.target);
+    if (!field) return;
+    glanceAt(field);
+    wake();
+    after('shut', 260, shut);
+  });
+
+  addEventListener('input', (event) => {
+    const field = emailField(event.target);
+    if (!field) return;
+    shut();
+    if (calm) return;
+    after('peek', 2400, () => {
+      glanceAt(field);
+      wake({ lid: 0.6 });
+      after('peek', 900, () => wake({ lid: restingLid() }));
+    });
+  });
+
+  addEventListener('focusout', (event) => {
+    if (!emailField(event.target)) return;
+    cancel('shut');
+    cancel('peek');
+    typing = false;
+    wake({ lid: 0 });
+  });
+
+  // ---- the corner ----
+
+  /** Is there text or a control where the corner mark would sit? */
+  function inTheWay() {
+    const spot = corner.getBoundingClientRect();
+    const [left, right, top, bottom] = [spot.left + 6, spot.right - 6, spot.top + 6, spot.bottom - 6];
+    const under = new Set<Element>();
+    for (let row = 0; row < 5; row++) {
+      for (let column = 0; column < 3; column++) {
+        const x = left + ((right - left) * column) / 2;
+        const y = top + ((bottom - top) * row) / 4;
+        document.elementsFromPoint(x, y).forEach((el) => under.add(el));
+      }
+    }
+    const range = document.createRange();
+    for (const el of under) {
+      if (corner.contains(el)) continue;
+      if (el.closest(CONTROLS)) return true;
+      for (const node of el.childNodes) {
+        if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim()) continue;
+        range.selectNodeContents(node);
+        for (const line of range.getClientRects()) {
+          if (line.right > left && line.left < right && line.bottom > top && line.top < bottom) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  let dropped = false;
+
+  /** Ducks at any time, but only comes out once the page has stopped moving. */
+  function place(settled: boolean) {
+    const out = 'on' in corner.dataset;
+    if (!out && !settled) return;
+    const atTop = topMark !== undefined && onScreen.has(topMark);
+    if (atTop) dropped = false;
+    const clear = !atTop && !games.some((game) => onScreen.has(game)) && !inTheWay();
+    if (out && !clear && !button.matches(':focus-visible')) delete corner.dataset.on;
+    if (!out && clear) {
+      corner.dataset.on = dropped ? 'rise' : 'drop';
+      dropped = true;
+    }
+  }
+
+  let checked = 0;
+  function pageMoved() {
+    const time = performance.now();
+    if (time - checked > 120) {
+      checked = time;
+      place(false);
+    }
+    after('settle', 160, () => place(true));
+    wake();
+  }
+
+  let lastY = scrollY;
+  let touch = false;
+  addEventListener('pointerdown', (event) => (touch = event.pointerType === 'touch'), { passive: true });
+  addEventListener(
+    'scroll',
+    () => {
+      const step = scrollY - lastY;
+      lastY = scrollY;
+      // No mouse to watch on a phone, so it looks where you are scrolling.
+      if (touch && step && !typing) {
+        look = null;
+        way = { x: 0, y: step > 0 ? 0.9 : -0.9 };
+        after('home', 500, () => {
+          way = { x: 0, y: 0 };
+          wake();
+        });
+      }
+      pageMoved();
+    },
+    { passive: true }
+  );
+  addEventListener('resize', pageMoved, { passive: true });
+  addEventListener('load', pageMoved);
+
+  const watcher = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => (entry.isIntersecting ? onScreen.add(entry.target) : onScreen.delete(entry.target)));
+    pageMoved();
+  });
+  [topMark, demon, ...games].forEach((el) => el && watcher.observe(el));
+
+  // ---- the third click ----
+
+  let clicks = 0;
+  let deck: typeof SECRET_CARDS = [];
+
+  function poke(mark: Element) {
+    after('clicks', 1800, () => (clicks = 0));
+    clicks += 1;
+    if (clicks === 1) blink();
+    if (clicks === 2) {
+      glaring = true;
+      wake({ lid: 0.5 });
+      after('glare', 800, () => {
+        glaring = false;
+        wake({ lid: restingLid() });
+      });
+    }
+    if (clicks === 3) {
+      clicks = 0;
+      deal(mark);
+    }
+  }
+
+  function deal(mark: Element) {
+    if (!deck.length) deck = [...SECRET_CARDS].sort(() => Math.random() - 0.5);
+    const [first, second] = deck.pop()!;
+    const box = mark.getBoundingClientRect();
+    const { clientWidth, clientHeight } = document.documentElement;
+    const inCorner = mark === ownMark;
+    cards.style.cssText = inCorner
+      ? `right:${clientWidth - box.right}px;bottom:${clientHeight - box.top + 12}px;--side:end;--from:100% 180%`
+      : `left:${box.left}px;top:${box.bottom + 12}px;--side:start;--from:0 -80%`;
+    delete cards.dataset.folded;
+    cards.replaceChildren(
+      ...[
+        [first, '#FD3FBF', '0s', '0.9s'],
+        [second, '#00D5F1', '0.26s', '1.12s'],
+        ['SECRET THIRD THING', '#FDEF01', '1.5s', '0s'],
+      ].map(([text, ink, dealt, struck]) => {
+        const card = document.createElement('b');
+        card.textContent = text;
+        card.style.cssText = `--card-ink:${ink};--dealt:${dealt};--struck:${struck}`;
+        return card;
+      })
+    );
+    cancel('glare');
+    glaring = false;
+    wake({ lid: 0 });
+    after('wow', 1500, () => wake({ big: 1 }));
+    after('fold', 5200, () => {
+      cards.dataset.folded = '';
+      wake({ big: 0 });
+      after('fold', 300, () => cards.replaceChildren());
+    });
+  }
+
+  // The corner mark is a button. A mark in a header link still goes home; one on its own can be poked too.
+  [button, topMark && !topMark.closest('a') ? topMark : undefined].forEach((el) => {
+    if (!el) return;
+    const mark = el === button ? ownMark : topMark!;
+    if (mark === topMark) topMark.style.cursor = 'pointer';
+    el.addEventListener('click', () => poke(mark));
+    el.addEventListener('pointerenter', () => wake({ big: 1 }));
+    el.addEventListener('pointerleave', () => wake({ big: 0 }));
+  });
+
+  // Hello: one look around, then a blink, unless you are already here.
+  if (!calm) {
+    after('hello', 600, () => {
+      way = { x: 0.6, y: 0.4 };
+      wake();
+      after('hello', 700, () => {
+        way = { x: 0, y: 0 };
+        blink();
+      });
+    });
+  }
+</script>
