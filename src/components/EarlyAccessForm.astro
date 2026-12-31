@@ -316,6 +316,10 @@ const {
     var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
     document.querySelectorAll('[data-ea-form]').forEach(function (form) {
+      // Every form brings this script along, so a page with two forms runs it twice.
+      if (form.hasAttribute('data-ea-ready')) return;
+      form.setAttribute('data-ea-ready', '');
+
       var input = form.querySelector('input[name="email"]');
       var honeypot = form.querySelector('input[name="_gotcha"]');
       var submitBtn = form.querySelector('[data-ea-submit]');

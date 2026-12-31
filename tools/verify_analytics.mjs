@@ -229,7 +229,25 @@ async function singleProviders() {
   await s.close();
 }
 
+// The home page has two sign-up forms, and each one brings the form script with it.
+async function homeSignups() {
+  const s = await session();
+  await s.page.goto(origin + '/');
+  for (const id of ['wf', 'ea']) {
+    await s.page.locator(`#${id}-email`).fill('private-inbox@example.com');
+    await s.page.locator(`#${id}-email`).press('Enter');
+    await s.page.locator(`form:has(#${id}-email) [data-ea-status][data-state=success]`).waitFor();
+  }
+  await s.page.waitForTimeout(300);
+  const groups = s.loops.map(body => new URLSearchParams(body).get('userGroup'));
+  const signups = (await events(s.page)).filter(e => e.event === 'email_signup');
+  check('Both home page forms send one request and count one sign-up each',
+    groups.length === 2 && groups[0] === 'Workfighter Updates' && groups[1] !== groups[0] && signups.length === 2);
+  await s.close();
+}
+
 try {
+  await homeSignups();
   await blankAndGame();
   await forwarding();
   await singleProviders();
